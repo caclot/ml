@@ -1,0 +1,1222 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COMP7404 算法训练营</title>
+<style>
+:root{color-scheme:light;--bg:#eef4f8;--paper:#fff;--ink:#142b3d;--muted:#4e6577;--line:#cedce6;--blue:#07598d;--blue-dark:#064674;--accent:#12695d;--soft:#e8f3fa;--radius:16px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}
+body{margin:0;line-height:1.7;font-size:1rem}
+a{color:var(--blue);text-underline-offset:.2em;overflow-wrap:anywhere}
+p{margin:.4rem 0 1rem}
+h1,h2,h3{margin:0 0 .6rem;line-height:1.3}
+h1{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.035em}
+h2{font-size:1.55rem}
+h3{font-size:1.125rem}
+header.bar{background:#122d43;color:white}
+.bar-content{max-width:1180px;margin:auto;padding:.7rem 1.35rem;display:flex;gap:1rem;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.brand{font-weight:750;letter-spacing:.02em}
+nav,.actions,.nodes,.end-nav{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}
+button,select{font:inherit}
+button,.chip,select{min-height:40px;border:1px solid var(--line);background:var(--paper);border-radius:9px;color:var(--ink);padding:.42rem .75rem}
+button{cursor:pointer;font-weight:650}
+button:hover{background:var(--soft);border-color:#96b8d1}
+button:disabled{cursor:default;opacity:.55}
+button.primary{background:var(--blue);color:white;border-color:var(--blue)}
+button.primary:hover{background:var(--blue-dark)}
+nav button{color:#e4eff7;border-color:transparent;background:transparent}
+nav button[aria-current],nav button:hover{color:white;background:#2b4a61;border-color:#5a788e}
+:focus-visible{outline:3px solid #b55a15;outline-offset:3px}
+main{max-width:1180px;padding:1.5rem 1.35rem 3.5rem;margin:auto}
+.panel,.hero,.day-button{border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);padding:clamp(1rem,2.8vw,1.7rem);margin-bottom:1rem}
+.hero{background:linear-gradient(112deg,#12354f,#185b6a);color:white;display:grid;grid-template-columns:minmax(0,1fr) minmax(185px,28%);align-items:center;gap:1.5rem;border-color:transparent;padding:clamp(1.5rem,4vw,3rem)}
+.hero p{color:#eef8fc}
+.hero button.primary{background:#e5f8fa;color:#12354f;border-color:transparent}
+.hero-progress{background:#ffffff1b;border:1px solid #ffffff55;border-radius:14px;padding:1rem 1.25rem}
+.hero-progress strong{font-size:clamp(1.9rem,4vw,2.65rem);line-height:1.2}
+.hero-progress span{font-size:1.15rem}
+progress{width:100%;accent-color:#76dfce}
+.eyebrow{margin:0 0 .4rem;color:var(--accent);font-size:.875rem;font-weight:750;letter-spacing:.06em}
+.hero .eyebrow{color:#a9e5de}
+.days,.map-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;margin-bottom:1rem}
+.day-button{display:grid;gap:.1rem;text-align:left;margin:0}
+.day-button[aria-pressed=true]{background:var(--soft);border-color:#6195b9;box-shadow:inset 0 0 0 1px #6195b9}
+.day-button small,.muted{color:var(--muted)}
+.timeline{list-style:none;padding:0;margin:1rem 0 0}
+.timeline li{display:grid;grid-template-columns:8rem minmax(0,1fr) auto;gap:.7rem 1rem;align-items:start;padding:1rem 0;border-top:1px solid var(--line)}
+time{font-weight:750;color:var(--blue)}
+.timeline p{margin:0 0 .55rem}
+.check{display:inline-flex;gap:.45rem;align-items:center;cursor:pointer;font-weight:650}
+input[type=checkbox]{width:1.1rem;height:1.1rem;accent-color:var(--accent)}
+.learning{display:grid;grid-template-columns:235px minmax(0,1fr);gap:1rem;align-items:start}
+.topics{position:sticky;top:.75rem;max-height:calc(100vh - 1.5rem);overflow:auto;padding:1rem}
+.topics button{display:block;text-align:left;width:100%;margin:.2rem 0;background:transparent;border-color:transparent}
+.topics button[aria-current],.topics button:hover{background:var(--soft);border-color:var(--line)}
+.topics h3{font-size:.95rem;margin:.8rem 0 .4rem}
+.topics small,.lesson-header h1 span{color:var(--muted)}
+.lesson-header h1 span{font-size:.55em;white-space:nowrap}
+.lead{font-size:1.17rem}
+.formula,.steps,.tip{background:var(--soft);border-radius:11px;padding:.85rem 1rem;margin:0 0 1rem;overflow-wrap:anywhere}
+.formula{font-weight:700;background:#eaf5ee}
+.tip{border-inline-start:4px solid #cf8526;background:#fff5e5}
+#experiment svg{display:block;width:100%;max-height:270px;margin:0 auto .75rem}
+.node{border:1px solid #afc6d6;background:white;padding:.25rem .6rem;border-radius:7px}
+.node.front{background:#fff3d6}
+.parameter,.slider{display:block;margin:.5rem 0 1rem}
+.slider{display:flex;align-items:center;gap:.65rem;margin-bottom:0}
+.slider input{flex:1;min-width:0;accent-color:var(--blue)}
+details{padding:.65rem .9rem;background:#f2f7fa;border-radius:8px;margin:.65rem 0 1rem}
+summary{cursor:pointer;font-weight:650;color:var(--blue)}
+details p{margin:.45rem 0}
+.quiz,.exercise{border-top:1px solid var(--line);padding-top:1rem;margin-top:1rem}
+button.good{background:#d7f4e5;border-color:#408465}
+button.bad{background:#ffe9df;border-color:#a75c43}
+#clock{font-variant-numeric:tabular-nums;font-weight:750}
+.sources{padding-left:1.4rem}
+.sources li{margin-bottom:.55rem}
+#storage{padding:.65rem;background:#fff5e5}
+.skip{position:absolute;left:-100vw}
+.skip:focus{left:.65rem;top:.65rem;padding:.6rem;background:white;z-index:5}
+@media(max-width:780px){.learning{grid-template-columns:1fr}.topics{position:static;max-height:12rem}.map-grid{grid-template-columns:1fr;gap:0}}
+@media(max-width:540px){main{padding:.75rem .85rem 2rem}.bar-content{padding:.65rem .85rem;gap:.35rem}nav{gap:.2rem}nav button{padding:.35rem .45rem}.hero,.days{grid-template-columns:1fr;gap:.5rem}.timeline li{grid-template-columns:1fr auto}.timeline li time{grid-column:1/-1}.day-button{padding:.65rem .85rem}.hero-progress{padding:.75rem 1rem}}
+.bank-stats{display:flex;gap:.65rem;flex-wrap:wrap;margin:1rem 0 1.2rem}
+.bank-stats span{background:var(--soft);border-radius:9px;padding:.4rem .75rem}
+.bank-stats strong{color:var(--blue);font-size:1.22rem}
+.bank-field{display:block;font-weight:650;margin:.65rem 0 .3rem}
+.bank-input{width:100%;border:1px solid #9fb7c9;border-radius:9px;background:var(--paper);color:var(--ink);font:inherit;padding:.55rem .75rem}
+textarea.bank-input{resize:vertical}
+details.bank-chapter{background:var(--paper);padding:1rem 1.2rem}
+.bank-chapter summary{display:flex;align-items:baseline;justify-content:space-between;gap:.4rem;flex-wrap:wrap}
+.bank-chapter summary::before{content:'+';margin-inline-end:.15rem}
+.bank-chapter[open] summary::before{content:'−'}
+.bank-chapter summary span{margin-inline-start:auto;font-weight:500;color:var(--muted);font-size:.875rem}
+.bank-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));column-gap:.55rem;margin-top:.45rem}
+.bank-row{display:grid;gap:.22rem;text-align:start;width:100%;margin-top:.5rem;background:#f7fafc;overflow-wrap:anywhere}
+.bank-row small{color:var(--muted);font-weight:500}
+.bank-actions{margin-bottom:1rem}
+.bank-prompt{margin:1rem 0;background:var(--soft);padding:.8rem 1rem;border-radius:10px}
+.bank-prompt p{margin:0}
+.bank-prompt p+p{margin-top:.55rem;color:#334e62}
+#bank-language button[aria-pressed=true]{background:var(--soft);border-color:#6195b9}
+.paper-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:0 .85rem}
+.paper-link{display:inline-block;padding:.35rem .45rem;font-weight:650}
+.paper-preview iframe{display:block;border:1px solid var(--line);width:100%;height:min(75vh,720px);margin-top:.6rem;background:white}
+.demo-table-wrap{overflow-x:auto;margin:.6rem 0 1rem}
+.demo-table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+.demo-table th,.demo-table td{padding:.35rem .6rem;border:1px solid var(--line);text-align:start}
+.demo-table thead{background:var(--soft)}
+.demo-highlight{background:#fff0cc}
+#workshop-option{margin-bottom:1rem}
+:root{--bg:#f3f6fb;--paper:#fff;--ink:#152c42;--muted:#536a80;--line:#d9e4ef;--blue:#164d97;--blue-dark:#113e7b;--accent:#087d78;--soft:#eaf2fd;--radius:12px}
+body{background:var(--bg)}
+header.bar{background:white;color:var(--ink);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.bar-content{max-width:1320px;padding:.7rem 1.35rem;gap:.65rem 1.25rem}
+.brand{display:inline-flex;align-items:center;gap:.55rem;color:#173b63;text-decoration:none;white-space:nowrap}
+.brand-mark{display:grid;place-items:center;background:var(--blue);color:white;border-radius:9px;width:2rem;height:2rem;font-size:1rem}
+.brand small{font-size:.76rem;color:var(--muted)}
+nav{justify-content:flex-start}
+.nav-item{padding:.42rem .68rem;color:#345575;border-radius:7px;text-decoration:none;font-weight:700;white-space:nowrap}
+.nav-item:hover,.nav-item[aria-current]{background:#e8f0fb;color:#134f9b}
+main{max-width:1248px;padding:1.8rem 1.35rem 3rem}
+h1{font-size:clamp(1.75rem,4vw,2.45rem);letter-spacing:-.025em}
+h2{font-size:1.3rem}
+.panel{box-shadow:0 2px 12px #223f6006}
+.view-head{display:flex;justify-content:space-between;align-items:flex-end;gap:.8rem 1.2rem;flex-wrap:wrap;margin:0 0 1.1rem}
+.view-head p{color:var(--muted);margin:0}
+.view-head .eyebrow{color:#137673;margin-bottom:.25rem}
+.view-head .actions{margin-bottom:.2rem}
+.overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}
+.overview-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--radius);background:white;padding:1rem 1.12rem;min-width:0;box-shadow:0 2px 12px #223f6007}
+.overview-heading{display:flex;align-items:flex-start;gap:.7rem}
+.overview-heading h2{font-size:1.15rem;margin:.1rem 0 0}
+.overview-heading p{color:var(--muted);font-size:.875rem;margin:0}
+.chapter-number{flex:none;display:grid;place-items:center;width:2.45rem;height:2.45rem;background:#eaf3fe;border:1px solid #d0e1f6;border-radius:8px;color:#1c55a0;font-size:.9rem;font-weight:800}
+.lecture-range{margin-inline-start:auto;white-space:nowrap;color:var(--muted);font-size:.875rem}
+.overview-description{margin:.7rem 0 .9rem}
+.overview-links{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto}
+.study-link,.primary-link{display:inline-flex;align-items:center;min-height:36px;border:1px solid #d5e3f2;border-radius:7px;background:white;padding:.32rem .6rem;text-decoration:none;font-size:.9rem;font-weight:700;color:var(--blue)}
+.study-link:hover,.study-link[aria-current]{background:var(--soft);border-color:#8fb0d9}
+.primary-link{border-color:var(--blue);background:var(--blue);color:white}
+.primary-link:hover{background:var(--blue-dark);border-color:var(--blue-dark)}
+.experiment-link{color:#087169;border-color:#bfded7;background:#eff9f5}
+.chapter-tabs,.paper-years,.bank-toolbar{margin:0 0 .9rem}
+.bank-toolbar,.paper-tools{display:flex;justify-content:space-between;align-items:center;gap:.55rem;flex-wrap:wrap}
+.bank-toolbar button[aria-pressed=true],.paper-language button[aria-pressed=true]{background:var(--soft);border-color:#6195b9;color:var(--blue)}
+.bank-stats{gap:.7rem;margin:.45rem 0 1rem}
+.bank-stats span{background:white;border:1px solid var(--line);padding:.55rem .85rem}
+#bank-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;align-items:start}
+#bank-directory .panel{margin:0}
+#bank-directory .bank-grid{grid-template-columns:1fr}
+.bank-row{background:white;border-color:#d9e4ef}
+.bank-row:hover{background:#eff5fd}
+.bank-grid .bank-row{padding:.38rem .6rem}
+.question-list .bank-row{padding:.55rem .7rem}
+.reader-grid,.learning{display:grid;grid-template-columns:minmax(13rem,23%) minmax(0,1fr);gap:1rem;align-items:start}
+.reader-toc,.topics{position:sticky;top:5.2rem;max-height:calc(100vh - 6.1rem);overflow:auto;padding:.85rem}
+.reader-toc h2{font-size:1.03rem}
+.reader-link{display:block;width:100%;text-align:left;border:1px solid transparent;border-radius:6px;background:white;padding:.38rem .5rem;margin:.22rem 0;color:#244565;font-size:.9rem;line-height:1.45;text-decoration:none}
+.reader-link:hover,.reader-link[aria-current]{background:var(--soft);border-color:#d1dff1;color:var(--blue)}
+.reader-link small{display:block;color:var(--muted)}
+.paper-question{scroll-margin-top:5.4rem}
+.paper-tools{margin-bottom:.45rem}
+.paper-note{font-size:.875rem;margin:.2rem 0 .9rem}
+.question-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.question-heading h2{margin-bottom:0}
+.exam-text{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:.65rem 0 .75rem;padding:.8rem 1rem;background:#f5f8fd;border:1px solid var(--line);border-radius:8px;color:#21374f}
+.paper-zh{margin:.65rem 0}
+[data-paper-language=zh] .paper-en,[data-paper-language=en] .paper-zh{display:none}
+.paper-topics{margin:.6rem 0}
+.paper-topics .study-link{min-height:30px;padding:.2rem .45rem}
+.paper-answer{background:#edf7f3}
+.paper-answer li{margin:.35rem 0}
+.paper-draft{margin-bottom:.65rem}
+.workshop-links,.wide-section{margin-top:1.15rem}
+.sheet table{border-collapse:collapse;width:100%;white-space:normal}
+.sheet td,.sheet th{padding:.55rem .65rem;border:1px solid var(--line);text-align:left;vertical-align:top}
+.sheet th[scope=row]{min-width:8rem}
+.sheet thead{background:#eaf2fd}
+#experiment .steps{background:#eff5fc}
+#experiment table{white-space:normal}
+@media(max-width:900px){header.bar{position:static}.reader-toc,.topics{top:.7rem;max-height:calc(100vh - 1.4rem)}.paper-question{scroll-margin-top:.5rem}}
+@media(max-width:680px){.bar-content{padding:.65rem .85rem}.nav-item{padding:.3rem .45rem;font-size:.875rem}.overview-grid,#bank-directory,.reader-grid,.learning{grid-template-columns:1fr}.reader-toc,.topics{position:static;max-height:13rem}.view-head{align-items:flex-start}.reader-toc .reader-link{padding:.28rem .45rem}.exam-text{padding:.65rem}.overview-heading{gap:.5rem}}
+@media print{header.bar,.view-head button,.chapter-tabs,.skip{display:none}.panel{break-inside:avoid;box-shadow:none}main{padding:0;max-width:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#screen" onclick="event.preventDefault();document.getElementById('screen').focus()">跳到学习内容</a>
+<header class="bar"><div class="bar-content"><a href="#home" class="brand"><span class="brand-mark" aria-hidden="true">AI</span><span>算法训练营 <small>COMP7404</small></span></a><nav id="nav" aria-label="网站导航"></nav></div></header>
+<main id="screen" tabindex="-1"></main>
+<p id="storage" hidden>浏览器当前无法写入本地存储。勾选进度在刷新后可能丢失。</p>
+<noscript>请在浏览器中启用 JavaScript，以运行算法演示和记录进度。</noscript>
+<script>
+
+const topics=[
+["BFS","广度优先搜索","Search · L1","逐层寻找路径。","FIFO queue；按深度扩展。等成本时最优；有限分支下完备。","先找离起点最近的节点。","若边权不同，BFS是否保证最低成本？","不保证",["保证","不保证","总是失败"]],
+["DFS","深度优先搜索","Search · L2","沿一条路走到底，再回头。","LIFO stack；时间 O(b^m)，空间 O(bm)（树搜索）。","可能陷入无限深路径；不保证最优。","DFS 的 frontier 使用什么结构？","栈",["队列","栈","最小堆"]],
+["UCS","一致代价搜索","Search · L2","优先探索累计成本最小的路径。","f(n)=g(n)；最小优先队列。正的最小步长保证完备性。","比较累计路径成本，不是单条边。","UCS 按什么排序？","g(n)",["h(n)","g(n)","深度"]],
+["Greedy","贪心搜索","Search · L2","总朝看起来最接近终点的方向走。","f(n)=h(n)","忽略已付出的成本；不保证最优。","Greedy 使用什么优先级？","h(n)",["g+h","g(n)","h(n)"]],
+["A*","A 星搜索","Search · L2","既考虑过去成本，也考虑未来估计。","f(n)=g(n)+h(n)；admissible: h≤h*；consistent: h(n)≤c+h(n')。","一致启发式下常规 graph search 最优；仅可采纳时可能需要重新打开节点。","h=0 时 A* 退化成？","UCS",["DFS","UCS","Greedy"]],
+["Local","局部搜索","Search · L2","只保留一个候选解，不关心怎么到达它。","选更低成本邻居；局部最小值可用随机重启。","邻居最优不代表全局最优。","遇到局部最小值怎么办？","随机重启",["永远停止","随机重启","增加路径长度"]],
+["CSP","约束满足问题","Search · L3","像地图染色：给变量选值，同时不违反约束。","X=变量，D=域，C=约束；Backtracking、MRV、LCV、FC、AC-3。","MRV 选最少剩余值的变量；LCV 选影响其他变量最少的值。","MRV 选择？","剩余合法值最少的变量",["值最多的变量","剩余合法值最少的变量","任意颜色"]],
+["Minimax","极小极大搜索","Search · L3","假设对手永远作出最不利于我的选择。","MAX=max(children)，MIN=min(children)；α≥β 时可剪枝。","Alpha-beta 不改变根节点的 minimax 值。","MIN 节点选择？","最小子值",["最大子值","平均值","最小子值"]],
+["Expectimax","期望最大搜索","Search · L3","如果环境随机，就计算平均收益。","CHANCE=Σpᵢvᵢ；MAX=max。","不是简单平均，除非概率相等。","概率 0.8 得 10，0.2 得 0，期望？","8",["5","8","10"]],
+["MDP","马尔可夫决策过程","MDP · L4–5","知道世界规则，找长期回报最大的动作。","V*(s)=maxₐ Σ P(s'|s,a)[R(s,a,s')+γV*(s')]","Markov property；区分 V、Q、policy；终止状态未来价值为零。","γ=0 时关心什么？","即时奖励",["即时奖励","无限未来","转移次数"]],
+["Policy","策略迭代","MDP · L5","先评价当前策略，再让它变得更好。","Policy evaluation → policy improvement → repeat","Value iteration 每轮取 max；policy evaluation 固定动作。","策略评价时是否取 max？","否",["是","否","总是随机"]],
+["TD","时序差分学习","RL · L5–6","不知道转移概率，从每一次经验更新价值。","V(s)←V(s)+α[r+γV(s')−V(s)]","TD 使用已有估计 bootstrap；Monte Carlo 等待完整回报。","TD target 是？","r+γV(s')",["r","r+γV(s')","V(s)"]],
+["Q","Q-learning","RL · L6","给每个状态动作对一张打分表。","Q←Q+α[r+γmaxₐ'Q(s',a')−Q]","ε-greedy 探索；off-policy；终止状态后继 Q 为零。近似 Q：Q=w·f，w←w+αδf。","Q-learning target 使用？","下一状态最大 Q",["实际下一动作 Q","下一状态最大 Q","当前最小 Q"]],
+["Perceptron","感知机","ML · L6","用一条直线分开两类，错了才纠正。","ŷ=sign(w·x+b)；对误分类样本 w←w+η(y−ŷ)x","线性可分时收敛；标签约定要一致。","感知机用什么作预测？","阈值函数",["sigmoid","阈值函数","距离"]],
+["Adaline","自适应线性神经元","ML · L7","用未经过阈值的连续输出计算误差。","J=½Σ(y−z)²；梯度更新 w←w+ηΣ(y−z)x","训练使用线性 z；预测仍可用阈值。特征标准化有助于优化。","Adaline 的损失基于？","连续输出",["最终类别","连续输出","距离排名"]],
+["Logistic","逻辑回归","ML · L7","将线性分数变成类别概率。","p=1/(1+e^(−z))；交叉熵；∇w=(p−y)x。L2: +λ||w||²/2","正则化降低复杂度；C 越大，正则越弱。","z=0 时 sigmoid？","0.5",["0","0.5","1"]],
+["SVM","支持向量机","ML · L8","寻找间隔最大的分类线。","margin=2/||w||；soft margin 允许违反间隔；C 控制惩罚。","kernel 在隐式特征空间计算内积；C 大更重视训练误差。","谁决定边界？","支持向量",["所有点同等","支持向量","最远的点"]],
+["Tree","决策树","ML · L8","通过一系列问题把样本分成更纯的组。","Gini=1−Σp²；Entropy=−Σp log₂p；IG=父不纯度−加权子不纯度。","寻找最大信息增益；树深过大易过拟合。","纯节点 Gini？","0",["0","0.5","1"]],
+["Forest","随机森林","ML · L8","让多棵不同的树投票。","Bootstrap 有放回抽样＋随机特征子集＋多数投票。","主要降低方差；不是 boosting。","Bootstrap 是否有放回？","有",["有","无","不抽样"]],
+["KNN","K 近邻","ML · L8","找离新样本最近的 K 个已标注邻居。","d(x,z)=√Σ(xᵢ−zᵢ)²；多数投票。","特征缩放重要；K 小易过拟合；标准 KNN 分类是监督学习。","K=3，两红一蓝，预测？","红",["红","蓝","无法判断"]],
+["AI","AI 哲学","Philosophy · 补充","区分智能行为、理解与意识。","图灵测试、中文房间、强 AI 与弱 AI。","能产生正确答案不自动证明理解。","中文房间主要质疑？","符号操作等于理解",["搜索复杂度","符号操作等于理解","梯度下降"]]
+];
+
+
+const added = [
+["Model","搜索建模","Search · L1","把题目翻译成状态、动作、转移、成本和目标。","后继 = Result(s,a)；路径成本 = Σ c","同一状态可以由不同路径到达。","题目只要求到达目标，是否一定要把路径写进状态？","不一定",["一定","不一定","必须保存整棵树"]],
+["Prune","Alpha–beta 剪枝","Search · L3","跳过已经无法影响祖先选择的分支。","α：MAX 的下界；β：MIN 的上界；α≥β 时截断。","展开顺序改变剪枝数量。","根节点已能拿 3，另一个 MIN 子树首个叶为 2，可以剪吗？","可以",["可以","不可以","取决于剩余叶最大值"]],
+["Eval","基于模型与直接评估","RL · L5","一种先估计转移模型，另一种直接平均样本回报。","P̂(s'|s,a)=N(s,a,s')/N(s,a)；V̂π(s)=本状态样本回报的平均。","直接评估通常要等到一局结束。","先数转移频率再跑规划属于？","基于模型",["基于模型","直接评估","TD"]],
+["Approx","近似 Q-learning","RL · L6","用共享权重给相似的状态动作打分。","Q(s,a)=w·f(s,a)；wᵢ←wᵢ+αδfᵢ","更新一个权重可影响多个状态动作。","若 fᵢ=0，该样本是否更新 wᵢ？","不更新",["不更新","加 αδ","归零"]],
+["Reg","标准化与正则化","ML · L7","标准化改变特征尺度，正则化约束模型参数。","标准化 x'=(x−μ)/σ；L2 目标加 λ||w||²/2。","测试数据沿用训练集的 μ、σ。","L2 的梯度附加项是什么？","λw",["λw","λx","λ/w"]],
+];
+topics.splice(0,0,added[0]);
+topics.splice(topics.findIndex(t=>t[0]==="Minimax")+1,0,added[1]);
+topics.splice(topics.findIndex(t=>t[0]==="TD"),0,added[2]);
+topics.splice(topics.findIndex(t=>t[0]==="Q")+1,0,added[3]);
+topics.splice(topics.findIndex(t=>t[0]==="Logistic")+1,0,added[4]);
+
+// Source, method, worked example, and independent practice with a worked solution.
+const lessons = {
+Model:[1,"4–19","先写状态：它必须包含决定合法动作和目标所需的信息。再写初始状态、动作、转移、目标测试与步成本。状态空间图给每个状态一个节点。搜索树给每条已探索路径一个节点，路径不同可能指向同一状态。Frontier 是已经生成、还没扩展的节点。通常先从 frontier 取一个节点，再做目标测试，再扩展合法后继。","走迷宫时，普通状态可以是 (行, 列)。如果开门需要钥匙，必须加入是否持有钥匙。即使在同一格，有钥匙和没钥匙的合法动作也不同。","机器人电量耗尽时不能移动，且可在充电站充电。状态至少需要哪些信息？","位置与剩余电量。若同一位置的两种电量能执行的后续动作不同，它们是不同状态。"],
+BFS:[1,"20–54","把起点放进 FIFO 队列。每轮取队首，按题目约定的顺序产生后继并追加到队尾。先扩展深度 0，再扩展深度 1，以此类推。等步成本时，最少边数就是最低成本。图搜索还要说明何时标记已发现，避免同一状态反复入队。","S 的后继为 A、B，A 的后继为 C、G。扩展 S 后队列是 [A,B]；扩展 A 后是 [B,C,G]。先弹 B，然后 C，最后才取出 G。","S→A→G 的成本为 9，S→B→C→G 的成本为 3。BFS 找哪条？为什么？","BFS 找两条边的 S→A→G。它按深度扩展，边权不参与排序。"],
+DFS:[1,"20–54","用 LIFO 栈。若题目要求先展开字母靠前的子节点，就把该节点最后压栈。先深入再回溯，不需要存下一整层。树搜索可能沿无限分支或环走下去，有限图配合去重可以完成遍历。树搜索时间可到 O(b^m)，经典线性深度栈空间为 O(bm)。","S 的子节点 A、B，A 的子节点 C。先压 B 再压 A，弹出顺序 S、A、C、B。若按生成顺序直接压栈，结果会不同。","栈顶在左，当前为 [A,B]；规定 A 的后继按 C、D 扩展。弹出 A 并处理后栈是什么？","[C,D,B]。先压 D 再压 C，C 下一轮先弹出。"],
+UCS:[1,"20–54","每个节点带上起点到当前的累计成本 g。每次从优先队列取最小 g 的节点。发现同状态的更便宜路径时更新最优记录，跳过过时条目。目标测试做在弹出时。非负边权支持最优性，状态空间无限时，有限分支与正的最小步成本是常用的完备性条件。","S→G=9、S→A=2、A→G=3。虽然先生成成本 9 的 G，先弹 A 后会得到成本 5 的 G。弹出后才结束。","S→A=6、S→B=2、B→A=1、A→G=2。写弹出顺序及结果。","S(0)、B(2)、A(3)、G(5)。旧的 A(6) 已过时。"],
+Greedy:[1,"54–87","在 frontier 按 h(n) 从小到大选节点。h 是当前节点到目标的剩余成本估计。只使用 h 时，已经付出的路径成本不会参与决策，因此可能很快找到一条成本很高的路线。","A 的 g=1、h=5，B 的 g=8、h=1，Greedy 先选 B。即使 A 的总估计 6 优于 B 的 9，决定仍相同。","候选 A 的 (g,h)=(8,1)，B 的 (g,h)=(3,3)。Greedy 和 UCS 分别选谁？","Greedy 选 A（h=1），UCS 选 B（g=3）。"],
+"A*":[1,"54–87","按 f=g+h 选择。h 可采纳表示对所有节点 h≤真实最低剩余成本。一致性要求每条边 h(s)≤c(s,s')+h(s')，并取 h(goal)=0。沿路径 f 因此不下降。常见的闭集图搜索依赖一致性；如果只保证可采纳，改进已扩展状态的 g 时需要允许重新打开。","假设 A 的 (g,h)=(2,5)，B 的是 (4,1)。UCS 先 A，Greedy 和 A* 先 B。A* 比较 7 与 5，同时计入前缀与后缀。","某边 X→Y 成本 2，h(X)=5、h(Y)=2。此边满足一致性吗？若 h≡0 呢？","5>2+2，因此这条边不满足。h≡0 时 f=g，A* 等价于 UCS（同样的平局规则下）。"],
+Local:[1,"88–95","局部搜索的状态是一份候选解，邻域定义小改动。以最小化为例，比较各邻居的目标值，移动到一个更低的邻居。无法改善时停在局部最小，随机重启可从另一个区域继续。平台和肩部会让严格改进规则停下。","一维成本 [5,3,4,7,2,0] 从索引 0 出发，0→1 后成本 3，两个邻居都更差。重启到索引 4 就可走到 5，成本 0。","4-queens 用什么作状态、邻域和目标值？","每列一个皇后，以四个行号为状态；邻居是移动某一列的一个皇后；目标值是互相攻击的皇后对数，目标值 0 即解。"],
+CSP:[1,"96–122；CSP 补充讲义 第 1–4 页","用变量 X、取值域 D、约束 C 表示。回溯逐个选变量赋值，冲突就撤销。Forward Checking 只删掉与新赋值直接冲突的邻居值。AC-3 对每条有向弧 Xi→Xj 删除 Xi 中在 Xj 找不到支持的值，域变了就让受影响的入弧重新排队。MRV 选剩余值最少的变量，度启发式可打破平局，LCV 优先尝试给邻居删值最少的值。","A≠B、B≠C，D(A)={红}、D(B)={红,绿}、D(C)={绿,蓝}。先修订 B→A，B 剩绿，再修订 C→B，C 剩蓝。传播可以超出本次赋值的直接邻居。","令 A≠B、B≠C，D(A)={1}、D(B)={1,2}、D(C)={2}。执行弧一致传播会发生什么？","B→A 删除 1，B={2}。C→B 会删除 C 唯一的值 2，C 域为空。当前分支不可行，回溯。"],
+Minimax:[1,"123–145","先明确分数是从 MAX 视角定义的。叶子给终局效用；MAX 节点取子值最大，MIN 节点取最小。深度截断后用评估函数近似，把未来危险留在搜索视野之外会产生 Horizon Effect。多对手题要写清每层属于谁以及选择规则。","两个 MIN 子节点的叶子分别为 [3,5]、[2,9]，回传 3 和 2。根节点取 max(3,2)=3。","根为 MAX，下面两棵 MIN 的叶子为 [4,1] 与 [2,2]。写回传值并选分支。","左回传 1，右回传 2，根选右并取 2。"],
+Prune:[1,"146–165","从根传 α=−∞、β=+∞。MAX 读孩子后提高 α，MIN 读孩子后降低 β。α≥β 时，当前分支已无法影响祖先选择，跳过尚未访问的子树。保留根的 minimax 值，按题目给定顺序手算。","左 MIN 的 [3,5] 回传 3，根 α=3。右 MIN 第一个叶值 2，使 β=2≤α。根已经有 3，右侧再读也最多维持 2，所以可剪叶 9。","同一棵树改为先读右侧叶 9，再读 2，会剪掉哪个叶？","右边读 9 时 β=9>3，不能剪。读 2 时没有未读叶，两片都要访问。"],
+Expectimax:[1,"166–175","随机节点按每个结果的概率乘效用后求和，MAX 仍选择期望值最大的动作。先检查概率总和为 1。行动者类型决定回传规则。普通 α–β 规则不能直接用于任意机会节点。","保底拿 4，对比 25% 拿 12、75% 拿 0。期望是 3，所以 MAX 选择保底。","根可选确定拿 5，或 0.6 拿 9、0.4 拿 1。选哪个？","随机动作的期望是 0.6×9+0.4×1=5.8，所以选随机动作。"],
+MDP:[2,"2–35，50–58，69–78","先写状态、动作、转移概率和每次转移奖励。Markov 性质表示给定当前状态与动作，下一步不依赖更早历史。Bellman 最优性方程对每个动作先按后继概率求期望，再对动作取最大。同步值迭代整轮都使用上一轮的 V，终止状态未来价值为 0。","动作 a 以 0.8 概率到 A 得 1（V(A)=4），以 0.2 概率到终点得 −2。γ=.9，Q=0.8(1+.9×4)+0.2(−2)=3.28。若 b 确定得 3 后结束，当前最优选 a。","V₀(S)=0。继续得 1 并回 S，退出得 3 并终止，γ=.9。写 V₁、V₂。","V₁=max(1,3)=3；V₂=max(1+.9×3,3)=3.7。每轮都用上一轮的 V。"],
+Policy:[2,"60–70，88–93","策略评价时固定 π(s)，在方程里用指定动作，直到求得该策略的价值。策略改进时对每个状态比较所有动作的期望回报，用已评估的 V 选贪心动作。重复评价和改进，直至策略稳定。","先用退出策略得 Vπ=3。比较继续的 1+.9×3=3.7 与退出的 3，改成继续。新策略的 V=1+.9V=10；再比较后不变。","一种固定策略永远继续，每步奖 2，γ=.5，评价出的 V 是多少？","V=2+.5V，因此 V=4。评价过程用固定的继续动作。"],
+Eval:[3,"6–12，17–20","基于模型的方法累计 (s,a,s') 频率和奖励，估计转移规律后用 MDP 方法规划。直接评价（Monte Carlo）在固定策略下收集回合，用从状态起算的折扣回报的均值估计价值。样本需要覆盖要估计的状态或转移。","从 S 执行 a 四次，三次到 G、一次到 B，估计 P(G|S,a)=3/4。若三次完整轨迹从 S 的折扣回报是 2、5、−1，直接评价为 (2+5−1)/3=2。","若一次轨迹从 S 出发的两个奖励是 1、4，γ=.5，回报是多少？","1+.5×4=3。它是一个样本回报，可与其他样本平均。"],
+TD:[3,"17–27","拿到一步经验 (s,a,r,s') 即可更新 V(s)。先算目标 r+γV(s')，再求 TD 误差 δ=目标−旧值，最后加 αδ。已有价值估计参与构造新目标，这叫 bootstrap。终止后继的 V 取 0。","V(s)=1、r=2、V(s')=4、γ=.9、α=.5。目标 5.6，误差 4.6，新值 3.3。","旧 V(s)=5，收到 r=1 后立即终止，α=.25。新值？","目标 1，误差 1−5=−4，新值 5+.25×(−4)=4。"],
+Q:[3,"31–42，45–47","拿到 (s,a,r,s') 时，只更新当前状态实际执行的动作 Q(s,a)。目标用 s' 的最大 Q；实际用于探索的下一步可以是别的动作，这是 off-policy。ε-greedy 可以用 1−ε 的概率利用当前最高 Q，用 ε 的概率随机选动作。课件也讨论用访问次数给未尝试动作加探索奖励，以及由于选次优动作而产生的累计遗憾。","若后继 Q 值为 4 和 1，采样行为下一步选了值 1 的动作，Q-learning 的目标仍用 4。","Q旧=2，r=−1，γ=.8，α=.5，后继 Q 为 3、5。写出目标、误差、新值。","目标 −1+.8×5=3，误差 3−2=1，新值 2+.5×1=2.5。"],
+Approx:[3,"40–47","为状态动作提取特征 f，例如距离目标和是否危险。对当前及下一状态的动作各自计算 w·f，求 Q-learning 误差。所有权重用同一旧 w 算出的 δ，再同时按 αδf 更新。特征尺度和探索样本会影响效果。","w=(1,2)，f=(1,.5)，Q=2。假设 TD 目标是 3，α=.2，则 δ=1，新 w=(1.2,2.1)。","w=(1,1)、f=(2,0)、α=.5，目标 4。新权重？","Q=2，δ=2。w₁ 加 .5×2×2=2，w₂ 加 0，得到 (3,1)。"],
+Perceptron:[4,"12–29","用 z=w·x+b 得分，z≥0 则预测 +1，否则 −1。课件学习规则可写成 Δw=η(y−ŷ)x，Δb=η(y−ŷ)。先确定标签与零分约定。若 ±1 标签预测错，y−ŷ 为 ±2；另一些教材用误分类时 ηyx，比例可吸收到 η。","w=0、b=0，x=2、y=−1、η=.1。预测 +1，误差 −2，得 w=−.4、b=−.2。","设 w=1、b=0、x=1、y=+1，学习率 .1，会怎么更新？","z=1，预测 +1，误差为零，w 与 b 均不变。"],
+Adaline:[4,"29–56","训练时用连续线性分数 z，目标是让平方误差小。对单样本 Δw=η(y−z)x，批量更新则累加或平均梯度，按题目定义。预测时才阈值化。即使分类已正确，只要 z 还有误差仍可学习。","w=.4、b=0、x=2、y=1，z=.8。η=.1 时，w 增 .04，b 增 .02。类别虽对，分数仍可调整。","w=.5、b=0、x=2、y=1，η=.1，权重改多少？","z=1，残差为 0，Δw=0，Δb=0。"],
+Logistic:[5,"19–44","线性得分 z 经 sigmoid 变成 P(y=1|x)，使用 0/1 标签。单样本交叉熵为 −y ln p−(1−y) ln(1−p)，梯度为 (p−y)x。按梯度下降减去该梯度乘学习率。阈值 .5 时，线性得分为 0 是决策边界。","w=b=0、x=2、y=1、η=.1。p=.5，梯度对 w 是 −1，对 b 是 −.5，所以更新 w=.1、b=.05。","p=.8 时，正类样本和负类样本谁的损失更大？","正类损失 −ln .8≈.223，负类 −ln .2≈1.609。错误且自信的预测受到更大惩罚。"],
+Reg:[5,"37–41，61","标准化用训练集均值和标准差转换每个特征，并把同一转换应用到验证和测试。L2 给损失加二次权重惩罚，经常只罚权重、不罚偏置。增大 λ 会加强惩罚；使用逆强度 C 的模型中，增大 C 相当于减弱正则。","训练均值 10、标准差 2 时，测试值 13 变为 1.5。若单个权重 2、λ=.3，L2 附加梯度 .6。","w=2，数据梯度为 −.2，λ=.3，η=.1。带 L2 更新后的 w？","总梯度 −.2+.3×2=.4，w←2−.1×.4=1.96。"],
+SVM:[5,"49–66","线性二分类边界是 w·x+b=0，两侧标定为 ±1。硬间隔要求 y(w·x+b)≥1，总几何间隔为 2/||w||。软间隔引入松弛，C 惩罚违例，大 C 更重视训练违例。核函数用隐式空间内积建立非线性分界。","一维负点 −3、−1 和正点 1、3，最优边界 0；±1 是支持向量，几何间隔为 2。","若 ||w||=4，边界到任一间隔平面的距离及总间隔各为多少？","单边是 1/4，总间隔是 1/2。"],
+Tree:[5,"68–87","对每种候选切分，计算父节点不纯度与子节点加权不纯度，两者相减得到增益。Gini=1−Σp²，熵=−Σp log₂p。统一不纯度标准，按子节点样本比例加权。最大深度、叶节点最小样本数等可限制复杂度。","父节点 4 红 4 蓝，Gini=.5。分成 [3红1蓝] 与 [1红3蓝]，加权子 Gini=.375，降低 .125。","父节点 3红1蓝，切分成三个红与一个蓝。Gini 降低多少？","父 Gini=1−(3/4)²−(1/4)²=.375；子节点都纯，所以降低 .375。"],
+Forest:[5,"88–91，109","每棵树用有放回的训练样本独立训练。节点分裂时从随机特征子集选切分，以减少树之间的相关性。预测分类用树投票。通过平均多个相关性较低的模型，森林通常能降低方差。","五棵树输出 A、B、A、A、B，多数票是 A。若所有树总选同一强特征、作出同样的错判，投票没有多样性可利用。","6 棵树投票 A,A,B,A,B,B。能否断定预测为 A？","不能，票数 3:3，需要题目指定的平局规则。"],
+KNN:[5,"93–99","保存带标签样本。预测时使用同一距离度量和尺度，找距离最近的 K 个训练样本并投票。标准的 KNN 分类用到标签，属于监督分类。K 小通常对噪声敏感，K 大会平滑局部细节。Minkowski 距离 p=1 是曼哈顿，p=2 是欧氏。高维下样本会更稀疏，局部距离也更难区分。若题面有距离或票数平局，说明处理方式。","查询 (0,0)，红点 (1,0)、(0,2)，蓝点 (3,0)，K=3。欧氏距离 1、2、3，红票 2:1。","查询 (0,0)，红点 (0,3) 与蓝点 (2,0)，K=1。若 x 轴尺度乘 2，分类怎么变？","原来距离 3 与 2，选蓝；放大 x 后距离 3 与 4，改选红。尺度会影响邻居。"],
+AI:[6,"3–30","把问题分成可观察的行为、是否有语义理解、以及人如何判断和约束系统。图灵测试强调可观察的对话表现；中文房间思想实验质疑仅凭符号操作是否足以证明理解。弱 AI 描述系统完成任务的能力，强 AI 问系统是否有心智能力；符号接地问词语如何与现实经验相连。课件还区分意识体验与功能表现，并讨论道德地位、监管和权力分配。答题时可用主张、依据与反例组织论述。","一个系统能按规则正确回答中文问题。行为上答得对，中文房间进一步问执行规则本身是否意味着参与者理解中文。","用三句话比较图灵测试与中文房间。","一句写图灵测试的行为标准，一句写中文房间的符号操作与语义之别，最后说明答得像人能支持什么结论，以及还缺少什么证据。"],
+};
+
+const workflow = ["Workflow","训练、测试与评估","ML · L7–8","留出看不见的样本，检验模型能否泛化。","Accuracy = 正确预测数 / 测试样本数","分层划分近似保留各类别比例。","在哪个集合拟合标准化参数？","训练集",["训练集","测试集","合并后的全部样本"]];
+topics.splice(topics.findIndex(t=>t[0]==="Perceptron"),0,workflow);
+lessons.Workflow=[5,"3–17，36–41","先做分层训练和测试划分，让两部分保留相似的类别比例。用训练集拟合标准化和模型，若要选超参数，可以在训练集内分验证集。最终用留出的测试集算准确率。多分类可用 one-vs-rest：分别训练每类对其余类的分类器，按对应得分取类。偏差高常意味着欠拟合，方差高常表现为训练分高而测试分低。","100 条样本有 80 正、20 负，按 80:20 分层拆分后，训练 64 正 16 负，测试 16 正 4 负。若测试答对 17 条，准确率为 85%。","模型在 20 条测试中把全部判正，恰有 16 条是正。准确率多少？还需要检查什么？","准确率 16/20=80%，但负类一条也没识别。继续查看分类型错误，避免被多数类掩盖。"];
+
+
+const schedule = [
+  {title:"搜索、约束与博弈", goal:"能独立写 frontier、做约束传播，并为博弈树回传分数。", blocks:[
+    ["搜索建模与无权搜索", ["Model","BFS","DFS"], "给迷宫建模，手写一次队列和栈。"],
+    ["带权搜索与启发式", ["UCS","Greedy","A*"], "同图跑三种算法，写出每次弹出的节点、g/h/f 和最终路径。"],
+    ["局部搜索与约束传播", ["Local","CSP"], "手算一轮 AC-3，再解释 MRV、度启发式和 LCV 各选什么。"],
+    ["博弈树", ["Minimax","Prune","Expectimax"], "手算三种回传，标出被剪掉的叶子和概率加权结果。"],
+    ["闭卷混合练习", [], "在自测里选第 1 天。只写题目和推导，完成后再看解析。"],
+    ["复盘与回忆", [], "遮住正文，复述五种搜索的出队规则，再重做一道约束传播和一道剪枝题。"],
+  ]},
+  {title:"MDP 与强化学习", goal:"能区分求期望、取最大和按样本更新，独立算出 V、Q 与策略。", blocks:[
+    ["状态、转移、奖励与折扣", ["MDP"], "为一个有打滑概率的机器人写出状态、转移分布、奖励和终点。"],
+    ["Bellman 与值迭代", ["MDP"], "用上一轮完整的 V 表做两次同步更新，再从 V 读出贪心动作。"],
+    ["策略评价与策略迭代", ["Policy"], "对固定策略写方程，评价后逐状态改进。"],
+    ["从回合到单步经验", ["Eval","TD"], "对同一条轨迹做一次回报均值估计和一次 TD 更新。"],
+    ["动作价值、探索与特征", ["Q","Approx"], "比较行为动作和目标动作，手算 Q 表和近似 Q 权重更新。"],
+    ["闭卷回忆与错题重做", [], "完成第 2 天自测。合上网页，默写策略评价、Bellman 最优性、TD 和 Q 更新。"],
+  ]},
+  {title:"分类、AI 哲学与模拟", goal:"能比较模型与损失，手算主要分类器，再用闭卷模拟找遗漏。", blocks:[
+    ["线性分类入门", ["Workflow","Perceptron","Adaline"], "对同一样本手算两种权重更新，解释何时会发生零更新。"],
+    ["概率分类与泛化", ["Logistic","Reg"], "手算 sigmoid、交叉熵梯度、标准化和一次带 L2 的更新。"],
+    ["间隔与树分裂", ["SVM","Tree"], "标出支持向量，写出间隔；对两个候选切分比较加权不纯度。"],
+    ["集成、邻居与 AI 哲学", ["Forest","KNN","AI"], "手算投票与距离，写三句区分图灵测试与中文房间。"],
+    ["限时闭卷模拟", [], "用站内 90 分钟原创模拟练习，余下时间检查推导。"],
+    ["错题、公式与考前回忆", [], "按错因重做题目。只保留一页自己能从记忆推导的关键公式和条件。"],
+  ]},
+];
+const times = ["08:30–10:30","10:45–12:45","14:00–16:00","16:15–18:15","19:00–21:00","21:15–23:15"];
+const exams = [
+  ["Search · 20 分","有向边 S→A=2，S→B=1，A→G=4，B→A=0.5，B→G=8。同分按字母序，目标在弹出时测试。分别写 BFS（生成时去重）和 UCS 的弹出顺序、最终路径与成本。","BFS：S,A,B,G，S→A→G，成本 6。UCS：S,B,A,G，S→B→A→G，成本 5.5；A(2) 过时。评分：每种算法展开顺序 4 分、路径 3 分、成本和解释 3 分。"],
+  ["CSP 与博弈 · 20 分","A≠B、B≠C，D(A)={1}、D(B)={1,2}、D(C)={2,3}，AC-3 能删什么？再对 MAX 根下两个 MIN 子树 [6,4]、[2,10] 手算 α–β，指出剪枝。","B→A 删 1，C→B 删 2，得到 {1}、{2}、{3}。左回传 4，根 α=4，右读 2 时 β=2，剪 10，根值 4。两部分各 10 分。"],
+  ["MDP · 20 分","有状态 S 和终点。继续有 0.75 概率得到 2 并回 S，0.25 概率得到 0 并终止。退出得到 3 并终止。γ=.8，V₀(S)=0。算 V₁、V₂，并评价总是继续的策略。","V₁=max(1.5,3)=3；V₂=max(.75×(2+.8×3),3)=3.3。固定继续时 V=.75(2+.8V)，所以 V=3.75。三问分别 6、6、8 分。"],
+  ["RL · 15 分","当前 Q=1，r=−1，γ=.9，α=.2，后继动作 Q 值为 2、5，行为策略下一步选择值 2 的动作。写 Q-learning 目标、误差、新 Q，并解释为何不使用 2。","目标=−1+.9×5=3.5，误差=2.5，新 Q=1.5。Q-learning 的目标采用贪心动作，采样行为可以探索其他动作。分值 4、3、4、4。"],
+  ["监督学习 · 20 分","逻辑回归 w=b=0、x=2、y=1、η=.1，算一次梯度更新。再算父节点 4红4蓝分成 [3红1蓝] 和 [1红3蓝] 时的 Gini 降低。","p=.5，w=.1、b=.05。父 Gini=.5，子 Gini 都 .375，降低 .125。两部分各 10 分。"],
+  ["AI 哲学 · 5 分","用三句话解释为何图灵测试的行为表现和中文房间提出的语义理解问题可以同时成立。","答到测试依据可观察对话（2 分）、符号规则能给出正确输出（1 分）、正确输出能提供行为证据但不足以单独证成语义理解（2 分）。"],
+];
+
+
+const edges={S:[['A',1],['B',4]],A:[['C',2],['G',8]],B:[['G',2]],C:[['G',2]],G:[]},h={S:4,A:3,B:1,C:2,G:0},pos={S:[50,130],A:[170,55],B:[170,210],C:[310,55],G:[440,130]};
+function graph(cur,seen,front){return '<svg viewBox="0 0 500 260" role="img" aria-label="加权搜索图">'+Object.entries(edges).flatMap(([s,es])=>es.map(([v,w])=>{let [x,y]=pos[s],[a,b]=pos[v];return '<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="#9aacc0" stroke-width="2"/><text x="'+(x+a)/2+'" y="'+((y+b)/2-7)+'" fill="#23405c" font-size="16">'+w+'</text>'})).join('')+Object.keys(pos).map(k=>'<circle cx="'+pos[k][0]+'" cy="'+pos[k][1]+'" r="23" fill="'+(k===cur?'#176c72':seen.has(k)?'#c7e8d8':front.some(n=>n.s===k)?'#ffe1a1':'#e4edf5')+'"/><text x="'+pos[k][0]+'" y="'+(pos[k][1]+5)+'" text-anchor="middle" font-size="16" fill="'+(k===cur?'white':'#12304b')+'">'+k+'</text><text x="'+pos[k][0]+'" y="'+(pos[k][1]+40)+'" text-anchor="middle" font-size="13" fill="#587187">h='+h[k]+'</text>').join('')+'</svg>'}
+function searchFrames(a){let q=[{s:'S',g:0,p:'S',d:0}],seen=new Set(),fs=[];const score=n=>a==='UCS'?n.g:a==='Greedy'?h[n.s]:a==='A*'?n.g+h[n.s]:n.d;while(q.length&&fs.length<20){if(!['BFS','DFS'].includes(a))q.sort((x,y)=>score(x)-score(y));let n=a==='DFS'?q.pop():q.shift();if(seen.has(n.s))continue;seen.add(n.s);if(n.s!=='G'){let next=edges[n.s].filter(([s])=>!seen.has(s)).map(([s,c])=>({s,g:n.g+c,p:n.p+' → '+s,d:n.d+1}));q.push(...(a==='DFS'?next.reverse():next))}fs.push({title:n.s==='G'?'找到目标':'扩展 '+n.s,text:'路径 '+n.p+'；累计成本 g='+n.g+'；优先级='+score(n)+'. '+(n.s==='G'?'结束：比较其他算法的路径成本。':'将未探索的后继加入 frontier。'),state:(a==='DFS'?[...q].reverse():['BFS'].includes(a)?q:[...q].sort((x,y)=>score(x)-score(y))).map(k=>({v:k.s+' · g='+k.g+' · h='+h[k.s]+(['UCS','Greedy','A*'].includes(a)?' · 优先级='+score(k):' · 深度='+k.d),c:'front'})),svg:graph(n.s,seen,q)});if(n.s==='G')break}return fs}
+const mk=(title,text,state)=>({title,text,state:state?.map(v=>({v:String(v)}))});
+function makeFrames(a){
+if(['BFS','DFS','UCS','Greedy','A*'].includes(a))return searchFrames(a);
+if(a==='Local'){let cost=[5,3,4,7,2,0],p=0,fs=[];for(let i=0;i<5;i++){let n=[p-1,p+1].filter(x=>x>=0&&x<cost.length).sort((x,y)=>cost[x]-cost[y])[0];fs.push(mk('位置 '+p,'成本 '+cost[p]+'；'+(cost[p]===0?'已到最低成本 0':(cost[n]<cost[p]?'前往更低成本邻居 '+n:'无更优邻居，示例重启到位置 4')),cost.map((c,j)=>j===p?'● '+c:c)));if(cost[p]===0)break;p=cost[n]<cost[p]?n:4}return fs}
+if(a==='Policy')return [mk('初始策略','退出立即得 3；继续每步得 1，γ=.9。',['π=退出']),mk('Policy evaluation','Vπ=3',['V=3']),mk('Policy improvement','继续的 Q=1+.9×3=3.7；退出=3。',['π=继续']),mk('再次评价','V=1+.9V，因此 V=10。',['V=10']),mk('稳定','继续 Q=10 > 退出 3。停止。',['最优 π=继续'])];
+if(['Perceptron','Adaline','Logistic'].includes(a)){let w=0,b=0,fs=[];for(let i=0;i<8;i++){let x=i%2?1:-1,y=a==='Logistic'?(x+1)/2:x,z=w*x+b,p=a==='Perceptron'?(z>=0?1:-1):a==='Adaline'?z:1/(1+Math.exp(-z)),e=y-p;w+=.2*e*x;b+=.2*e;fs.push(mk('训练样本 '+(i+1),'x='+x+'，y='+y+'，z='+z.toFixed(3)+'，输出='+p.toFixed(3)+'，误差='+e.toFixed(3)+'；更新 w、b。',['w='+w.toFixed(3),'b='+b.toFixed(3)]))}return fs}
+if(a==='SVM')return [mk('两类样本','负类 x=-3,-1，正类 x=1,3。',['−3','−1','+1','+3']),mk('检查边界 x=0','最近两点到边界距离都是 1，总间隔 2。',['支持向量 −1','支持向量 +1']),mk('尝试边界 x=.5','最小距离仅 .5，最大间隔原则不选它。',['最小距离 .5']),mk('软间隔','加入 x=.2 的负类，C 调节惩罚与间隔之间的权衡。',['C 大：更重视违例','C 小：更宽松'])];
+if(a==='Tree')return [mk('父节点','4 红、4 蓝，Gini=1−.5²−.5²=.5',['4R 4B']),mk('候选切分 A','左 3R1B，右 1R3B；子 Gini=.375，IG=.125。',['3R 1B','1R 3B']),mk('候选切分 B','左4R、右4B，子 Gini 都为零，IG=.5。',['4R','4B']),mk('选择 B','信息增益最大，两个纯叶节点。',['红','蓝'])];
+if(a==='Forest')return [mk('Bootstrap','训练数据编号 1–6；每棵树有放回抽样。',['树1: 1 1 3 4 5 6','树2: 2 2 3 5 5 6','树3: 1 2 4 4 5 6']),mk('随机特征','每次节点分裂仅在随机特征子集中搜索。',['树1: x₁','树2: x₂','树3: x₁']),mk('多数投票','新样本：两棵红，一棵蓝。',['红','蓝','红']),mk('结果','预测红；集成降低单树方差。',['红 2/3'])];
+if(a==='KNN'){let pts=[[-2,0,'蓝'],[1,0,'红'],[0,2,'红'],[3,0,'蓝'],[0,-4,'蓝']].map(([x,y,c])=>({x,y,c,d:Math.hypot(x,y)})).sort((a,b)=>a.d-b.d);return [mk('输入','预测原点类别，按欧氏距离排序。',pts.map(p=>p.c+' '+p.d)),...([1,3,5].map(k=>{let red=pts.slice(0,k).filter(p=>p.c==='红').length;return mk('K='+k,'最近 '+k+' 个邻居：红 '+red+'，蓝 '+(k-red)+'；预测 '+(red>k-red?'红':'蓝'),pts.slice(0,k).map(p=>p.c+' '+p.d))}))]}
+return [mk('图灵测试','如果机器在对话中无法被区分，是否足够称为智能？'),mk('中文房间','只按符号规则操作，是否真的理解语言？'),mk('反思','区分行为能力、语义理解与意识；准备论述题。')];
+}
+
+// Each simulation returns snapshots, so stepping backward always restores the same state.
+function extendedFrames(id) {
+  if (['BFS','DFS','UCS','Greedy','A*'].includes(id)) {
+    const first = {s:'S',g:0,p:'S',d:0};
+    const rule = {BFS:'FIFO 队列',DFS:'LIFO 栈',UCS:'累计成本 g',Greedy:'启发式 h','A*':'g+h'};
+    return [{...mk('把起点加入 frontier','下一步选择规则：'+rule[id]+'。蓝绿高亮表示当前节点，浅绿表示已扩展，浅黄表示 frontier。',['S · g=0']),svg:graph(null,new Set(),[first])},...searchFrames(id)];
+  }
+  if (id === 'Model') return [
+    mk('只记位置会出错','起点 S 可取钥匙 K，再回到原位置。门 G 需要钥匙。',['(S, 无钥匙)']),
+    mk('应用动作','走到钥匙格，执行拾取。',['(K, 无钥匙)','拾取','(K, 有钥匙)']),
+    mk('重新经过 S','位置没变，状态变了。进入 G 是新的合法动作。',['(S, 有钥匙)','过门','(G, 有钥匙)']),
+  ];
+  if (id === 'CSP') return [
+    mk('建立域与弧','约束 A≠B、B≠C。枚举 A↔B、B↔C 四条弧。',['A：红','B：红 绿','C：绿 蓝']),
+    mk('Forward Checking','赋 A=红，只检查 A 的直接邻居 B。删掉 B 的红。',['A：红','B：绿','C：绿 蓝']),
+    mk('AC-3 继续传播','修订 C→B。尝试 C=绿时，在 B 域找不到不同色的支持，删去绿。',['A：红','B：绿','C：蓝']),
+    mk('比较变量与值的选择','若 A、B、C 原来都有两个合法值，MRV 打平。B 有两个未赋值邻居，度启发式选 B。接着用 LCV 比较 B 的候选值会删多少邻居值。',['MRV：选变量','度：变量平局','LCV：挑值']),
+    mk('识别失败分支','如果 C 原来只能选绿，修订 C→B 会清空其域，此时撤销最近赋值并尝试另一分支。',['空域 → 回溯']),
+  ];
+  if (id==='Minimax' || id==='Prune' || id==='Expectimax') {
+    const reverse = $('parameter')?.value==='reverse';
+    const right = reverse && id==='Prune' ? [9,2] : [2,9];
+    const p = reverse ? 0.35 : 0.8;
+    const chance = id==='Expectimax';
+    const left = chance ? p*3+(1-p)*5 : 3;
+    const value = chance ? p*2+(1-p)*9 : 2;
+    const shown = n => +n.toFixed(3);
+    return [
+      mk('辨认节点',chance ? '根 MAX；左右机会节点的原始第一片叶概率 '+p+'。' : '根 MAX；两个子节点都为 MIN。叶值来自 MAX 的视角。',['左：[3, 5]','右：['+right.join(', ')+']']),
+      mk('左子树回传',chance ? 'p×3+(1−p)×5 = '+shown(left) : 'min(3,5)=3；若启用剪枝，根 α=3。',['左 = '+shown(left)]),
+      mk('右子树回传', chance ? 'p×2+(1−p)×9 = '+shown(value) : id==='Minimax' ? '读两个叶子：min('+right.join(',')+')=2。' : reverse ? '先读 9，β=9>3，继续读 2；剩余叶为零。' : '先读 2，β=2≤α=3；剪掉未访问的 9。',['右 = '+shown(value)]),
+      mk('根节点选择','MAX 取两边的最大值 '+shown(Math.max(left,value))+'。',[left===value?'两边并列':left>value?'选左':'选右']),
+    ];
+  }
+  if (id==='MDP') {
+    const p= $('parameter')?.value==='slip' ? 0.75 : 1;
+    const gamma=0.9, result=[];
+    let value=0;
+    result.push(mk('初始价值','继续有概率 p 得到 1 并回到 S，其余概率得 0 并终止。退出得 3。γ=.9，p='+p+'。',['V₀(S)=0','终点=0']));
+    for(let i=1;i<=8;i++){
+      const q=p*(1+gamma*value);
+      const next=Math.max(q,3);
+      result.push(mk('同步更新第 '+i+' 轮',p+'×(1+.9×'+value.toFixed(3)+')='+q.toFixed(3)+'，比较退出的 3。',['V(S)='+next.toFixed(3),'动作：'+(q>3?'继续':q===3?'并列':'退出')]));
+      value=next;
+    }
+    return result;
+  }
+  if (id==='Workflow') return [
+    mk('按类别分层','原始样本 80 正、20 负。先划分，保留同样类别比例。',['训练：64 正 16 负','测试：16 正 4 负']),
+    mk('只拟合训练数据','用训练集估计特征均值和标准差，训练分类器。',['训练集拟合','测试集只转换']),
+    mk('评估预测','若测试 20 条错 3 条，准确率 17/20=85%。',['正确 17','错误 3','准确率 85%']),
+  ];
+  if (id==='Eval') return [
+    mk('观测样本','固定策略下观测四个转移。',['G','G','B','G']),
+    mk('估计模型','按频数归一化后，以估计转移矩阵做规划。',['P(G)=3/4','P(B)=1/4']),
+    mk('直接评价','从另三条完整轨迹读取折扣回报 2、5、−1，直接求均值。',['和=6','样本数=3','V̂=2']),
+  ];
+  if (id==='TD' || id==='Q') {
+    const alpha=$('parameter')?.value==='slow'?0.2:0.5;
+    const next=id==='TD'?'后继 V=4':'后继 Q=(4, 1)，行为选择值 1 的动作，目标取 max=4';
+    let value=1;
+    return [mk('读取第一个样本','r=2，γ=.9，α='+alpha+'。'+next,['初值=1','目标=5.6']),...Array.from({length:5},(_,i)=>{
+      const old=value;
+      value+=alpha*(5.6-value);
+      return mk('样本更新 '+(i+1),old.toFixed(3)+' + '+alpha+'×(5.6−'+old.toFixed(3)+') = '+value.toFixed(3),['旧值='+old.toFixed(3),'新值='+value.toFixed(3)]);
+    })];
+  }
+  if (id==='Approx') return [
+    mk('特征与旧权重','设 f=(1,.5)，w=(1,2)，α=.2；从后继构造出的目标是 3。',['Q=1×1+2×.5=2']),
+    mk('TD 误差','用同一个旧 Q 求误差 δ=3−2。',['δ=1']),
+    mk('同时更新权重','Δwᵢ=αδfᵢ。新权重也影响其他共享特征的动作。',['Δw=(.2,.1)','新 w=(1.2,2.1)']),
+  ];
+  if (id==='Reg') {
+    const lambda=$('parameter')?.value==='zero'?0:0.3;
+    const gradient=-0.2+lambda*2;
+    return [
+      mk('用训练统计量标准化','训练均值 10、标准差 2；测试值 13 沿用训练参数。',['(13−10)/2=1.5']),
+      mk('加上 L2 梯度','w=2，数据项梯度 −.2，λ='+lambda+'。',['总梯度='+gradient.toFixed(2)]),
+      mk('走一步梯度下降','学习率为 .1。',['新 w='+(2-.1*gradient).toFixed(2)]),
+    ];
+  }
+  return makeFrames(id);
+}
+const choices = {
+  Prune:[["normal","右子树先读 2"],["reverse","右子树先读 9"]],
+  Expectimax:[["normal","第一片叶的概率 0.8"],["reverse","第一片叶的概率 0.35"]],
+  MDP:[["normal","继续时确定回到 S"],["slip","继续时 25% 提前终止"]],
+  TD:[["normal","学习率 α=.5"],["slow","学习率 α=.2"]],
+  Q:[["normal","学习率 α=.5"],["slow","学习率 α=.2"]],
+  Reg:[["normal","L2 强度 λ=.3"],["zero","L2 强度 λ=0"]],
+};
+
+
+const $ = id => document.getElementById(id);
+const groups = ['搜索与博弈','决策与强化学习','监督学习与 AI 哲学'];
+const topicIndex = id => topics.findIndex(t=>t[0]===id);
+const groupOf = t => lessons[t[0]][0]===1 ? 0 : lessons[t[0]][0]<=3 ? 1 : 2;
+const counts = i => schedule[i].blocks.filter((_,j)=>done['v2-day-'+i+'-'+j]).length;
+let done={}, view=6, day=0, current=0, frames=[], step=0, playback=null, mockClock=null, storageOK=true;
+try {
+  const saved=JSON.parse(localStorage.getItem('7404-done')||'{}');
+  if(saved && typeof saved==='object' && !Array.isArray(saved)) done=saved;
+} catch { storageOK=false; }
+function save() {
+  try { localStorage.setItem('7404-done', JSON.stringify(done)); }
+  catch { storageOK=false; }
+  $('storage').hidden=storageOK;
+}
+function navigation(next, focus=true) {
+  pause();
+  view=next;
+  updateAddress(routeFor(next));
+  render();
+  if(focus)focusPage();
+}
+function choose(id, focus=true) {
+  const index=topicIndex(id);
+  if(index<0) return;
+  current=index;
+  navigation(1,focus);
+}
+function render() {
+  renderNavigation();
+  pageViews[view]();
+  $('storage').hidden=storageOK;
+}
+function dayTabs(action) {
+  return '<div class="days" role="group" aria-label="选择复习日">'+schedule.map((d,i)=>'<button class="day-button" type="button" aria-pressed="'+(i===day)+'" onclick="switchDay('+i+',\''+action+'\')"><span>第 '+(i+1)+' 天</span><strong>'+d.title+'</strong><small>'+counts(i)+' / 6 个区块完成</small></button>').join('')+'</div>';
+}
+function switchDay(i,action) {
+  day=i;
+  render();
+  const target = action==='practice'?'practice-day':'day-title';
+  $(target)?.focus({preventScroll:true});
+}
+function title(text) {return '<h1 id="main-title" tabindex="-1">'+text+'</h1>';}
+function topicButtons(ids) {
+  return ids.map(id=>{
+    const t=topics[topicIndex(id)];
+    return '<button class="chip" type="button" onclick="choose(this.dataset.topic)" data-topic="'+id+'">'+t[1]+'</button>';
+  }).join('');
+}
+function plan() {
+  const d=schedule[day], complete=schedule.reduce((sum,_,i)=>sum+counts(i),0);
+  $('screen').innerHTML='<div class="hero"><div><p class="eyebrow">HKU · COMP7404</p>'+title('三日复习计划')+'<p>从零开始。先看懂一个例子，再跟着演示走一遍，最后关掉答案独立手算。</p><button class="primary" onclick="resumePlan()">继续当前学习区块</button></div><div class="hero-progress"><strong>'+complete+'<span> / 18</span></strong><p>学习区块已完成</p><progress max="18" value="'+complete+'" aria-label="三日学习区块进度"></progress></div></div>'+
+    dayTabs('plan')+'<section class="panel"><h2 id="day-title" tabindex="-1">第 '+(day+1)+' 天 · '+d.title+'</h2><p>'+d.goal+'</p><p class="muted">每个区块 120 分钟。学习与演示 55 分钟，闭卷练习 40 分钟，复盘 15 分钟，短休 10 分钟。模拟区块可按页面计时。</p>'+
+    '<ol class="timeline">'+d.blocks.map(([name,ids,outcome],j)=>{
+      const key='v2-day-'+day+'-'+j;
+      const links=ids.length?topicButtons(ids):day===2&&j===4
+        ?'<button class="chip" onclick="navigation(2);showMock()">打开闭卷模拟</button>'
+        :'<button class="chip" onclick="navigation(2)">打开闭卷练习</button>';
+      return '<li><time>'+times[j]+'</time><div><h3>'+name+'</h3><p>'+outcome+'</p><div class="actions">'+links+'</div></div><label class="check"><input type="checkbox" '+(done[key]?'checked':'')+' data-key="'+key+'" aria-label="'+name+'已完成" onchange="completeBlock(this)"> 完成</label></li>';
+    }).join('')+'</ol></section>';
+}
+function completeBlock(input) {
+  done[input.dataset.key]=input.checked;
+  save(); render();
+  document.querySelector('[data-key="'+input.dataset.key+'"]')?.focus();
+}
+function resumePlan() {
+  const block=schedule[day].blocks.find((_,i)=>!done['v2-day-'+day+'-'+i]);
+  if(day===2 && block===schedule[2].blocks[4]) {navigation(2);showMock();}
+  else if(!block || !block[1].length) navigation(2);
+  else choose(block[1][0]);
+}
+function experimentControls(resetAction) {
+  return '<div id="experiment" aria-live="polite"></div><div class="actions"><button type="button" id="prev" onclick="advance(-1)">上一步</button><button type="button" id="next" class="primary" onclick="advance(1)">下一步</button><button type="button" id="play" onclick="togglePlay()">自动播放</button><button type="button" onclick="'+resetAction+'">重置</button></div><label class="slider">演示进度 <input id="scrub" type="range" min="0" value="0" oninput="jump(this.value)"></label>';
+}
+function lessonDemoLinks(topic) {
+  const linked=Object.entries(workshops).filter(([,demo])=>demo.topic===topic);
+  return linked.length?'<div class="actions">'+linked.map(([id,demo])=>'<button type="button" data-demo="'+id+'" onclick="openWorkshop(this.dataset.demo)">对照实验 · '+demo.name+'</button>').join('')+'</div>':'';
+}
+function openWorkshop(id) {
+  labSelection=id;
+  navigation(7);
+}
+function lesson() {
+  const t=topics[current], id=t[0], [src,pages,method,example,prompt,solution]=lessons[id];
+  const menus=chapters.map((chapter,i)=>'<details '+(src===i+1?'open':'')+'><summary>'+bankChapters[i]+'</summary>'+
+    chapterCards(i+1).map(card=>pageLink('lecture/'+routeToken(card.id),(done[card.id]?'✓ ':'')+card.name,'reader-link',id===card.id)).join('')+'</details>').join('');
+  $('screen').innerHTML='<div class="learning"><aside class="panel topics" aria-label="课程章节">'+menus+'</aside><article class="lesson">'+
+    '<header class="panel lesson-header"><p class="eyebrow">'+t[2]+'</p>'+title(t[1]+' <span>'+id+'</span>')+'<p class="lead">'+t[3]+'</p><p class="muted">课件页码参考 · '+pages+'</p><div class="actions">'+
+    pageLink('bank/topic/'+routeToken(id),'本知识点题库','study-link')+pageLink('lab/'+routeToken(id),'进入互动实验','study-link')+pageLink('sheet/'+src,'本章速查表','study-link')+'</div></header>'+
+    '<section class="panel"><h2>原理与手算步骤</h2><p>'+method+'</p><div class="formula">'+t[4]+'</div><h3>完整例题</h3><p>'+example+'</p><p class="tip"><strong>常见失分点</strong> '+t[5]+'</p></section>'+
+    '<section class="panel"><h2>逐步演示</h2>'+lessonParameters(id)+
+    experimentControls('resetExperiment()')+lessonDemoLinks(id)+'</section>'+
+    '<section class="panel"><h2>闭卷练习</h2><button type="button" class="chip" data-topic="'+id+'" onclick="openBank(this.dataset.topic)">本知识点专练</button><p>'+prompt+'</p><details><summary>查看手算解析</summary><p>'+solution+'</p></details><div id="check" class="quiz"></div><label class="check"><input type="checkbox" '+(done[id]?'checked':'')+' data-topic="'+id+'" onchange="markLesson(this)"> 我能独立解题</label></section>'+
+    '<div class="end-nav">'+(current>0?topicButtons([topics[current-1][0]]):'')+' '+(current<topics.length-1?topicButtons([topics[current+1][0]]):'')+'</div></article></div>';
+  resetExperiment();
+  question(t);
+}
+function markLesson(box) {
+  const id=box.dataset.topic;
+  done[id]=box.checked; save();
+  const item=document.querySelector('.topics a[aria-current="page"]');
+  if(item) item.textContent=(box.checked?'✓ ':'')+topics[current][1];
+}
+function question(t) {
+  $('check').innerHTML='<h3>概念快检</h3><p>'+t[6]+'</p><div class="actions">'+t[8].map(a=>'<button type="button">'+a+'</button>').join('')+'</div><p id="feedback" aria-live="polite"></p>';
+  $('check').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    $('check').querySelectorAll('button').forEach(item=>{item.classList.remove('good','bad');item.removeAttribute('aria-pressed');});
+    const correct=b.textContent===t[7];
+    b.classList.add(correct?'good':'bad'); b.setAttribute('aria-pressed','true');
+    $('feedback').textContent=(correct?'回答正确。':'参考答案是 '+t[7]+'。')+' '+t[5];
+  });
+}
+function resetExperiment() {
+  pause();
+  frames=extendedFrames(topics[current][0]);
+  step=0;
+  $('scrub').max=frames.length-1;
+  showFrame();
+}
+function pause() {
+  if(playback!==null) clearInterval(playback);
+  playback=null;
+  if($('play')) $('play').textContent='自动播放';
+}
+function togglePlay() {
+  if(playback!==null){pause();return;}
+  if(step===frames.length-1){step=0;showFrame();}
+  $('play').textContent='暂停播放';
+  playback=setInterval(()=>{
+    step++; showFrame();
+    if(step===frames.length-1) pause();
+  },1450);
+}
+function advance(offset) {
+  pause();
+  jump(Math.max(0,Math.min(frames.length-1,step+offset)));
+}
+function jump(value) {pause();step=+value;showFrame();}
+function showFrame() {
+  const frame=frames[step];
+  $('experiment').innerHTML=(frame.svg||'')+(frame.visual||'')+
+    '<div class="steps"><p class="eyebrow">第 '+(step+1)+' / '+frames.length+' 步</p><h3>'+frame.title+'</h3><p>'+frame.text+'</p>'+
+    (frame.state?'<div class="nodes">'+frame.state.map(node=>'<span class="node '+(node.c||'')+'">'+node.v+'</span>').join('')+'</div>':'')+'</div>';
+  $('scrub').value=step;
+  $('prev').disabled=step===0;
+  $('next').disabled=step===frames.length-1;
+}
+function practice() {
+  $('screen').innerHTML='<section class="panel">'+title('闭卷练习')+'<p>先在草稿纸上独立写步骤，再展开解析。只写对最终答案时，也要回头检查推导。</p><div class="actions"><button class="primary" type="button" onclick="showMock()">打开综合模拟</button><button type="button" onclick="openBank()">打开知识点题库</button></div></section>'+
+  dayTabs('practice')+'<section class="panel"><h2 id="practice-day" tabindex="-1">第 '+(day+1)+' 天手算题</h2>'+
+    topics.filter(t=>groupOf(t)===day).map(t=>{
+      const [,,,,q,a]=lessons[t[0]];
+      return '<div class="exercise"><h3>'+t[1]+'</h3><p>'+q+'</p><details><summary>查看解析</summary><p>'+a+'</p></details></div>';
+    }).join('')+'</section>';
+}
+let mockEnds = 0;
+function showMock() {
+  pause();
+  if(mockClock!==null) clearInterval(mockClock);
+  $('screen').innerHTML='<section class="panel">'+title('闭卷综合模拟')+'<p>原创练习 · 90 分钟 · 100 分。先写所有推导，最后按评分参考核对。</p><div class="actions"><button type="button" class="primary" id="mock-start" onclick="startMock()">开始计时</button><button type="button" onclick="navigation(2)">返回分日练习</button><span id="clock" role="timer"></span></div></section><section class="panel">'+
+    exams.map(([name,q,a],i)=>'<div class="exercise"><h3>'+ (i+1)+'. '+name+'</h3><p>'+q+'</p><details><summary>查看评分参考</summary><p>'+a+'</p></details></div>').join('')+'</section>';
+  if(mockEnds) runClock();
+  window.scrollTo(0,0);$('main-title').focus({preventScroll:true});
+}
+function startMock(){mockEnds=Date.now()+90*60*1000;runClock();}
+function runClock() {
+  if(mockClock!==null) clearInterval(mockClock);
+  const tick=()=>{
+    if(!$('clock')){clearInterval(mockClock);mockClock=null;return;}
+    const left=Math.max(0,Math.ceil((mockEnds-Date.now())/1000));
+    $('mock-start').disabled=left>0;
+    $('mock-start').textContent=left>0?'正在计时':'重新计时';
+    $('clock').textContent=left?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'计时结束';
+    if(!left){clearInterval(mockClock);mockClock=null;}
+  };
+  mockClock=setInterval(tick,1000);
+  tick();
+}
+// English versions of the existing exercises, followed by an additional worked variant.
+const bankVariants = {
+  Model: [
+    'A robot cannot move once its battery is depleted and can recharge at charging stations. What information must its state include?',
+    '建模',
+    '机器人在同一格朝北与朝南时，执行「前进」会到不同格子。请定义状态、转移和「到达 G」的目标测试。',
+    'At the same cell, a north-facing and a south-facing robot reach different cells when executing FORWARD. Define the state, transition and goal test for reaching G.',
+    '状态采用 (行, 列, 朝向)。FORWARD 用朝向决定坐标位移，碰到障碍时按题设禁止或留在原地。目标测试比较位置与 G，除非题目同时要求到达时的朝向。'
+  ],
+  BFS: [
+    'The path S→A→G costs 9 and S→B→C→G costs 3. Which path does BFS return, and why?',
+    '手算',
+    '无权有向图 S→A,B；A→C,D；B→D,G。后继按所列顺序，生成时去重。写 BFS 扩展 B 后的队列和到 G 的路径。',
+    'In an unweighted directed graph, S→A,B; A→C,D; B→D,G. Generate successors in the stated order and deduplicate on insertion. Give the BFS queue after expanding B and the path to G.',
+    '扩展 S 后是 [A,B]，扩展 A 后是 [B,C,D]。扩展 B 时 D 已发现，只加入 G，队列变为 [C,D,G]。最终路径为 S→B→G，两条边。'
+  ],
+  DFS: [
+    'The top of the stack is at the left of [A,B]. A’s successors must be explored in the order C, D. What is the stack after popping and expanding A?',
+    '手算',
+    'S 的后继依次为 A、B；A→C，C→S，B→G。做 DFS 图搜索，生成时去重，先扩展排在前面的后继。写节点的弹出顺序。',
+    'S has successors A and B in that order; A→C, C→S and B→G. Run DFS graph search, deduplicating on insertion and expanding earlier successors first. Give the pop order.',
+    '顺序为 S、A、C、B、G。S 已发现，因此 C 不会把 S 再压入栈。访问 A 分支后，回到栈里的 B。'
+  ],
+  UCS: [
+    'The edge costs are S→A=6, S→B=2, B→A=1 and A→G=2. Give the UCS pop order and result.',
+    '手算',
+    '已知 S→G=8、S→A=2、A→B=0、B→G=3。UCS 第一次生成 G 时能否停止？写最终路径和成本。',
+    'Edge costs are S→G=8, S→A=2, A→B=0, B→G=3. Can UCS stop when it first generates G? Give the final path and cost.',
+    '不能。第一次生成 G 的 g=8，A 的 g=2 会先弹。然后 B 的 g=2，更新 G 为 g=5。G(5) 从队列弹出时停止，路径为 S→A→B→G。'
+  ],
+  Greedy: [
+    'The frontier contains A with (g,h)=(8,1) and B with (g,h)=(3,3). Which node does Greedy select? Which one does UCS select?',
+    '辨析',
+    'S→A=1，A→G=3；S→B=6，B→G=1。取 h(A)=3、h(B)=1、h(G)=0。Greedy 返回什么？启发式精确是否足以让 Greedy 最优？',
+    'S→A costs 1 and A→G costs 3; S→B costs 6 and B→G costs 1. Let h(A)=3, h(B)=1 and h(G)=0. What does Greedy return? Do exact remaining costs guarantee optimality for Greedy?',
+    'Greedy 优先 B（h=1），再选 G（h=0），返回成本 7。经 A 只需要 4。即使 h 精确，Greedy 忽略路径前缀成本 g。'
+  ],
+  'A*': [
+    'The edge X→Y costs 2, with h(X)=5 and h(Y)=2. Does it satisfy consistency? What algorithm results if h≡0?',
+    '手算',
+    'S→A=3、S→B=1、B→A=1、A→G=4、B→G=9。h(S)=5、h(A)=4、h(B)=5、h(G)=0；f 平局优先较小 g。写 A* 弹出顺序与路径。',
+    'Edge costs are S→A=3, S→B=1, B→A=1, A→G=4, B→G=9. Let h(S)=5, h(A)=4, h(B)=5, h(G)=0; break f ties by smaller g. Give the A* pop order and returned path.',
+    'S 先弹，A 的 f=7、B 的 f=6。弹 B 后把 A 更新为 g=2、f=6，另生成 G 的 g=10。弹 A 后把 G 改成 g=6、f=6。弹出顺序 S、B、A、G，路径 S→B→A→G，成本 6。'
+  ],
+  Local: [
+    'How would you define a state, a neighborhood and an objective value for local search on 4-queens?',
+    '手算',
+    '线性位置相邻，目标最小化，成本依次为 [8,4,4,1]。从索引 0 开始，严格下降时停在哪里？允许一次相等移动后可能发生什么？',
+    'Adjacent positions form a line with costs [8,4,4,1]. Starting at index 0 and minimizing cost, where does strict descent stop? What can happen if one sideways move is allowed?',
+    '严格下降从 0 到 1（成本 4），随后相邻位置没有更小值。允许一次平移，可以从 1 到 2（仍为 4），下一步到 3（成本 1）。'
+  ],
+  CSP: [
+    'Let A≠B and B≠C, with D(A)={1}, D(B)={1,2} and D(C)={2}. What happens during arc-consistency propagation?',
+    '策略',
+    '约束只有 A≠B、B≠C。D(A)={红,蓝}、D(B)={红,绿}、D(C)={红,蓝}。用 MRV、度启发式、LCV 确定先选的变量和第一个值。',
+    'Only A≠B and B≠C are required. D(A)={red,blue}, D(B)={red,green}, D(C)={red,blue}. Apply MRV, the degree tie-breaker, and LCV to choose the next variable and first value.',
+    '三个域大小都是 2，MRV 打平。B 有两个未赋值邻居，度启发式选 B。B=红会从 A、C 各删一个红，B=绿不会删值，所以 LCV 先尝试绿。'
+  ],
+  Minimax: [
+    'A MAX root has two MIN children with leaf values [4,1] and [2,2]. Give the backed-up values and choose a branch.',
+    '手算',
+    'MAX 根有两个 MIN 节点，每个 MIN 的两个子节点都是 MAX。左边叶值分组为 [4,7]、[3,5]，右边是 [2,9]、[6,8]。求根值。',
+    'The MAX root has two MIN children, each with two MAX children. Left leaf groups are [4,7] and [3,5]; right groups are [2,9] and [6,8]. Find the root value.',
+    '底层 MAX 分别得到 7、5、9、8。左 MIN 得到 5，右 MIN 得到 8。根 MAX 取 8，选右。'
+  ],
+  Prune: [
+    'A MAX root has two MIN children. Visit the left leaves [3,5] first, then the right leaves [9,2]. Which leaves, if any, are pruned by alpha–beta search?',
+    '手算',
+    'MAX 根的左 MIN 叶为 [5,7]，右 MIN 叶为 [6,4,9]，按从左到右遍历。给出剪枝前的 β、根节点的 α 和被剪叶。',
+    'A MAX root has a left MIN child with leaves [5,7] and a right MIN child with leaves [6,4,9]. Visit left to right. Give β at the cutoff, root α and the pruned leaf.',
+    '左子树返回 5，根 α=5。右 MIN 先读 6 时 β=6，继续；读到 4 时 β=4≤5，剪掉 9。根值仍为 5。'
+  ],
+  Expectimax: [
+    'Choose between receiving 5 for certain and receiving 9 with probability 0.6 or 1 with probability 0.4.',
+    '手算',
+    'MAX 可选确定拿 4，或以概率 p 拿 10、否则拿 0。p 取什么值时随机动作严格更好？若随机节点实际为 MIN 呢？',
+    'MAX can take 4 for certain, or receive 10 with probability p and 0 otherwise. When is the risky action strictly better? What if a MIN node controls the outcome instead?',
+    '随机动作期望为 10p，因此 p>0.4 才严格优越，p=0.4 时并列。若是 MIN 节点，则回传 min(10,0)=0，MAX 选择保底。'
+  ],
+  MDP: [
+    'Start with V₀(S)=0. Continuing yields 1 and returns to S; exiting yields 3 and terminates; γ=.9. Compute V₁ and V₂.',
+    '手算',
+    '状态 S 可退出得 2，也可尝试：一半概率得 4 后终止，一半概率得 −1 后回到 S。γ=.8、V₀=0。算 V₁、V₂ 和第 2 轮选择。',
+    'At S, exiting gives 2. Trying gives 4 and terminates with probability 1/2; otherwise it gives −1 and returns to S. With γ=.8 and V₀=0, compute V₁, V₂ and the second-round action.',
+    '尝试的备份是 0.5×4+0.5×(−1+.8V)=1.5+.4V。V₁=max(2,1.5)=2；V₂=max(2,2.3)=2.3。第 2 轮选择尝试。'
+  ],
+  Policy: [
+    'A fixed policy always continues, earning 2 each step with γ=.5. What value does policy evaluation return?',
+    '手算',
+    '退出得 4 并终止，留在 S 每步得 3，γ=.5。以总是退出开始，评价旧策略、做一次改进，再评价新策略。',
+    'Exiting yields 4 and terminates; staying at S gives 3 per step, γ=.5. Start with the always-exit policy. Evaluate it, improve it once, then evaluate the new policy.',
+    '旧策略 V=4。留在 S 的一步期望是 3+.5×4=5，高于退出的 4，改成总是留下。新策略满足 V=3+.5V，得 V=6。'
+  ],
+  Eval: [
+    'An episode starting from S yields rewards 1 and 4 with γ=.5. What is its return?',
+    '手算',
+    '同一 (S,a) 采样五次：三次到 A，各得 2；两次到 B，分别得 −1 和 1。估计两个转移概率和按后继状态条件的平均奖励。',
+    'Five samples for (S,a) go to A three times with reward 2 each, and to B twice with rewards −1 and 1. Estimate both transition probabilities and the mean reward conditional on the successor.',
+    'P̂(A|S,a)=3/5，P̂(B|S,a)=2/5。条件奖励 R̂(S,a,A)=2，R̂(S,a,B)=0。若题目只要 R̂(S,a)，对五个奖励平均得 6/5=1.2。'
+  ],
+  TD: [
+    'The old V(s) is 5; reward 1 is followed immediately by termination, with α=.25. What is the new value?',
+    '手算',
+    'V(A)=2、V(B)=5。观察 A→B，奖励 −1，γ=.8、α=.25。算一次 TD(0) 更新，说明 V(B) 是否改变。',
+    'V(A)=2 and V(B)=5. Observe A→B with reward −1, γ=.8 and α=.25. Apply one TD(0) update and say whether V(B) changes.',
+    '目标是 −1+.8×5=3，误差 3−2=1，V(A) 更新为 2.25。该条经验只更新出发状态 A，V(B) 仍为 5。'
+  ],
+  Q: [
+    'The old Q is 2, r=−1, γ=.8, α=.5, and successor Q values are 3 and 5. Give the target, error and new Q.',
+    '手算',
+    'Q(S,右)=1.5，右移得奖 4 后终止。α=.2、γ=.9，算新 Q，并解释是否要对终点动作取最大。',
+    'Q(S,right)=1.5. Moving right earns 4 and terminates. With α=.2 and γ=.9, find the new Q and explain whether you need a maximum over terminal actions.',
+    '终止状态未来回报为 0，目标是 4。δ=4−1.5=2.5；新 Q=1.5+.2×2.5=2.0。无需给终点虚构动作。'
+  ],
+  Approx: [
+    'With w=(1,1), f=(2,0), α=.5 and a target of 4, compute the new weights.',
+    '手算',
+    '近似 Q 的 w=(2,−1)，当前 f=(1,2)，下一状态两个动作特征为 (1,0) 和 (0,1)。r=1、γ=.5、α=.1，更新 w。',
+    'Approximate Q uses w=(2,−1). The current features are (1,2); the next two actions have features (1,0) and (0,1). With r=1, γ=.5 and α=.1, update w.',
+    '当前 Q=2−2=0，后继 Q 为 2、−1，所以目标 1+.5×2=2。δ=2，Δw=.1×2×(1,2)=(.2,.4)，新 w=(2.2,−.6)。'
+  ],
+  Workflow: [
+    'A model predicts every one of 20 test samples as positive, and 16 truly are positive. What is its accuracy, and what else should you inspect?',
+    '辨析',
+    '你在划分训练集和测试集之前，用全部数据拟合标准化参数；随后反复看测试分数挑 C。指出两处问题并给出修正流程。',
+    'You fit scaling parameters on all data before splitting, then repeatedly choose C by test accuracy. Identify both problems and give a corrected workflow.',
+    '全数据拟合会让测试分布影响训练预处理，按测试分数选 C 会让测试集参与调参。先划分，训练阶段仅用当前训练折拟合标准化和模型，用验证集选 C，完成选择后再用保留的测试集评估。'
+  ],
+  Perceptron: [
+    'With w=1, b=0, x=1, y=+1 and learning rate .1, what update does the perceptron make?',
+    '手算',
+    '采用 ±1 标签、z≥0 判 +1，w=(0,0)、b=0、x=(2,−1)、y=−1、η=.1。按 η(y−ŷ) 规则更新。',
+    'Use ±1 labels and predict +1 when z≥0. With w=(0,0), b=0, x=(2,−1), y=−1 and η=.1, update using the η(y−ŷ) rule.',
+    'z=0，预测 +1，y−ŷ=−2。Δw=−.2×(2,−1)=(−.4,.2)，Δb=−.2。新 w=(−.4,.2)，b=−.2。'
+  ],
+  Adaline: [
+    'With w=.5, b=0, x=2, y=1 and η=.1, how much does the Adaline weight change?',
+    '手算',
+    'w=.2、b=0、x=2、y=+1、η=.1，阈值为 0。分别给出感知机和 Adaline 的一次更新。',
+    'Given w=.2, b=0, x=2, y=+1, η=.1 and a zero threshold, give one perceptron update and one Adaline update.',
+    '当前 z=.4，感知机预测正确，w、b 不变。Adaline 使用连续残差 1−.4=.6，Δw=.1×.6×2=.12、Δb=.06，所以新 w=.32、b=.06。'
+  ],
+  Logistic: [
+    'If a classifier predicts p=.8, is the log loss larger for a positive or a negative example?',
+    '手算',
+    '逻辑回归 w=0、b=0、x=3、y=0，η=.2。求 p、单样本损失和一次更新后的 w、b。',
+    'For logistic regression with w=0, b=0, x=3, y=0 and η=.2, find p, the example loss and the new w and b after one update.',
+    'p=.5，负类损失 −ln(1−.5)=ln 2≈.693。梯度分别为 (.5−0)×3=1.5 和 .5。梯度下降后 w=−.3、b=−.1。'
+  ],
+  Reg: [
+    'With w=2, data gradient −.2, λ=.3 and η=.1, find the updated w under L2 regularization.',
+    '手算',
+    '训练特征均值为 12、标准差为 4。测试特征值为 6。另有 w=(3,4)、λ=.2，求标准化值与 L2 惩罚 λ||w||²/2。',
+    'The training feature has mean 12 and standard deviation 4; a test value is 6. For w=(3,4) and λ=.2, compute the standardized value and λ||w||²/2.',
+    '标准化得到 (6−12)/4=−1.5。平方范数是 9+16=25，L2 惩罚是 .2×25/2=2.5。'
+  ],
+  SVM: [
+    'If ||w||=4, what is the distance from the boundary to either margin plane, and what is the total margin?',
+    '手算',
+    '一维负类在 x=−4 与 −2、正类在 x=2 与 5。写最大间隔边界、支持向量和总间隔，并给出规范化的 w、b。',
+    'Negative examples lie at x=−4 and −2, and positive examples at x=2 and 5. Find the maximum-margin boundary, support vectors, total margin and canonical w,b.',
+    '最近的异类点为 −2 和 2，它们是支持向量，边界在 0，总间隔 4。使这两点的线性得分分别是 −1 和 1，得到 w=.5、b=0。'
+  ],
+  Tree: [
+    'A node with 3 red and 1 blue examples is split into three reds and one blue. What is the Gini decrease?',
+    '手算',
+    '父节点有 6 红 2 蓝，候选切分的左子节点为 2 红 2 蓝，右子节点为 4 红。算父、子加权 Gini 及降低量。',
+    'The parent has 6 red and 2 blue examples. A candidate split gives 2 red and 2 blue on the left and 4 red on the right. Compute parent Gini, weighted child Gini and the decrease.',
+    '父 Gini=1−.75²−.25²=.375。左=.5，右=0；样本数各 4，加权 Gini=.25。降低 .375−.25=.125。'
+  ],
+  Forest: [
+    'Six trees vote A,A,B,A,B,B. Can you conclude that the forest predicts A?',
+    '辨析',
+    '训练每棵树时，有放回抽训练样本，每次节点分裂再抽一组候选特征。分别解释两次随机化改变了什么，以及为什么可能改善泛化。',
+    'For each tree, draw training examples with replacement and choose a random set of candidate features at every split. What does each source of randomness change, and why can it improve generalization?',
+    '有放回抽样使树看到的训练样本组成不同；随机特征限制各节点能考虑的切分，提高树之间的差异。误差相关性降低时，多树集成的预测方差通常更低。'
+  ],
+  KNN: [
+    'A query is (0,0), the red point is (0,3), and the blue point is (2,0). With K=1, how does multiplying the x-axis scale by 2 change the class?',
+    '手算',
+    '查询 (0,0)，A(2,2) 为红、B(3,0) 为蓝、C(0,4) 为蓝。K=1，分别用欧氏和曼哈顿距离预测。',
+    'Classify the query (0,0) with K=1. A(2,2) is red, B(3,0) and C(0,4) are blue. Compare Euclidean and Manhattan distances.',
+    '欧氏距离分别为 √8、3、4，最近 A，判红。曼哈顿距离分别为 4、3、4，最近 B，判蓝。'
+  ],
+  AI: [
+    'Compare the Turing Test and the Chinese Room in three sentences.',
+    '简答',
+    '一个系统总能正确使用某个语言中的「热」字，但它接触不到温度或感知信号。用符号接地解释为什么围绕它是否理解「热」会有争议。',
+    'A system always uses the word “hot” correctly but has no access to temperature or sensory signals. Use symbol grounding to explain why its understanding of “hot” is contested.',
+    '正确使用提供了语言行为证据。符号接地关注词如何联系温度、感受或可观察环境。仅凭输出不能确定这种联系如何形成；可进一步检查它能否在新的物理场景中恰当地把该词与观察和行动联系起来。'
+  ]
+};
+
+const bankChapters = ['搜索与博弈','马尔可夫决策过程','强化学习','感知机与 Adaline','分类算法','AI 哲学'];
+const bankCards = topics.map(topic => {
+  const [id,name] = topic;
+  const [chapter,pages,,,prompt,answer] = lessons[id];
+  const [baseEn,type,variant,variantEn,variantAnswer] = bankVariants[id];
+  return {id,name,chapter,pages,questions:[
+    {id:id+'-base', type:'基础题', zh:id==='Prune'
+      ? 'MAX 根下有两个 MIN 节点。先访问左侧叶 [3,5]，再按 [9,2] 的顺序访问右侧叶。使用 α–β 搜索会剪掉哪些叶？'
+      : prompt, en:baseEn, answer},
+    {id:id+'-variant', type, zh:variant, en:variantEn, answer:variantAnswer}
+  ]};
+});
+const bankQuestions = bankCards.flatMap(card=>card.questions);
+const bankLanguages = [['both','中英双语'],['zh','中文'],['en','English']];
+let bankPrefs = {language:'both',drafts:{},checked:{}};
+try {
+  const saved = JSON.parse(localStorage.getItem('7404-question-bank')||'null');
+  if(saved && typeof saved==='object') {
+    if(bankLanguages.some(([id])=>id===saved.language)) bankPrefs.language=saved.language;
+    for(const key of ['drafts','checked']) {
+      if(saved[key] && typeof saved[key]==='object' && !Array.isArray(saved[key])) bankPrefs[key]=saved[key];
+    }
+  }
+} catch {}
+let bankTopic='', bankQuestion='', bankSearch='', bankFilter='all';
+const bankDone = questions => questions.filter(q=>bankPrefs.checked[q.id]===true).length;
+function bankSave() {
+  try { localStorage.setItem('7404-question-bank',JSON.stringify(bankPrefs)); }
+  catch { storageOK=false; $('storage').hidden=false; }
+}
+function bankEscape(value) {
+  return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+}
+function openBank(topic='') {
+  bankTopic=topic;
+  chapterScope=0;
+  bankQuestion='';
+  bankFilter='all';
+  navigation(4);
+}
+function bank() {
+  const card=bankCards.find(item=>item.id===bankTopic);
+  if(card && bankQuestion) return bankDetail(card);
+  if(card) return bankTopicList(card);
+  const entries=chapterScope?chapterCards(chapterScope):bankCards;
+  const original=entries.flatMap(card=>card.questions);
+  const total=original.length, finished=bankDone(original);
+  $('screen').innerHTML='<section class="view-head"><div><p class="eyebrow">COMP7404 · EXAM PRACTICE</p>'+title(chapterScope?bankChapters[chapterScope-1]+' · 本章题库':'知识点题库')+
+    '<p>按 PPT 章节查找考点和练习。</p></div></section>'+chapterTabs('bank',chapterScope)+'<section class="panel">'+
+    '<div class="bank-stats"><span><strong>'+total+'</strong> 道练习</span><span><strong>'+entries.length+'</strong> 个知识点</span><span><strong>'+finished+' / '+total+'</strong> 原创题已完成</span></div>'+
+    '<label class="bank-field" for="bank-search">搜索知识点或题干</label><input class="bank-input" id="bank-search" type="search" placeholder="例如 AC-3、Bellman、交叉熵" value="'+bankEscape(bankSearch)+'"></section>'+
+    '<div id="bank-directory"></div>';
+  $('bank-search').addEventListener('input',event=>{
+    bankSearch=event.target.value;
+    bankDirectory();
+  });
+  bankDirectory();
+}
+function bankDirectory() {
+  const query=bankSearch.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+  const cards=bankCards.filter(card=>{
+    const topic=topics[topicIndex(card.id)];
+    const text=[card.id,card.name,bankChapters[card.chapter-1],...topic.slice(3,6),...card.questions.flatMap(q=>[q.zh,q.en])].join(' ').toLocaleLowerCase();
+    return (!chapterScope||card.chapter===chapterScope) && query.every(word=>text.includes(word));
+  });
+  $('bank-directory').innerHTML=cards.length?bankChapters.map((chapter,i)=>{
+    const entries=cards.filter(card=>card.chapter===i+1);
+    return entries.length?'<details class="panel bank-chapter" open><summary>'+chapter+
+      '<span>'+entries.length+' 个知识点 · '+entries.flatMap(c=>c.questions).length+' 题</span></summary><div class="bank-grid">'+
+      entries.map(card=>'<button type="button" class="bank-row" data-topic="'+bankEscape(card.id)+'" onclick="openBank(this.dataset.topic)">'+
+      '<strong>'+card.name+' <small>'+card.id+'</small></strong><small>课件 '+card.pages+' · '+bankDone(card.questions)+' / ' +card.questions.length+' 已完成</small></button>').join('')+
+      '</div></details>':'';
+  }).join(''):'<p class="panel" role="status">没有找到相关知识点。试试算法英文缩写或更短的关键词。</p>';
+}
+function bankFiltered(card) {
+  return bankFilter==='todo'?card.questions.filter(q=>bankPrefs.checked[q.id]!==true):card.questions;
+}
+
+function startBank() {
+  const card=bankCards.find(item=>item.id===bankTopic);
+  const first=bankFiltered(card)[0];
+  if(first) showBankQuestion(first.id);
+}
+let bankQueue=[];
+function showBankQuestion(id) {
+  const card=bankCards.find(item=>item.id===bankTopic);
+  if(!bankQuestion) bankQueue=bankFiltered(card);
+  bankQuestion=id;
+  updateAddress(routeFor(4));
+  bank();
+  window.scrollTo(0,0);
+  $('main-title').focus({preventScroll:true});
+}
+function bankBack() {
+  bankQuestion='';
+  bankQueue=[];
+  updateAddress(routeFor(4));
+  bank();
+  window.scrollTo(0,0);
+  $('main-title').focus({preventScroll:true});
+}
+function bankPrompt(q) {
+  const lang=bankPrefs.language;
+  return (lang!=='zh'?'<p lang="en">'+bankEscape(q.en)+'</p>':'')+
+    (lang!=='en'?'<p lang="zh-Hans">'+bankEscape(q.zh)+'</p>':'');
+}
+function setBankLanguage(language) {
+  bankPrefs.language=language;
+  bankSave();
+  const q=bankQuestions.find(item=>item.id===bankQuestion);
+  $('bank-prompt').innerHTML=bankPrompt(q);
+  $('bank-language').querySelectorAll('button').forEach(button=>{
+    button.setAttribute('aria-pressed',String(button.dataset.language===language));
+  });
+}
+function bankDetail(card) {
+  const i=bankQueue.findIndex(item=>item.id===bankQuestion), q=bankQueue[i];
+  $('screen').innerHTML='<section class="panel bank-detail"><div class="actions bank-actions"><button type="button" onclick="bankBack()">返回题目列表</button><span class="muted">'+(i+1)+' / '+bankQueue.length+' 题</span></div>'+
+    '<p class="eyebrow">'+bankChapters[card.chapter-1]+' · '+q.type+'</p>'+title(card.name)+
+    '<div class="actions" id="bank-language" role="group" aria-label="题干语言">'+bankLanguages.map(([id,label])=>'<button type="button" data-language="'+id+'" aria-pressed="'+(bankPrefs.language===id)+'" onclick="setBankLanguage(this.dataset.language)">'+label+'</button>').join('')+'</div>'+
+    '<div id="bank-prompt" class="bank-prompt">'+bankPrompt(q)+'</div><p class="muted">课件页码参考 · '+card.pages+'</p>'+
+    '<label class="bank-field" for="bank-draft">作答草稿</label><textarea class="bank-input" id="bank-draft" rows="6" placeholder="写下你的步骤，或在纸上完成。草稿保存在此浏览器。">'+
+    bankEscape(bankPrefs.drafts[q.id]||'')+'</textarea>'+
+    '<details><summary>查看参考答案与解析</summary><p>'+bankEscape(q.answer)+'</p></details>'+
+    '<div class="actions"><label class="check"><input id="bank-complete" type="checkbox" '+(bankPrefs.checked[q.id]===true?'checked':'')+'> 标记已完成</label>'+
+    bankStepButton(i-1,'上一题')+bankStepButton(i+1,'下一题')+'</div></section>';
+  $('bank-draft').addEventListener('input',event=>{
+    if(event.target.value) bankPrefs.drafts[q.id]=event.target.value;
+    else delete bankPrefs.drafts[q.id];
+    bankSave();
+  });
+  $('bank-complete').addEventListener('change',event=>{
+    if(event.target.checked) bankPrefs.checked[q.id]=true;
+    else delete bankPrefs.checked[q.id];
+    bankSave();
+  });
+}
+function bankStepButton(index,label) {
+  const target=bankQueue[index];
+  return '<button type="button" '+(target?'data-question="'+bankEscape(target.id)+'" onclick="showBankQuestion(this.dataset.question)"':'disabled')+'>'+label+'</button>';
+}
+
+const workshops = {
+  'bfs-queue':{name:'BFS 图搜索路径队列',topic:'BFS',choices:[['bfs','BFS：取队首'],['dfs','DFS：取栈顶']],frames:traceBfs},
+  'astar-queue':{name:'A* 路径优先队列',topic:'A*',choices:[['astar','A*：f=g+h'],['ucs','UCS：f=g']],frames:traceAStar},
+  'ac3-domains':{name:'AC-3 约束传播',topic:'CSP',choices:[['ac3','三角形约束'],['chain','链式约束']],frames:traceArc},
+  'bellman-step':{name:'Bellman 一轮策略评价',topic:'Policy',choices:[['A','固定动作 A'],['B','固定动作 B']],frames:traceBellman},
+  'q-episodes':{name:'Q-learning 两回合更新',topic:'Q',choices:[['0.5','α = 0.5'],['1','α = 1'],['0.25','α = 0.25']],frames:traceQ},
+  'knn-votes':{name:'KNN 距离与投票',topic:'KNN',choices:[['3','K = 3'],['1','K = 1'],['5','K = 5']],frames:traceKnn}
+};
+const displayNumber=n=>String(+n.toFixed(4));
+function visualTable(headers,rows,selected=-1) {
+  return '<div class="demo-table-wrap"><table class="demo-table"><thead><tr>'+headers.map(h=>'<th scope="col">'+h+'</th>').join('')+
+    '</tr></thead><tbody>'+rows.map((row,i)=>'<tr '+(i===selected?'class="demo-highlight"':'')+'>'+row.map((value,j)=>j===0?'<th scope="row">'+value+'</th>':'<td>'+value+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function traceBfs(mode) {
+  const edges={S:['A','B'],A:['C','D'],B:['G'],C:['A','E'],D:['G'],E:['G'],G:[]};
+  const pending=['S'], explored=new Set(), result=[];
+  const snapshot=(heading,body,path='')=>({...mk(heading,body,path?[path.split('').join(' → ')]:[]),
+    visual:visualTable(['待取顺序','路径','深度'],pending.map((queued,i)=>[i+1,queued,queued.length-1]),0)});
+  result.push(snapshot('起点入队',mode==='bfs'?'使用 FIFO，优先尝试边数少的路径。':'使用栈，保留原来的子节点访问顺序。'));
+  while(pending.length) {
+    const path=pending.shift(),state=path.at(-1);
+    if(state==='G'){
+      result.push(snapshot('找到目标','返回 '+path+'，经过 '+(path.length-1)+' 条边。',path));
+      break;
+    }
+    if(explored.has(state)){result.push(snapshot('跳过已扩展状态 '+state,'这条路径的末节点已在 explored_set。',path));continue;}
+    explored.add(state);
+    const next=edges[state].map(neighbor=>path+neighbor);
+    if(mode==='bfs') pending.push(...next); else pending.unshift(...next);
+    result.push(snapshot('展开 '+state,'已扩展集合：{'+[...explored].join(', ')+'}。',path));
+  }
+  return result;
+}
+function traceAStar(mode) {
+  const graph={S:[[2,'a'],[4,'b'],[11,'G']],a:[[2,'c'],[7,'G']],b:[[1,'c'],[3,'d']],c:[[2,'d'],[5,'G']],d:[[2,'G']],G:[]};
+  const heuristic={S:7,a:6,b:4,c:3,d:2,G:0};
+  const priority=(g,node)=>g+(mode==='astar'?heuristic[node]:0);
+  const queue=[{path:'S',g:0,f:priority(0,'S')}];
+  const order=[],result=[];
+  const table=()=>visualTable(['下一次弹出顺序','累计 g','节点 h','优先级'],queue.map(({path,g,f})=>[path,g,heuristic[path.at(-1)],f]),0);
+  result.push({...mk('起点入队','列出堆里的路径。优先级相同时，按路径字符串顺序出队。'),visual:table()});
+  while(queue.length){
+    const {path,g,f}=queue.shift(),node=path.at(-1);
+    if(node==='G'){
+      result.push({...mk('目标弹出','路径 '+path.split('').join(' → ')+'，成本 '+g+'。从队列取出目标时结束。',order),visual:table()});
+      break;
+    }
+    order.push(node);
+    for(const [cost,next] of graph[node]){
+      queue.push({path:path+next,g:g+cost,f:priority(g+cost,next)});
+    }
+    queue.sort((a,b)=>a.f-b.f || (a.path<b.path?-1:a.path>b.path?1:0));
+    result.push({...mk('展开 '+node,'弹出 '+path+'，g='+g+'，优先级='+f+'。把后继路径加入队列。',order.slice()),visual:table()});
+  }
+  return result;
+}
+function traceArc(mode) {
+  const names=['A','B','C'];
+  const chain=mode==='chain';
+  const domains=chain?{A:[1,2],B:[1,2],C:[1]}:{A:[2],B:[1,2,3,4],C:[4]};
+  const neighbors=chain?{A:['B'],B:['A','C'],C:['B']}:{A:['B','C'],B:['A','C'],C:['A','B']};
+  const queue=names.flatMap(x=>neighbors[x].map(y=>[x,y]));
+  const result=[];
+  const table=active=>visualTable(['变量','当前取值域'],names.map(x=>[x,domains[x].join(', ')||'空域']),names.indexOf(active));
+  const snapshot=(title,body,active)=>({...mk(title,body,queue.length?queue.slice(0,8).map(([x,y])=>x+'→'+y):['弧队列为空']),visual:table(active)});
+  result.push(snapshot('初始化域和弧队列',(chain?'约束只有 A≠B、B≠C。':'三个变量两两不等。')+'依次检查每个有向弧左侧的值是否能在右侧找到支持。'));
+  while(queue.length){
+    const [x,y]=queue.shift();
+    const removed=domains[x].filter(value=>!domains[y].some(other=>value!==other));
+    if(removed.length){
+      domains[x]=domains[x].filter(value=>!removed.includes(value));
+      for(const other of neighbors[x].filter(v=>v!==y)) queue.push([other,x]);
+    }
+    result.push(snapshot('修订 '+x+' → '+y,removed.length?'删除 '+x+' 的 '+removed.join(', ')+'。'+'把受影响的入弧加入队尾。':'每个值都还有支持，本轮不删值。',x));
+    if(!domains[x].length) break;
+  }
+  result.push(snapshot('最终取值域',chain?'C 固定为 1，使 B 只剩 2。B 的修订让先前检查过的 A→B 重新排队，A 只剩 1。':'队列处理完毕，各变量域仍有值。'));
+  return result;
+}
+function traceBellman(action) {
+  const outcomes=action==='A'?[[0.6,'S1',2,6],[0.4,'S0',-2,3]]:[[0.75,'S2',7,0],[0.25,'S1',0,6]];
+  const rows=[], frames=[mk('先固定动作 '+action,'策略评价只考虑 π(S0)。读取旧值 S0=3、S1=6、S2=0。')];
+  let sum=0;
+  const headings=['转移到','概率','奖励','旧价值','概率 × (奖励 + .9 × 旧价值)'];
+  for(const [p,state,reward,old] of outcomes){
+    const contribution=p*(reward+0.9*old);
+    sum+=contribution;
+    rows.push([state,p,reward,old,displayNumber(contribution)]);
+    frames.push({...mk('计算去往 '+state+' 的贡献',p+'×('+reward+'+.9×'+old+')='+displayNumber(contribution)),visual:visualTable(headings,rows,rows.length-1)});
+  }
+  frames.push({...mk('累加各转移的贡献','Vₖ₊₁(S0) = '+displayNumber(sum)+'。',rows.map(row=>row[0]+'：'+row[4])),visual:visualTable(headings,rows)});
+  return frames;
+}
+function traceQ(value) {
+  const alpha=Number(value), gamma=0.8, q=[[0,0],[0,0],[0,0],[0,0]];
+  const episodes=[[[0,0,2,1],[1,0,8,3]],[[0,1,4,2],[2,0,-1,1],[1,1,6,3]]];
+  const table=active=>visualTable(['状态','动作 A0','动作 A1'],q.map((values,s)=>['S'+s+(s===3?'（终点）':''),...values.map(displayNumber)]),active);
+  const result=[{...mk('初始化 Q 表','折扣 γ=.8；学习率 α='+alpha+'。每条经验只更新一个状态动作对。'),visual:table()}];
+  episodes.forEach((episode,i)=>episode.forEach(([state,action,reward,next])=>{
+    const old=q[state][action],future=next===3?0:Math.max(...q[next]);
+    const target=reward+gamma*future;
+    q[state][action]=old+alpha*(target-old);
+    result.push({...mk('第 '+(i+1)+' 回合 · S'+state+' → S'+next,
+      '目标 = '+reward+' + .8×'+displayNumber(future)+' = '+displayNumber(target)+'。Q(S'+state+',A'+action+') 从 '+displayNumber(old)+' 更新为 '+displayNumber(q[state][action])+'。'),visual:table(state)});
+  }));
+  result.push({...mk('按当前 Q 表行动','ε=0 时，在各非终止状态挑最大 Q。',q.slice(0,3).map(([a,b],s)=>'S'+s+'：'+(a===b?'并列':a>b?'A0':'A1'))),visual:table()});
+  return result;
+}
+function traceKnn(value) {
+  const k=Number(value), query=[4,3];
+  const points=[[2,2,'A'],[4,4,'B'],[1,5,'B'],[6,3,'A'],[3,4,'A'],[5,2,'A']];
+  const ordered=points.map(([x,y,label],i)=>({x,y,label,i,d:(x-query[0])**2+(y-query[1])**2})).sort((a,b)=>a.d-b.d||a.i-b.i);
+  const chosen=ordered.slice(0,k);
+  const votes=chosen.filter(point=>point.label==='A').length;
+  const plot=(marked=[])=>'<svg viewBox="0 0 350 245" role="img" aria-label="查询点以及带类别标签的训练点"><path d="M25 12V224H335" stroke="#7693a5" fill="none"/>'+
+    (marked.length?'<circle cx="195" cy="151" r="'+Math.sqrt(marked.at(-1).d)*32+'" fill="none" stroke="#1c657d" stroke-dasharray="5 4"/>':'')+
+    ordered.map(({x,y,label,i})=>'<circle cx="'+(67+x*32)+'" cy="'+(247-y*32)+'" r="'+(marked.some(point=>point.i===i)?9:6)+'" fill="'+(label==='A'?'#0d7460':'#b24d29')+'"/><text x="'+(78+x*32)+'" y="'+(240-y*32)+'" font-size="12" fill="#173349">P'+(i+1)+' · '+label+'</text>').join('')+
+    '<path d="M189 151H201M195 145V157" stroke="#142b3d" stroke-width="3"/><text x="205" y="174" font-size="12">查询点</text></svg>';
+  const table=visualTable(['点','坐标','类别','平方距离'],ordered.map(({i,x,y,label,d})=>['P'+(i+1),'('+x+', '+y+')',label,d]));
+  return [
+    {...mk('在图上确定查询点','查询点为 (4,3)。训练点按 A、B 类标记。'),svg:plot()},
+    {...mk('算平方距离并排序','这里可以省去开方，排序结果相同。'),svg:plot(),visual:table},
+    {...mk('选最近的 '+k+' 个点','加粗圆点为本次入选点。距离相同按点编号排序。',chosen.map(point=>'P'+(point.i+1)+'：'+point.label)),svg:plot(chosen),visual:table},
+    {...mk('计票','A 有 '+votes+' 票，B 有 '+(k-votes)+' 票。预测 '+(votes>k-votes?'A':'B')+'。'),svg:plot(chosen)},
+  ];
+}
+let activeWorkshop='';
+function renderWorkshop(id) {
+  activeWorkshop=id;
+  pause();
+  const demo=workshops[id];
+  $('screen').innerHTML='<section class="view-head"><div><p class="eyebrow">算法对照实验</p>'+title(demo.name)+
+    '</div>'+pageLink('lab','全部实验','study-link')+'</section><section class="panel lab-workbench">'+
+    '<div class="actions bank-actions">'+pageLink('lecture/'+routeToken(demo.topic),'回到课程稿','study-link')+
+    pageLink('bank/topic/'+routeToken(demo.topic),'本知识点题库','study-link')+'</div>'+
+    '<label class="parameter" for="workshop-option">演示条件</label><select id="workshop-option">'+demo.choices.map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('')+'</select>'+
+    experimentControls('resetWorkshop()')+'</section>';
+  $('workshop-option').onchange=resetWorkshop;
+  resetWorkshop();
+  window.scrollTo(0,0);
+  $('main-title').focus({preventScroll:true});
+}
+function resetWorkshop() {
+  pause();
+  frames=workshops[activeWorkshop].frames($('workshop-option').value);
+  step=0;
+  $('scrub').max=frames.length-1;
+  showFrame();
+}
+
+const chapters=[
+  {en:'Search & Adversarial Search',range:'L1–L3',description:'从状态和动作建模开始，比较 BFS、DFS、UCS 与 A*，再练约束传播和博弈树。',starter:'Model',demos:['bfs-queue','astar-queue','ac3-domains']},
+  {en:'Markov Decision Processes',range:'L4–L5',description:'把不确定的结果写成概率与奖励，手算 Bellman、值迭代和策略迭代。',starter:'MDP',demos:['bellman-step']},
+  {en:'Reinforcement Learning',range:'L5–L6',description:'从轨迹估计回报，区分 TD、Q-learning、探索策略和近似 Q。',starter:'Eval',demos:['q-episodes']},
+  {en:'Perceptron & Adaline',range:'L6–L7',description:'对同一个样本算两种更新，理解阈值输出与连续误差怎样影响权重。',starter:'Perceptron',demos:[]},
+  {en:'Classification Algorithms',range:'L7–L8',description:'理解训练与测试、逻辑回归、SVM、决策树、随机森林和 KNN。',starter:'Workflow',demos:['knn-votes']},
+  {en:'Philosophy of AI',range:'课件 06',description:'区分能表现得像人、是否理解与是否有意识，并准备治理简答。',starter:'AI',demos:[]},
+];
+const routeToken=value=>encodeURIComponent(value);
+const pageLink=(path,label,cls='',active=false)=>'<a class="'+cls+'" href="#'+path+'"'+(active?' aria-current="page"':'')+'>'+bankEscape(label)+'</a>';
+const chapterCards=n=>bankCards.filter(card=>card.chapter===n);
+const labelsByView={
+  0:['三日计划','plan'],1:['课程稿','lecture'],4:['知识点题库','bank'],6:['学习总览','home'],7:['互动实验','lab'],8:['速查表','sheet'],
+};
+const navOrder=[6,1,7,4,0,8];
+const pageViews={0:plan,1:lesson,2:practice,4:bank,6:overview,7:labIndex,8:sheet};
+let chapterScope=0, sheetChapter=0, labSelection='', activeRoute='';
+function routeFor(next) {
+  if(next===1)return 'lecture/'+routeToken(topics[current][0]);
+  if(next===4)return 'bank'+(bankTopic?'/topic/'+routeToken(bankTopic)+(bankQuestion?'/'+routeToken(bankQuestion):''):chapterScope?'/chapter/'+chapterScope:'');
+  if(next===7)return 'lab'+(labSelection?'/'+routeToken(labSelection):'');
+  if(next===8)return 'sheet'+(sheetChapter?'/'+sheetChapter:'');
+  return ({0:'plan',2:'practice',6:'home'})[next]||'home';
+}
+function currentHash(){return location.hash.slice(1);}
+function updateAddress(path){
+  if(currentHash()!==path)history.pushState(null,'','#'+path);
+  activeRoute=path;
+}
+function readRoute(){
+  const hash=currentHash();
+  if(hash===activeRoute&&hash)return;
+  activeRoute=hash;
+  const [route,arg,key,extra,origin]=hash.split('/').map(part=>{try{return decodeURIComponent(part);}catch{return part;}});
+  pause();
+  view=6;
+  if(route==='plan') view=0;
+  if(route==='practice') view=2;
+  if(route==='lecture'){
+    view=1;
+    const index=topicIndex(arg);
+    if(index>=0)current=index;
+  }
+  if(route==='bank'){
+    view=4;
+    const next=arg==='topic'&&topicIndex(key)>=0?key:'';
+    const filter=bankTopic===next?bankFilter:'all';
+    const nextScope=arg==='chapter'&&chapters[+key-1]?+key:0;
+    if(nextScope&&nextScope!==chapterScope)bankSearch='';
+    chapterScope=nextScope;
+    bankTopic=next;
+    bankFilter=filter;
+    const card=bankCards.find(item=>item.id===next);
+    bankQuestion=card?.questions.some(q=>q.id===extra)?extra:'';
+    bankQueue=bankQuestion?card.questions:[];
+  }
+  if(route==='sheet'){
+    view=8;
+    sheetChapter=chapters[+arg-1]?+arg:0;
+  }
+  if(route==='lab'){
+    view=7;
+    labSelection=Object.hasOwn(workshops,arg)||topicIndex(arg)>=0?arg:'';
+  }
+  render();
+  if(route) focusPage();
+}
+function focusPage(){
+  window.scrollTo(0,0);
+  $('main-title')?.focus({preventScroll:true});
+}
+function renderNavigation(){
+  $('nav').innerHTML=navOrder.map(index=>{
+    const [label,route]=labelsByView[index];
+    return pageLink(route,label,'nav-item',view===index);
+  }).join('');
+}
+function overview(){
+  $('screen').innerHTML='<section class="view-head"><div><p class="eyebrow">COMP7404 · Computational Intelligence and Machine Learning</p>'+
+    title('学习总览')+'<p>按 PPT 章节进入课程稿、题库、速查表和实验。</p></div><div class="actions">'+
+    pageLink('plan','三日复习计划','primary-link')+'</div></section>'+
+    '<div class="overview-grid">'+chapters.map((data,i)=>{
+      const chapter=i+1;
+      return '<article class="overview-card"><div class="overview-heading"><span class="chapter-number">'+String(chapter).padStart(2,'0')+'</span><div><h2>'+bankChapters[i]+'</h2><p lang="en">'+data.en+'</p></div><span class="lecture-range">'+data.range+'</span></div>'+
+        '<p class="overview-description">'+data.description+'</p><div class="overview-links">'+pageLink('lecture/'+routeToken(data.starter),'课程稿','study-link')+
+        pageLink('bank/chapter/'+chapter,'本章题库','study-link')+pageLink('sheet/'+chapter,'速查表','study-link')+
+        data.demos.map(id=>pageLink('lab/'+id,workshops[id].name,'study-link experiment-link')).join('')+'</div></article>';
+    }).join('')+'</div>';
+}
+function chapterTabs(page,selected=0) {
+  return '<div class="actions chapter-tabs" aria-label="按 PPT 章节切换">'+pageLink(page,'全部章节','study-link',!selected)+
+    bankChapters.map((label,i)=>pageLink(page+(page==='bank'?'/chapter/':'/')+(i+1),label,'study-link',selected===i+1)).join('')+'</div>';
+}
+function labIndex(){
+  if(Object.hasOwn(workshops,labSelection)){
+    renderWorkshop(labSelection);
+    return;
+  }
+  const idx=topicIndex(labSelection);
+  if(idx>=0){
+    current=idx;
+    const t=topics[idx],id=t[0];
+    $('screen').innerHTML='<section class="view-head"><div><p class="eyebrow">'+t[2]+'</p>'+title(t[1]+' · 互动实验')+'<p>'+t[3]+'</p></div>'+
+      pageLink('lab','全部实验','study-link')+'</section><div class="reader-grid"><aside class="panel reader-toc"><h2>本章实验</h2>'+
+      chapterCards(lessons[id][0]).map(card=>pageLink('lab/'+routeToken(card.id),card.name,'reader-link',card.id===id)).join('')+'</aside><article class="panel"><h2>逐步运行</h2>'+lessonParameters(id)+experimentControls('resetExperiment()')+
+      '<div class="actions workshop-links">'+pageLink('lecture/'+routeToken(id),'回到课程稿','study-link')+pageLink('bank/topic/'+routeToken(id),'本知识点题库','study-link')+'</div></article></div>';
+    resetExperiment();
+    return;
+  }
+  $('screen').innerHTML='<section class="view-head"><div>'+title('互动实验')+'<p>先选一个算法，再用参数和逐步运行观察结果。</p></div></section>'+
+    '<div class="overview-grid">'+Object.entries(workshops).map(([id,demo])=>'<article class="overview-card"><p class="eyebrow">对照实验</p><h2>'+demo.name+'</h2><p>'+topics[topicIndex(demo.topic)][3]+'</p>'+
+      '<div class="overview-links">'+pageLink('lab/'+id,'开始实验','primary-link')+pageLink('lecture/'+routeToken(demo.topic),'先看课程稿','study-link')+'</div></article>').join('')+'</div>'+
+    '<section class="wide-section"><h2>按章节看全部演示</h2><div class="overview-grid">'+chapters.map((chapter,i)=>'<article class="overview-card"><h3>'+bankChapters[i]+'</h3><div class="overview-links">'+chapterCards(i+1).map(card=>pageLink('lab/'+routeToken(card.id),card.name,'study-link')).join('')+'</div></article>').join('')+'</div></section>';
+}
+function lessonParameters(id) {
+  return choices[id]?'<label class="parameter">实验条件 <select id="parameter" onchange="resetExperiment()">'+choices[id].map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('')+'</select></label>':'';
+}
+function sheet(){
+  const chosen=sheetChapter?[[chapters[sheetChapter-1],sheetChapter]]:chapters.map((chapter,i)=>[chapter,i+1]);
+  $('screen').innerHTML='<section class="view-head"><div>'+title(sheetChapter?bankChapters[sheetChapter-1]+' · 速查表':'公式与算法速查表')+'<p>闭卷前回忆关键规则、使用条件和常见失分点。</p></div><button type="button" onclick="window.print()">打印速查表</button></section>'+
+    chapterTabs('sheet',sheetChapter)+chosen.map(([chapter,n])=>'<section class="panel sheet"><h2>'+bankChapters[n-1]+'</h2><div class="demo-table-wrap"><table><thead><tr><th scope="col">知识点</th><th scope="col">规则与公式</th><th scope="col">常见失分点</th></tr></thead><tbody>'+
+    chapterCards(n).map(card=>{const t=topics[topicIndex(card.id)];return '<tr><th scope="row">'+pageLink('lecture/'+routeToken(card.id),card.name)+'</th><td>'+t[4]+'</td><td>'+t[5]+'</td></tr>';}).join('')+'</tbody></table></div></section>').join('');
+}
+
+function bankTopicList(card) {
+  const qs=bankFiltered(card);
+  $('screen').innerHTML='<section class="view-head"><div><p class="eyebrow">'+bankChapters[card.chapter-1]+'</p>'+title(card.name)+
+    '<p>课件页码参考 · '+card.pages+' · '+card.questions.length+' 道原创</p></div><div class="actions">'+
+    pageLink('bank/chapter/'+card.chapter,'本章知识点','study-link')+pageLink('lecture/'+routeToken(card.id),'课程稿','study-link')+pageLink('lab/'+routeToken(card.id),'互动实验','study-link')+'</div></section>'+
+    '<div class="bank-toolbar"><div class="actions" role="group" aria-label="筛选题目">'+[['all','全部题目'],['todo','未完成']].map(([id,label])=>
+    '<button type="button" data-bank-filter="'+id+'" aria-pressed="'+(bankFilter===id)+'">'+label+'</button>').join('')+'</div>'+
+    (qs.length?'<button type="button" class="primary" onclick="startBank()">开始原创专练</button>':'')+'</div>'+
+    '<section class="panel question-list"><h2>原创练习</h2>'+(qs.length?qs.map(q=>'<button type="button" class="bank-row" data-question="'+bankEscape(q.id)+'" onclick="showBankQuestion(this.dataset.question)"><small>'+q.type+' · '+
+    (bankPrefs.checked[q.id]===true?'已完成':'未完成')+'</small><strong>'+bankEscape(bankPrefs.language==='en'?q.en:q.zh)+'</strong></button>').join(''):'<p>这个知识点的原创题已经完成。</p>')+'</section>';
+  $('screen').querySelectorAll('[data-bank-filter]').forEach(button=>button.onclick=()=>{
+    bankFilter=button.dataset.bankFilter;
+    bank();
+    $('screen').querySelector('[data-bank-filter="'+bankFilter+'"]')?.focus();
+  });
+}
+
+window.addEventListener('hashchange',readRoute);
+readRoute();
+</script>
+</body>
+</html>
