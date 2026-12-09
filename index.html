@@ -223,6 +223,34 @@ h2{font-size:1.3rem}
 @media(max-width:680px){.exam-conditions,.paper-stack .paper-question{padding:.66rem .72rem}}
 
 .legacy-draft{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Compact chapter cards and right-aligned question counts. */
+.chapter-overview,#bank-directory{grid-template-columns:repeat(3,minmax(0,1fr))}
+#bank-directory .bank-chapter{padding:0;overflow:hidden}
+#bank-directory .bank-chapter summary{
+  display:flex;align-items:center;justify-content:flex-start;flex-wrap:nowrap;
+  list-style:none;gap:.55rem;padding:.65rem .78rem;min-height:3.85rem;background:#eaf2fd
+}
+#bank-directory .bank-chapter summary::-webkit-details-marker{display:none}
+#bank-directory .bank-chapter summary::before{flex:none;margin:0}
+#bank-directory .bank-chapter .bank-grid{margin:0;padding:.34rem .52rem .55rem}
+#bank-directory .bank-topic-row{display:flex;justify-content:space-between;align-items:center;gap:.45rem}
+.bank-topic-copy,.bank-chapter-copy{min-width:0;overflow-wrap:anywhere}
+.bank-topic-copy>small,.bank-chapter-copy>small{display:block}
+.bank-chapter summary .bank-chapter-copy{margin-inline-start:0;color:var(--ink);font-weight:700;font-size:1rem}
+.bank-chapter-copy>small{font-size:.8rem;color:var(--muted);font-weight:500}
+.chapter-overview .overview-heading>div{min-width:0}
+.chapter-overview .overview-heading p{overflow-wrap:anywhere}
+.question-count{
+  display:inline-flex;align-items:baseline;justify-content:center;gap:.2rem;flex:none;
+  margin-inline-start:auto;padding:.13rem .45rem;border-radius:7px;white-space:nowrap;
+  color:#154f97;background:#e2edfc;font-size:.78rem;font-weight:750
+}
+.bank-chapter summary .question-count{color:#154f97;font-weight:750;background:#dceafb}
+.question-count strong{font-size:1.05rem;line-height:1.3;font-variant-numeric:tabular-nums}
+.bank-topic-row .question-count strong{font-size:.98rem}
+@media(max-width:1050px){.chapter-overview,#bank-directory{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.chapter-overview,#bank-directory{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -898,6 +926,18 @@ function bank() {
   });
   bankDirectory();
 }
+function chapterQuestionCount(cards){
+  const realIds=new Set();
+  let original=0;
+  for(const card of cards){
+    original+=card.questions.length;
+    for(const {q} of realQuestionsFor(card.id))realIds.add(q.id);
+  }
+  return original+realIds.size;
+}
+function questionCountBadge(count){
+  return '<span class="question-count"><strong>'+count+'</strong> 题</span>';
+}
 function bankDirectory() {
   const query=bankSearch.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
   const cards=bankCards.filter(card=>{
@@ -907,10 +947,15 @@ function bankDirectory() {
   });
   $('bank-directory').innerHTML=cards.length?bankChapters.map((chapter,i)=>{
     const entries=cards.filter(card=>card.chapter===i+1);
-    return entries.length?'<details class="panel bank-chapter" open><summary>'+chapter+
-      '<span>'+entries.length+' 个知识点 · '+entries.flatMap(c=>c.questions).length+' 题</span></summary><div class="bank-grid">'+
-      entries.map(card=>'<button type="button" class="bank-row" data-topic="'+bankEscape(card.id)+'" onclick="openBank(this.dataset.topic)">'+
-      '<strong>'+card.name+' <small>'+card.id+'</small></strong><small>课件 '+card.pages+' · '+bankDone(card.questions)+' / ' +card.questions.length+' 原创题已完成 · '+realQuestionsFor(card.id).length+' 道真题</small></button>').join('')+
+    return entries.length?'<details class="panel bank-chapter" open><summary><span class="bank-chapter-copy"><strong>'+chapter+
+      '</strong><small>'+entries.length+' 个知识点</small></span>'+questionCountBadge(chapterQuestionCount(entries))+'</summary><div class="bank-grid">'+
+      entries.map(card=>{
+        const original=card.questions.length, real=realQuestionsFor(card.id).length;
+        return '<button type="button" class="bank-row bank-topic-row" data-topic="'+bankEscape(card.id)+'" onclick="openBank(this.dataset.topic)">'+
+          '<span class="bank-topic-copy"><strong>'+card.name+' <small>'+card.id+'</small></strong>'+
+          '<small>真题 '+real+' · 原创 '+original+' · 原创已做 '+bankDone(card.questions)+'</small></span>'+
+          questionCountBadge(real+original)+'</button>';
+      }).join('')+
       '</div></details>':'';
   }).join(''):'<p class="panel" role="status">没有找到相关知识点。试试算法英文缩写或更短的关键词。</p>';
 }
@@ -1255,9 +1300,9 @@ function overview(){
   $('screen').innerHTML='<section class="view-head"><div><p class="eyebrow">COMP7404 · Computational Intelligence and Machine Learning</p>'+
     title('学习总览')+'<p>按 PPT 章节进入课程稿、题库、速查表和实验。</p></div><div class="actions">'+
     pageLink('papers','历年原卷 · '+pastPapers.length+' 份','primary-link')+pageLink('plan','三日复习计划','study-link')+'</div></section>'+
-    '<div class="overview-grid">'+chapters.map((data,i)=>{
+    '<div class="overview-grid chapter-overview">'+chapters.map((data,i)=>{
       const chapter=i+1;
-      return '<article class="overview-card"><div class="overview-heading"><span class="chapter-number">'+String(chapter).padStart(2,'0')+'</span><div><h2>'+bankChapters[i]+'</h2><p lang="en">'+data.en+'</p></div><span class="lecture-range">'+data.range+'</span></div>'+
+      return '<article class="overview-card"><div class="overview-heading"><span class="chapter-number">'+String(chapter).padStart(2,'0')+'</span><div><h2>'+bankChapters[i]+'</h2><p lang="en">'+data.en+' · '+data.range+'</p></div>'+questionCountBadge(chapterQuestionCount(chapterCards(chapter)))+'</div>'+
         '<p class="overview-description">'+data.description+'</p><div class="overview-links">'+pageLink('lecture/'+routeToken(data.starter),'课程稿','study-link')+
         pageLink('bank/chapter/'+chapter,'本章题库','study-link')+pageLink('sheet/'+chapter,'速查表','study-link')+
         data.demos.map(id=>pageLink('lab/'+id,paperDemos[id].name,'study-link experiment-link')).join('')+'</div></article>';
