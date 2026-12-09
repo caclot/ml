@@ -300,6 +300,17 @@ h2{font-size:1.3rem}
 #experiment .steps{margin-top:0}
 #experiment .steps>p:not(.eyebrow){line-height:1.65}
 @media(max-width:680px){.code-block .exam-code{font-size:.8rem}.demo-guide{padding:.62rem .72rem}}
+.worked-answer .answer-foundations,.worked-answer .answer-english{background:#f7fbff;border:1px solid #caddec;margin:.7rem 0;padding:.5rem .75rem}
+.answer-foundations h5{font-size:.94rem;margin:.65rem 0 .2rem}
+.answer-foundations p,.answer-english p{max-width:77ch}
+.answer-table-scroll{overflow-x:auto;width:100%;margin:1rem 0;border-radius:7px;border:1px solid #d4e0eb;background:#fff}
+.answer-table-scroll:focus-visible{outline:2px solid #315f8c;outline-offset:2px}
+.answer-table{width:100%;margin:0;background:#fff;white-space:normal}
+.answer-table caption{text-align:left;font-weight:700;padding:.5rem .68rem;background:#f2f6fc;color:#244663}
+.answer-table th,.answer-table td{vertical-align:top;min-width:4.5rem;max-width:19rem}
+.answer-table tbody th{font-weight:650}
+.answer-table tbody tr:nth-child(even){background:#f7fafd}
+@media(max-width:680px){.answer-table th,.answer-table td{min-width:4rem}.answer-table-scroll{margin:.75rem 0}}
 </style>
 </head>
 <body>
@@ -1068,7 +1079,7 @@ function bankDetail(card) {
     '<div id="bank-prompt" class="bank-prompt">'+bankPrompt(q)+'</div><p class="muted">学习位置 · '+sourceLink(card.chapter,'课件')+' · '+card.pages+'</p>'+
     '<label class="bank-field" for="bank-draft">作答草稿</label><textarea class="bank-input" id="bank-draft" rows="6" placeholder="写下你的步骤，或在纸上完成。草稿保存在此浏览器。">'+
     bankEscape(bankPrefs.drafts[q.id]||'')+'</textarea>'+
-    '<details><summary>查看参考答案与解析</summary><div class="worked-answer"><h4>先理解考点</h4><p>'+bankEscape(demoGuides[card.id][0])+'</p><h4>这道题的解法</h4><p>'+bankEscape(q.answer)+'</p><p>'+pageLink('lab/'+routeToken(card.id),'看这个知识点的逐步演示','study-link')+'</p></div></details>'+
+    originalAnswer(card,q)+
     '<div class="actions"><label class="check"><input id="bank-complete" type="checkbox" '+(bankPrefs.checked[q.id]===true?'checked':'')+'> 标记已完成</label>'+
     bankStepButton(i-1,'上一题')+bankStepButton(i+1,'下一题')+'</div></section>';
   $('bank-draft').addEventListener('input',event=>{
@@ -1100,6 +1111,3023 @@ const paperFiles = [
 const individualQuestions = {"25-1": [{"id": "25-1-q1.1", "label": "Q1.1", "group": "Q1", "page": 2, "marks": 1, "topics": ["UCS"], "en": "Uniform-Cost Search is guaranteed to find an optimal solution provided that all action costs are strictly positive.", "zh": "如果所有动作成本严格为正，统一代价搜索保证找到最优解。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "按累计成本 g 取出目标；在题设通常采用的有限图或存在正的最小步成本的情形下，先取出的目标成本最小。"]}, {"id": "25-1-q1.2", "label": "Q1.2", "group": "Q1", "page": 2, "marks": 1, "topics": ["A*"], "en": "A heuristic h(n) is admissible if, for every state n, its estimate is less than or equal to the cost of an optimal path from n to any reachable goal state.", "zh": "若对每个状态 n，h(n) 都不大于从 n 到可达目标的最优路径成本，则 h 可采纳。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "可采纳要求 h(n)≤h*(n)，也就是不能高估到最近目标的最优成本。"]}, {"id": "25-1-q1.3", "label": "Q1.3", "group": "Q1", "page": 2, "marks": 1, "topics": ["A*"], "en": "If a heuristic is admissible, it must also satisfy the triangle inequality h(n) \u003c= c(n,n') + h(n') for every successor n', where c(n,n') denotes the step cost of moving from state n to state n'.", "zh": "可采纳的启发式一定对每条边满足一致性的三角不等式。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "可采纳是相对目标的全局上界；一致性另外要求任意相邻节点间满足 h(n)≤c+h(n′)。"]}, {"id": "25-1-q1.4", "label": "Q1.4", "group": "Q1", "page": 2, "marks": 1, "topics": ["Greedy"], "en": "Greedy best-first search is guaranteed to find an optimal solution whenever it uses an admissible heuristic.", "zh": "只要启发式可采纳，贪心最佳优先搜索就一定最优。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "Greedy 只比较 h，忽略从起点已支付的 g；可采纳约束不会补回这项成本。"]}, {"id": "25-1-q1.5", "label": "Q1.5", "group": "Q1", "page": 2, "marks": 1, "topics": ["CSP"], "en": "Enforcing arc consistency in a CSP can eliminate some values from variable domains and may detect that the CSP has no solution, even before any variable is fully assigned.", "zh": "强制弧一致性可删去域中的值，也可能在变量尚未完全赋值时判定无解。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "缺乏支持的值可以删除；任一变量域变成空集，当前问题或分支即无解。"]}, {"id": "25-1-q1.6", "label": "Q1.6", "group": "Q1", "page": 2, "marks": 1, "topics": ["CSP"], "en": "The Minimum Remaining Values (MRV) heuristic for variable ordering selects the variable that currently has the largest number of legal values left in its domain.", "zh": "MRV 选择剩余合法值最多的变量。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "MRV 是 Minimum Remaining Values，优先暴露域最小、最可能失败的变量。"]}, {"id": "25-1-q1.7", "label": "Q1.7", "group": "Q1", "page": 2, "marks": 1, "topics": ["Minimax"], "en": "In a zero-sum game, adding the same constant to all terminal utilities for both players does not change which strategies are optimal under minimax.", "zh": "在零和博弈的 minimax 估值中，把所有终局效用平移相同的常数，最优策略不变。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "加同一个常数会保持 leaf utility 的大小顺序，也保持所有 min/max 的选支；各回传值整体平移。"]}, {"id": "25-1-q1.8", "label": "Q1.8", "group": "Q1", "page": 2, "marks": 1, "topics": ["Prune"], "en": "Alpha-beta pruning preserves the correct minimax value at the root, regardless of how the game tree's children are ordered.", "zh": "无论子节点如何排序，α–β 剪枝都保留正确的根节点 minimax 值。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "顺序改变可剪掉的节点数，根值由正确的上下界剪枝保持。"]}, {"id": "25-1-q1.9", "label": "Q1.9", "group": "Q1", "page": 2, "marks": 1, "topics": ["MDP"], "en": "In a discounted MDP, using a discount factor very close to O makes the agent focus mainly on immediate rewards rather than long-term returns.", "zh": "折扣因子接近 0 时，智能体主要关注即时奖励。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "未来第 k 步的奖励乘 γ^k，γ 接近 0 时迅速衰减。"]}, {"id": "25-1-q1.10", "label": "Q1.10", "group": "Q1", "page": 2, "marks": 1, "topics": ["MDP"], "en": "For any finite MDP with discount factor 0 ≤ γ ≤ 1, repeatedly applying the Bellman optimality update to all states (value iteration) converges to the optimal value function.", "zh": "任意有限 MDP 在 0≤γ≤1 时，反复做 Bellman 最优性更新都收敛。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "标准收缩保证要求 γ\u003c1。γ=1 的持续正奖励循环是反例。"]}, {"id": "25-1-q1.11", "label": "Q1.11", "group": "Q1", "page": 3, "marks": 1, "topics": ["Q"], "en": "In off-policy reinforcement learning, the policy used to generate experience (the behavior policy) must be the same as the policy whose value is being learned (the target policy).", "zh": "离策略学习要求行为策略与目标策略相同。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "Off-policy 允许用行为策略采样、评估或改进另一策略。"]}, {"id": "25-1-q1.12", "label": "Q1.12", "group": "Q1", "page": 3, "marks": 1, "topics": ["Q"], "en": "Q-learning is a model-based reinforcement learning algorithm because it explicitly learns the transition probabilities T(s,a,s') of the environment.", "zh": "Q-learning 会显式学习转移概率，所以属于基于模型的方法。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "它直接从 (s,a,r,s′) 样本更新 Q，不估计转移矩阵。"]}, {"id": "25-1-q1.13", "label": "Q1.13", "group": "Q1", "page": 3, "marks": 1, "topics": ["Q"], "en": "In epsilon-greedy action selection, using a smaller value of epsilon generally leads to more exploitation and less exploration.", "zh": "ε-greedy 中，较小的 ε 通常意味着更多利用、较少探索。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "ε 控制随机探索分支的概率。"]}, {"id": "25-1-q1.14", "label": "Q1.14", "group": "Q1", "page": 3, "marks": 1, "topics": ["Perceptron"], "en": "The Perceptron uses a differentiable activation function, which allows it to be trained using gradient descent.", "zh": "感知机用可微的激活函数，所以可用梯度下降训练。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "经典感知机以阶跃函数判别，用误分类驱动的更新规则。"]}, {"id": "25-1-q1.15", "label": "Q1.15", "group": "Q1", "page": 3, "marks": 1, "topics": ["Logistic"], "en": "In logistic regression, the model's output for a given input is a value between 0 and 1 that can be interpreted as an estimated probability for the positive class.", "zh": "逻辑回归输出 0 到 1 之间的正类估计概率。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "Sigmoid 将有限分数映射到 (0,1)。"]}, {"id": "25-1-q1.16", "label": "Q1.16", "group": "Q1", "page": 3, "marks": 1, "topics": ["Adaline"], "en": "Increasing the learning rate in gradient descent always speeds up convergence.", "zh": "提高梯度下降的学习率总能加快收敛。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "步长过大可能越过最优点、振荡或发散。"]}, {"id": "25-1-q1.17", "label": "Q1.17", "group": "Q1", "page": 3, "marks": 1, "topics": ["KNN"], "en": "KNN has low inference cost because all necessary computations are completed during the training phase, before any query points are classified.", "zh": "KNN 在训练时已完成所有计算，因此推理成本低。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "查询时才计算距离、搜索近邻并投票；朴素实现的每次查询要比较训练样本。"]}, {"id": "25-1-q1.18", "label": "Q1.18", "group": "Q1", "page": 3, "marks": 1, "topics": ["SVM"], "en": "In a trained SVM, removing any non-support vector training example does not change the final decision boundary.", "zh": "训练完的 SVM 删除一个非支持向量时，决策边界保持不变。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "在教材的标准最优解条件下，非支持向量的对偶系数为 0，对当前最优超平面无贡献。"]}, {"id": "25-1-q1.19", "label": "Q1.19", "group": "Q1", "page": 3, "marks": 1, "topics": ["SVM"], "en": "A hard-margin SVM can be successfully trained even when the data is not linearly separable.", "zh": "即使数据线性不可分，硬间隔 SVM 也能成功训练。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "不可分意味着不能同时满足所有硬间隔约束；可改用软间隔或恰当的特征映射。"]}, {"id": "25-1-q1.20", "label": "Q1.20", "group": "Q1", "page": 3, "marks": 1, "topics": ["Tree"], "en": "A fully grown decision tree (grown until all leaves are pure) typically has high variance.", "zh": "一直长到叶节点纯净的决策树通常具有高方差。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "深树对样本扰动敏感，容易拟合噪声。"]}, {"id": "25-1-q2.1", "label": "Q2.1", "group": "Q2", "page": 4, "marks": 2, "topics": ["Tree"], "en": "Which statement about decision trees is correct?", "zh": "下列关于决策树的说法哪项正确？", "kind": "单选题", "optionsEn": ["They always produce linear decision boundaries.", "They guarantee the globally optimal split at every node.", "They select splits greedily based on a chosen impurity measure.", "They inherently prevent overfitting without pruning."], "optionsZh": ["总产生线性边界", "每个节点保证全局最优", "按不纯度准则贪心选划分", "无需剪枝即可防过拟合"], "steps": ["选 C", "单次分裂通常选择当前不纯度下降最大的候选；这不保证整棵树全局最优。"]}, {"id": "25-1-q2.2", "label": "Q2.2", "group": "Q2", "page": 4, "marks": 2, "topics": ["Q"], "en": "Why does Q-learning not require a model of the environment?", "zh": "为什么 Q-learning 无需环境模型？", "kind": "单选题", "optionsEn": ["Because it assumes transitions are deterministic.", "Because it stores the entire transition table.", "Because it computes values only for terminal states.", "Because it learns expected returns directly from sampled transitions."], "optionsZh": ["假设转移确定", "存整张转移表", "只计算终止状态价值", "从采样转移直接学习期望回报"], "steps": ["选 D", "更新直接使用样本奖励和后继 Q，不用事先知道 T 或 R。"]}, {"id": "25-1-q2.3", "label": "Q2.3", "group": "Q2", "page": 4, "marks": 2, "topics": ["Q"], "en": "Which of the following correctly defines the Q-value Q*(s,a) in reinforcement learning?", "zh": "如何定义强化学习中的 Q*(s,a)？", "kind": "单选题", "optionsEn": ["The probability of reaching the goal from state s", "The expected immediate reward only", "The expected return when taking action a in state s and then following the optimal policy", "The number of visits to ( s,a) during training"], "optionsZh": ["从 s 到目标的概率", "只有即时奖赏", "在 s 取 a 后遵循最优策略的期望回报", "训练中访问该状态动作的次数"], "steps": ["选 C", "第一个动作固定为 a，之后按最优策略行动，统计折扣累计回报的期望。"]}, {"id": "25-1-q2.4", "label": "Q2.4", "group": "Q2", "page": 4, "marks": 2, "topics": ["Model"], "en": "In search problems, what does a successor function specify?", "zh": "搜索问题中的后继函数规定什么？", "kind": "单选题", "optionsEn": ["The actions available from a state and the resulting next states", "The depth of a node in the search tree", "The total number of explored states so far", "The cost of reaching the goal state"], "optionsZh": ["当前可用动作及其产生的后继状态", "搜索树深度", "已扩展状态总数", "到目标的成本"], "steps": ["选 A", "它把当前状态与动作对应到可生成的新状态。"]}, {"id": "25-1-q2.5", "label": "Q2.5", "group": "Q2", "page": 4, "marks": 2, "topics": ["Forest"], "en": "What is one reason Random Forests reduce overfitting compared to a single decision tree?", "zh": "随机森林比单棵决策树更不容易过拟合的一项原因是什么？", "kind": "单选题", "optionsEn": ["Their trees are guaranteed to be shallower.", "They restrict the number of classes in the data.", "They reuse the same bootstrap sample for all trees.", "They average predictions from many de-correlated trees."], "optionsZh": ["树一定更浅", "限制类别数", "复用同一自助样本", "聚合许多相关性较低的树"], "steps": ["选 D", "独立抽样和随机特征降低树之间的相关性，聚合可降方差。"]}, {"id": "25-1-q2.6", "label": "Q2.6", "group": "Q2", "page": 4, "marks": 2, "topics": ["Policy"], "en": "In MDPs, what does the Bellman policy evaluation equation compute for a fixed policy n?", "zh": "MDP 中，固定策略 π 的 Bellman 评价方程计算什么？", "kind": "单选题", "optionsEn": ["The optimal state values", "The expected return of following n from each state", "The transition probabilities under n", "The maximum Q-values over all actions"], "optionsZh": ["最优状态价值", "遵循 π 的各状态期望回报", "π 下的转移概率", "所有动作 Q 值的最大值"], "steps": ["选 B", "评价使用固定策略的动作分布，不执行最优性 max。"]}, {"id": "25-1-q2.7", "label": "Q2.7", "group": "Q2", "page": 5, "marks": 2, "topics": ["Logistic"], "en": "In linear regression, what is the role of the bias term?", "zh": "在线性回归中，偏置项有什么作用？", "kind": "单选题", "optionsEn": ["It allows the model to fit data that does not pass through the origin.", "It controls how strongly regularization is applied.", "It rescales input features to similar ranges.", "It determines whether the features are linearly dependent."], "optionsZh": ["拟合不经过原点的截距", "控制正则化强度", "把特征缩放到相近范围", "决定特征是否线性相关"], "steps": ["选 A", "b 独立于特征向量，决定零输入时的输出。线性分类得分也有同样的截距作用。"]}, {"id": "25-1-q2.8", "label": "Q2.8", "group": "Q2", "page": 5, "marks": 2, "topics": ["A*"], "en": "For A* search, when does using a consistent heuristic guarantee that no node needs to be re-expanded?", "zh": "在 A* 搜索中，一致启发式何时保证节点无需重新扩展？", "kind": "单选题", "optionsEn": ["Only when all actions have the same cost", "Only when the search graph is acyclic", "Always, because consistent heuristics ensure monotonicity", "Only when the branching factor is at least 2"], "optionsZh": ["只在等成本时", "只在无环图中", "满足一致性时，因为路径上的 f 单调", "只在分支数至少为 2 时"], "steps": ["选 C", "标准 A* 图搜索中一致性使 f 沿路径非减，状态首次扩展时已取得最佳 g。"]}, {"id": "25-1-q2.9", "label": "Q2.9", "group": "Q2", "page": 5, "marks": 2, "topics": ["Adaline"], "en": "Which optimization method updates model parameters using only a subset of the training data at each step?", "zh": "哪种方法每次只用一小批训练数据更新参数？", "kind": "单选题", "optionsEn": ["Batch Gradient Descent", "Mini-Batch Gradient Descent", "Newton's Method", "Coordinate Descent"], "optionsZh": ["批量梯度下降", "小批量梯度下降", "牛顿法", "坐标下降"], "steps": ["选 B", "Mini-batch 每步用一个样本子集近似整体梯度。"]}, {"id": "25-1-q2.10", "label": "Q2.10", "group": "Q2", "page": 5, "marks": 2, "topics": ["KNN"], "en": "Why is feature scaling important when using KNN?", "zh": "为什么 KNN 要注意特征缩放？", "kind": "单选题", "optionsEn": ["It reduces the number of neighbors needed.", "It guarantees that the classes become linearly separable.", "It prevents features with larger numeric ranges from dominating the distance metric.", "It ensures that distances between points become uniform."], "optionsZh": ["减少所需邻居数", "保证线性可分", "避免数值范围大的特征支配距离", "强制点间等距"], "steps": ["选 C", "欧氏距离中的平方项会放大尺度差异。"]}, {"id": "25-1-q2.11", "label": "Q2.11", "group": "Q2", "page": 5, "marks": 2, "topics": ["SVM"], "en": "Which statement about Support Vector Machines is correct?", "zh": "下列 SVM 陈述哪项正确？", "kind": "单选题", "optionsEn": ["The support vectors are the training points that lie closest to the decision boundary.", "SVMs require all features to be categorical.", "SVMs always use a linear kernel.", "The margin becomes smaller when C decreases."], "optionsZh": ["支持向量是距边界最近的关键训练点", "特征必须是分类变量", "总用线性核", "C 减小会让间隔变窄"], "steps": ["选 A", "在标准硬间隔示意图中，支持向量位于间隔边界。软间隔时，间隔内或误分的点也可能是支持向量。"]}, {"id": "25-1-q2.12", "label": "Q2.12", "group": "Q2", "page": 5, "marks": 2, "topics": ["CSP"], "en": "In a CSP, which method ensures that every pair of connected variables satisfies a consistency condition in both directions?", "zh": "CSP 中哪种方法要求每对相邻变量在两个方向都满足一致性？", "kind": "单选题", "optionsEn": ["Forward checking", "Least Constraining Value (LCV)", "Domain splitting", "Arc consistency"], "optionsZh": ["前向检查", "最少约束值", "域划分", "弧一致性"], "steps": ["选 D", "对约束关系的两条有向弧，分别检查每个取值是否有相容支持。"]}, {"id": "25-1-q2.13", "label": "Q2.13", "group": "Q2", "page": 5, "marks": 2, "topics": ["Adaline"], "en": "In the Adaline learning algorithm, which error term is used to update the weights?", "zh": "Adaline 用哪类误差更新权重？", "kind": "单选题", "optionsEn": ["A binary misclassification signal ( correct/incorrect)", "The hinge loss error", "The squared difference between the predicted output and the target", "The number of epochs since the last update"], "optionsZh": ["二元误分类信号", "合页损失", "输出与目标的平方差", "自上次更新后的轮数"], "steps": ["选 C", "训练目标是平方误差，求导后实际更新用连续残差 y−z。"]}, {"id": "25-1-q2.14", "label": "Q2.14", "group": "Q2", "page": 6, "marks": 2, "topics": ["Model"], "en": "What is the primary reason that graph search may require more memory than tree search?", "zh": "图搜索为什么可能比树搜索更费内存？", "kind": "单选题", "optionsEn": ["Graph search expands more nodes than tree search.", "Graph search stores the set of expanded states to avoid revisiting them.", "Graph search requires storing all possible paths to each state.", "Graph search must maintain every frontier node in sorted order."], "optionsZh": ["图搜索扩展更多节点", "图搜索记录已扩展状态", "存每个状态的所有路径", "所有 frontier 都需排序"], "steps": ["选 B", "图搜索要保留额外的已访问或已扩展集合来避免重复处理。"]}, {"id": "25-1-q2.15", "label": "Q2.15", "group": "Q2", "page": 6, "marks": 2, "topics": ["Model"], "en": "Which statement correctly compares tree search and graph search regarding completeness?", "zh": "关于树搜索和图搜索的完备性，哪个比较正确？", "kind": "单选题", "optionsEn": ["Tree search is always complete, while graph search is not.", "Both tree search and graph search are complete under the same conditions.", "Graph search can be complete even when tree search is not, because graph search avoids infinite loops.", "Neither tree search nor graph search can ever be complete."], "optionsZh": ["树搜索始终完备而图搜索不完备", "二者条件总相同", "图搜索避免重复环，因此有些情形比树搜索完备", "二者都不可能完备"], "steps": ["选 C", "同一有限可达图中，带去重的 DFS 可遍历状态，DFS 树搜索可能无限绕环。"]}, {"id": "25-1-q3", "label": "Q3", "group": "Q3", "page": 7, "marks": 15, "topics": ["BFS"], "en": "Fill the three single-line blanks in bfs_distances so it returns the minimum number of edges from the start to each reachable vertex.", "zh": "补全 bfs_distances 的三个单行空格。函数应返回从起点到每个可达节点的最少边数。", "kind": "作答题", "steps": ["空 1：frontier.popleft()。FIFO 保证先处理浅层。", "空 2：distances[current] + 1。邻居首次发现时，父节点的距离已最短。", "空 3：frontier.append(neighbor)。入队前已加进 explored_set，可避免重复入队。"], "condition": "bfs1"}, {"id": "25-1-q4", "label": "Q4", "group": "Q4", "page": 9, "marks": 15, "topics": ["Q"], "en": "Locate the logic error in the one-dimensional corridor Q-learning implementation and write the line or lines that should replace it.", "zh": "找出一维走廊 Q-learning 实现中的逻辑错误，并写出要替换的代码行。", "kind": "作答题", "steps": ["把读取当前状态动作行的 max 改成 max_next_q = 0.0 if next_state in TERMINAL_STATES else np.max(q_table[next_state, :])。", "TD 目标应从后继状态估计未来回报，仅更新当前 Q[state, action]。若终点行始终为 0，直接读取后继行也可。"], "condition": "qcode1"}, {"id": "25-1-q5.1", "label": "Q5.1", "group": "Q5", "page": 12, "marks": 8, "topics": ["Q"], "en": "Compute all six nonterminal Q-values after episode 1: S0 takes A0 to S1 for +3, then S1 takes A0 to S3 for +10.", "zh": "第一回合中 S0 执行 A0 到 S1 得 3，S1 再执行 A0 到 S3 得 10。求六个非终点状态动作值。", "kind": "作答题", "steps": ["第一步后继最大 Q 为 0，更新 Q(S0,A0)=0+.5(3−0)=1.5。", "第二步进入终点，Q(S1,A0)=.5×10=5。", "按 A0、A1 排列，S0=(1.5,0)，S1=(5,0)，S2=(0,0)。"], "condition": "q25", "demo": "q-25"}, {"id": "25-1-q5.2", "label": "Q5.2", "group": "Q5", "page": 13, "marks": 8, "topics": ["Q"], "en": "Starting with the values from 5.1, compute all Q-values after episode 2: S0 —A1,+5→ S2 —A0,+1→ S1 —A1,+4→ S3.", "zh": "沿用 5.1 的 Q 表。第二回合依次经历 S0—A1,+5→S2、S2—A0,+1→S1、S1—A1,+4→S3。逐步更新并写出整个 Q 表。", "kind": "作答题", "steps": ["Q(S0,A1)=.5×5=2.5，随后才更新 S2。", "Q(S2,A0)=.5(1+.8×5)=2.5，使用当时 S1 的最大 Q=5。", "Q(S1,A1)=.5×4=2。最终 S0=(1.5,2.5)，S1=(5,2)，S2=(2.5,0)。"], "condition": "q25", "demo": "q-25"}, {"id": "25-1-q5.3", "label": "Q5.3", "group": "Q5", "page": 14, "marks": 4, "topics": ["Q"], "en": "Using the Q-values obtained after 5.2, give the ε-greedy policy when ε=0. Which action is chosen at each nonterminal state, and why?", "zh": "按 5.2 的 Q 表，在 ε=0 时分别给出 S0、S1、S2 的动作及理由。", "kind": "作答题", "steps": ["S0 选 A1（2.5>1.5），S1 选 A0（5>2），S2 选 A0（2.5>0）。", "ε=0 时逐状态取 argmax；终点无需选动作。"], "condition": "q25", "demo": "q-25"}], "25-2": [{"id": "25-2-q1.1", "label": "Q1.1", "group": "Q1", "page": 2, "marks": 1, "topics": ["DFS"], "en": "The space complexity of Depth-First Search is generally lower than that of Breadth-First Search.", "zh": "深度优先搜索的空间复杂度通常比广度优先搜索低。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "DFS 只保留当前搜索分支及其待访问兄弟；BFS 常同时存一整层。"]}, {"id": "25-2-q1.2", "label": "Q1.2", "group": "Q1", "page": 2, "marks": 1, "topics": ["Local"], "en": "Local search algorithms, like hill climbing, maintain a frontier of nodes to explore multiple paths simultaneously.", "zh": "爬山法等局部搜索保留 frontier，同时搜索多条路径。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "经典爬山法只保留当前解并比较邻居。"]}, {"id": "25-2-q1.3", "label": "Q1.3", "group": "Q1", "page": 2, "marks": 1, "topics": ["CSP"], "en": "Constraint Satisfaction Problems (CSPs) are typically solved using search algorithms that explore complete state assignments.", "zh": "CSP 通常用在完整赋值空间中搜索的算法求解。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "经典回溯从部分赋值逐步扩展。某些局部搜索方法会使用完整赋值。"]}, {"id": "25-2-q1.4", "label": "Q1.4", "group": "Q1", "page": 2, "marks": 1, "topics": ["CSP"], "en": "The Least Constraining Value (LCV) heuristic suggests choosing the value that rules out the most options for neighboring variables.", "zh": "LCV 优先选会排除最多相邻变量选项的值。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "LCV 选择对其他变量限制最小的值，尽量保留选项。"]}, {"id": "25-2-q1.5", "label": "Q1.5", "group": "Q1", "page": 2, "marks": 1, "topics": ["Minimax"], "en": "Minimax algorithm assumes that the opponent (MIN player) will always play optimally to minimize the MAX player's score.", "zh": "Minimax 假定 MIN 对手总采取使 MAX 得分最小的最优行动。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "MIN 节点取子节点值的最小值。"]}, {"id": "25-2-q1.6", "label": "Q1.6", "group": "Q1", "page": 2, "marks": 1, "topics": ["Prune"], "en": "Alpha-beta pruning can sometimes change the final minimax value computed at the root compared to a full Minimax search.", "zh": "α–β 剪枝有时改变根节点的最终 minimax 值。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "满足剪枝条件的分支不可能改变祖先的选择，所以根值保持不变。"]}, {"id": "25-2-q1.7", "label": "Q1.7", "group": "Q1", "page": 2, "marks": 1, "topics": ["MDP"], "en": "In an MDP, the transition function T ( s, a, s' ) specifies the reward obtained when moving from state s to s ' via action a.", "zh": "MDP 的转移函数 T(s,a,s′) 指定转移得到的奖励。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "T 指定转移概率，奖励由 R 指定。"]}, {"id": "25-2-q1.8", "label": "Q1.8", "group": "Q1", "page": 2, "marks": 1, "topics": ["Policy"], "en": "The optimal policy rr * ( s) for an MDP is always deterministic, meaning it specifies a single best action for each state.", "zh": "MDP 的最优策略总是确定性的，每个状态只选一个动作。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "标准有限折扣 MDP 存在确定性最优策略，但如果最优动作并列，随机混合也可以最优。"]}, {"id": "25-2-q1.9", "label": "Q1.9", "group": "Q1", "page": 2, "marks": 1, "topics": ["Policy"], "en": "Policy Iteration alternates between evaluating the current policy and improving it until convergence.", "zh": "策略迭代交替进行当前策略评价和改进，直至收敛。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "先固定 π 算 Vπ，再根据 Vπ 逐状态贪心改善。"]}, {"id": "25-2-q1.10", "label": "Q1.10", "group": "Q1", "page": 2, "marks": 1, "topics": ["MDP"], "en": "Solving an MDP (finding the optimal policy) requires the agent to interact with the environment to discover the transition and reward functions.", "zh": "求解 MDP 必须与环境交互以找出转移和奖励函数。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "给定模型时可直接规划；模型未知时才需要采样或估计。"]}, {"id": "25-2-q1.11", "label": "Q1.11", "group": "Q1", "page": 2, "marks": 1, "topics": ["TD"], "en": "Temporal Difference (TD) learning updates value estimates only at the end of a complete episode.", "zh": "TD 只能等一个完整回合结束后才更新值估计。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "TD(0) 每观察一条转移就可 bootstrap 更新。"]}, {"id": "25-2-q1.12", "label": "Q1.12", "group": "Q1", "page": 2, "marks": 1, "topics": ["Approx"], "en": "Using function approximation (like linear features) in Q-learning allows generalization across states but may prevent convergence to the exact optimal Q-values.", "zh": "线性近似 Q 可跨状态泛化，但可能无法收敛到精确最优 Q。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "特征表示限制可表达的 Q 函数，函数近似也改变收敛条件。"]}, {"id": "25-2-q1.13", "label": "Q1.13", "group": "Q1", "page": 2, "marks": 1, "topics": ["Perceptron"], "en": "The Perceptron algorithm uses a linear activation function to make its final classification prediction.", "zh": "感知机最终分类用线性激活函数。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "净输入是线性的，分类预测还要过阶跃阈值。"]}, {"id": "25-2-q1.14", "label": "Q1.14", "group": "Q1", "page": 2, "marks": 1, "topics": ["Reg"], "en": "In Logistic Regression, L2 regularization helps prevent underfitting.", "zh": "逻辑回归的 L2 正则化有助于防止欠拟合。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "L2 通常抑制过拟合；过强惩罚会增加偏差和欠拟合风险。"]}, {"id": "25-2-q1.15", "label": "Q1.15", "group": "Q1", "page": 2, "marks": 1, "topics": ["Adaline"], "en": "Batch Gradient Descent updates weights using the gradient computed over the entire training set.", "zh": "批量梯度下降每次用整个训练集计算梯度。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "这是 batch 与 mini-batch、SGD 的区别。"]}, {"id": "25-2-q1.16", "label": "Q1.16", "group": "Q1", "page": 3, "marks": 1, "topics": ["Forest"], "en": "Random Forests typically have lower variance than individual decision trees trained on the same data.", "zh": "随机森林的方差通常低于用相同数据训练的一棵树。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "聚合相关性低的树可以减少方差。"]}, {"id": "25-2-q1.17", "label": "Q1.17", "group": "Q1", "page": 3, "marks": 1, "topics": ["KNN"], "en": "The K-Nearest Neighbors (KNN) algorithm involves an explicit training phase to learn model parameters.", "zh": "KNN 有专门学习模型参数的训练阶段。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "经典 KNN 储存样本，在查询时才计算近邻。"]}, {"id": "25-2-q1.18", "label": "Q1.18", "group": "Q1", "page": 3, "marks": 1, "topics": ["AI"], "en": "The Chinese Room Argument suggests that manipulating symbols according to rules is sufficient for genuine understanding.", "zh": "中文房间认为按规则操作符号足以产生真正理解。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "它提出反例：正确操作语法规则并不必然意味着理解语义。"]}, {"id": "25-2-q1.19", "label": "Q1.19", "group": "Q1", "page": 3, "marks": 1, "topics": ["AI"], "en": "Reinforcement Learning from Human Feedback (RLHF) uses human preferences to fine-tune language models towards desired behaviors like helpfulness and harmlessness.", "zh": "基于人类反馈的强化学习用人类偏好引导模型产生更有帮助、更少危害的行为。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "偏好信号经奖励模型或相关优化过程用于调整输出。"]}, {"id": "25-2-q1.20", "label": "Q1.20", "group": "Q1", "page": 3, "marks": 1, "topics": ["AI"], "en": "Artificial General Intelligence (AGI) refers to AI systems designed for a single, specific task.", "zh": "通用人工智能指只针对单一任务设计的 AI。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "单一任务属于狭义 AI；AGI 强调跨任务泛化能力。"]}, {"id": "25-2-q2.1", "label": "Q2.1", "group": "Q2", "page": 4, "marks": 2, "topics": ["Model"], "en": "In the context of search problems, what does the \"state space\" represent?", "zh": "搜索问题的状态空间是什么？", "kind": "单选题", "optionsEn": ["The sequence of actions taken by the agent.", "The set of all states reachable from the initial state.", "The path cost from the start state to the goal state.", "The data structure used to store nodes during search."], "optionsZh": ["行动序列", "从初始状态可达的状态集合", "到目标的路径成本", "存储节点的数据结构"], "steps": ["选 B", "状态空间描述可能到达的配置，区别于具体搜索路径和队列。"]}, {"id": "25-2-q2.2", "label": "Q2.2", "group": "Q2", "page": 4, "marks": 2, "topics": ["Model"], "en": "What is the primary difference between a Tree Search Algorithm (TSA) and a Graph Search Algorithm (GSA)?", "zh": "树搜索与图搜索的主要区别是什么？", "kind": "单选题", "optionsEn": ["TSA uses a stack, while GSA uses a queue.", "GSA keeps track of explored states to avoid redundant paths, while TSA does not.", "TSA always finds the optimal solution, while GSA does not.", "GSA only works for graphs, while TSA only works for trees."], "optionsZh": ["树搜索用栈、图搜索用队列", "图搜索记录已探索状态以避免重复路径", "树搜索总是最优", "图搜索只能用于图、树搜索只能用于树"], "steps": ["选 B", "图搜索的去重机制是区别，容器可由具体搜索策略决定。"]}, {"id": "25-2-q2.3", "label": "Q2.3", "group": "Q2", "page": 4, "marks": 2, "topics": ["A*"], "en": "An admissible heuristic h ( n) used in A* search must satisfy which property, where h * ( n) is the true cost to the nearest goal?", "zh": "A* 的可采纳启发式与真实最小剩余代价 h*(n) 有什么关系？", "kind": "单选题", "optionsEn": ["h (n) > h* (n)", "h(n) = h*(n)", "O \u003c= h(n) \u003c= h*(n)", "h ( n) must be calculated using Manhattan distance."], "optionsZh": ["h>h*", "h=h*", "0≤h≤h*", "必须用曼哈顿距离"], "steps": ["选 C", "按课程常用非负定义，h 不得高估；不要求刚好等于真实成本。"]}, {"id": "25-2-q2.4", "label": "Q2.4", "group": "Q2", "page": 4, "marks": 2, "topics": ["CSP"], "en": "In Constraint Satisfaction Problems (CSPs), what does \"arc consistency\" (like in AC-3) ensure?", "zh": "弧一致性保证什么？", "kind": "单选题", "optionsEn": ["That every variable has at least one value in its domain.", "That for every value of a variable X, there is a compatible value for a neighboring variable Y connected by a constraint.", "That a complete and consistent assignment exists.", "That the constraint graph is a tree."], "optionsZh": ["每个变量至少有一个值", "X 每个值在约束邻居 Y 的域内都有兼容支持", "一定存在完整解", "约束图是树"], "steps": ["选 B", "逐弧检查支持；整体仍可能需要回溯求解。"]}, {"id": "25-2-q2.5", "label": "Q2.5", "group": "Q2", "page": 4, "marks": 2, "topics": ["CSP"], "en": "The Minimum Remaining Values (MRV) heuristic for variable ordering in CSPs suggests choosing which variable next?", "zh": "MRV 下一步选哪个变量？", "kind": "单选题", "optionsEn": ["The variable with the largest domain.", "The variable involved in the most constraints.", "The variable with the fewest legal values remaining.", "The variable that was assigned last."], "optionsZh": ["最大域", "关联约束最多", "剩余合法值最少", "最后赋值过的变量"], "steps": ["选 C", "MRV 看域大小，度启发式才看相邻约束。"]}, {"id": "25-2-q2.6", "label": "Q2.6", "group": "Q2", "page": 4, "marks": 2, "topics": ["MDP"], "en": "A Markov Decision Process (MDP) is characterized by the Markov property, which states that:", "zh": "Markov 性质是什么？", "kind": "单选题", "optionsEn": ["The next state's probability depends only on the current state and action, not the history.", "All states are reachable from the start state.", "The optimal policy is stationary.", "The reward depends only on the current state."], "optionsZh": ["后继概率只依赖当前状态和动作", "所有状态都可达", "最优策略平稳", "奖励只依赖当前状态"], "steps": ["选 A", "当前状态应包含决定后继分布所需的历史信息。"]}, {"id": "25-2-q2.7", "label": "Q2.7", "group": "Q2", "page": 5, "marks": 2, "topics": ["MDP"], "en": "Value Iteration is an algorithm used to compute:", "zh": "值迭代用来求什么？", "kind": "单选题", "optionsEn": ["A fixed policy n ( s) .", "The transition function T ( s , a , s ' ) .", "The reward function R ( s, a, s' ) .", "The optimal state values V * ( s ) ."], "optionsZh": ["固定策略", "转移函数", "奖励函数", "最优状态价值 V*"], "steps": ["选 D", "值迭代重复 Bellman 最优性更新，最后可从 V* 导出贪心策略。"]}, {"id": "25-2-q2.8", "label": "Q2.8", "group": "Q2", "page": 5, "marks": 2, "topics": ["Q"], "en": "Q-Learning is considered an \"off-policy\" algorithm because:", "zh": "为什么 Q-learning 是离策略算法？", "kind": "单选题", "optionsEn": ["It learns the value of the optimal policy regardless of the policy being followed during exploration.", "It requires a model of the environment.", "It can only be used for deterministic policies.", "It updates the policy directly without using Q-values."], "optionsZh": ["不论探索时跟随何种策略，学习目标使用最优行动", "需要环境模型", "只适合确定性策略", "直接更新策略且没有 Q 值"], "steps": ["选 A", "采样策略可以 ε-greedy，更新目标读取后继动作的 max Q。"]}, {"id": "25-2-q2.9", "label": "Q2.9", "group": "Q2", "page": 5, "marks": 2, "topics": ["Approx"], "en": "In approximate Q-learning using linear function approximation, the Q-value Q ( s, a) is represented as:", "zh": "线性近似 Q-learning 如何表示 Q(s,a)？", "kind": "单选题", "optionsEn": ["A weighted sum of features f _ i ( s , a ) .", "A table lookup.", "A neural network output.", "The average reward received for the pair ( s , a ) ."], "optionsZh": ["状态动作特征的加权和", "查表", "神经网络输出", "该状态动作的平均即时奖赏"], "steps": ["选 A", "Q̂(s,a)=wᵀf(s,a)。"]}, {"id": "25-2-q2.10", "label": "Q2.10", "group": "Q2", "page": 5, "marks": 2, "topics": ["Reg"], "en": "Feature scaling, such as standardization, is often important for gradient descent-based algorithms because:", "zh": "标准化等特征缩放为什么常用于梯度下降？", "kind": "单选题", "optionsEn": ["It ensures linear separability.", "It prevents the algorithm from converging.", "It converts categorical features into numerical ones.", "It helps gradient descent converge more quickly and avoids issues caused by features having vastly different ranges."], "optionsZh": ["保证线性可分", "阻止收敛", "把类别特征转成数字", "缓和尺度差异并常使收敛更快"], "steps": ["选 D", "尺度差距会导致目标曲面狭长，使统一学习率难以兼顾各方向。"]}, {"id": "25-2-q2.11", "label": "Q2.11", "group": "Q2", "page": 5, "marks": 2, "topics": ["Adaline"], "en": "Stochastic Gradient Descent (SGD) updates the model weights:", "zh": "SGD 在什么时候更新模型参数？", "kind": "单选题", "optionsEn": ["After processing each individual training sample.", "After processing a small batch of training samples.", "After processing the entire training dataset.", "Only when a misclassification occurs."], "optionsZh": ["每个样本后", "每个小批次后", "遍历全数据后", "仅误分类后"], "steps": ["选 A", "纯 SGD 每步用一个样本；当批次有多个样本时属于 mini-batch。"]}, {"id": "25-2-q2.12", "label": "Q2.12", "group": "Q2", "page": 5, "marks": 2, "topics": ["KNN"], "en": "A major disadvantage of the KNN algorithm is:", "zh": "KNN 主要缺点是什么？", "kind": "单选题", "optionsEn": ["It requires extensive training time.", "It is difficult to interpret.", "Its prediction time can be slow for large datasets as it needs to compute distances to training samples.", "It cannot handle multi-class problems."], "optionsZh": ["训练耗时很长", "难以解释", "大数据集预测慢，需要算距离", "不能做多分类"], "steps": ["选 C", "朴素 KNN 在推理阶段对许多训练点算距离。"]}, {"id": "25-2-q2.13", "label": "Q2.13", "group": "Q2", "page": 5, "marks": 2, "topics": ["SVM"], "en": "The core idea behind Support Vector Machines (SVM) for classification is to find a hyperplane that:", "zh": "SVM 选择怎样的分类超平面？", "kind": "单选题", "optionsEn": ["Passes through the most data points.", "Minimizes the distance to the nearest data points.", "Maximizes the margin between the different classes.", "Connects the support vectors."], "optionsZh": ["穿过最多点", "最小化到最近点的距离", "最大化类间间隔", "连接支持向量"], "steps": ["选 C", "标准 SVM 的目标是最大化几何间隔，软间隔再权衡违例惩罚。"]}, {"id": "25-2-q2.14", "label": "Q2.14", "group": "Q2", "page": 5, "marks": 2, "topics": ["SVM"], "en": "What technique allows SVMs to handle non-linearly separable data?", "zh": "SVM 怎样处理非线性可分的数据？", "kind": "单选题", "optionsEn": ["Increasing the regularization parameter C.", "Using gradient descent instead of quadratic programming.", "Using kernels (like RBF) to map data to a higher-dimensional space.", "Decreasing the number of support vectors."], "optionsZh": ["增加 C", "改用梯度下降", "使用核函数，例如 RBF", "减少支持向量"], "steps": ["选 C", "核技巧在隐式特征空间做线性分隔，映射回原空间可得到非线性边界。"]}, {"id": "25-2-q2.15", "label": "Q2.15", "group": "Q2", "page": 6, "marks": 2, "topics": ["AI"], "en": "Which of the following is listed as a major regulatory challenge for AI?", "zh": "下列哪一项是 AI 治理的重要挑战？", "kind": "单选题", "optionsEn": ["Ensuring AI models can run on standard hardware.", "Achieving transparency and explainability in complex AI models.", "Developing faster training algorithms.", "Translating AI outputs into different languages."], "optionsZh": ["确保用普通硬件", "复杂模型的透明度与可解释性", "更快训练算法", "翻译 AI 输出"], "steps": ["选 B", "透明与可解释性关系到审计、责任归属和风险管理。"]}, {"id": "25-2-q3", "label": "Q3", "group": "Q3", "page": 7, "marks": 15, "topics": ["BFS"], "en": "Fill exactly three lines in bfs_graph_search. The frontier stores whole paths whose node labels are single characters. The sample should return SBG.", "zh": "补全 BFS 图搜索的三行代码。队列存整条路径，节点名为单字符。示例应返回 SBG。", "kind": "作答题", "steps": ["空 1：frontier.popleft()。", "空 2：explored_set.add(current_node)。", "空 3：frontier.append(new_path)。这是弹出时检查已扩展集合的写法，队列可以含以同一状态结尾的不同路径。"], "condition": "bfs2", "demo": "bfs-25"}, {"id": "25-2-q4", "label": "Q4", "group": "Q4", "page": 9, "marks": 15, "topics": ["Q"], "en": "Identify and correct the line or lines that prevent the given one-dimensional Q-learning implementation from learning the intended Q-values.", "zh": "检查给定的一维 Q-learning 实现，指出并修正会妨碍学习正确 Q 值的代码行。", "kind": "作答题", "steps": ["按截图可见代码，max 已取自 next_state，更新也写回当前 Q[state,action]。常见改法是把 max_next_q 明确写成 0.0 if next_state in TERMINAL_STATES else np.max(q_table[next_state, :])。", "原代码的终点行初始化为零且不会再更新，所以这个改法在给定实现下与原来等价。按原卷可见条件无法定位必然使学习失败的逻辑，答题时应说明这一点与所用假设。"], "condition": "qcode2"}, {"id": "25-2-q5", "label": "Q5", "group": "Q5", "page": 11, "marks": 10, "topics": ["Policy", "MDP"], "en": "With the given estimates and fixed policy, compute the updated value Vₖ₊₁(S0). Show your work.", "zh": "用题给状态价值与固定策略，求更新后的 Vₖ₊₁(S0)，写出计算过程。", "kind": "作答题", "steps": ["固定 π(S0)=A；到 S1 的分支回报为 −1+.9×8=6.2，回 S0 为 −1+.9×5=3.5。", "按概率加权：.8×6.2+.2×3.5=5.66。固定策略评价不比较动作 B。"], "condition": "bell25", "demo": "bellman-25"}, {"id": "25-2-q6", "label": "Q6", "group": "Q6", "page": 12, "marks": 10, "topics": ["KNN"], "en": "For query point (4,3), use K=3 and Euclidean distance to predict its class. In case of a vote tie among the nearest neighbours, choose the class of the closest neighbour.", "zh": "对查询点 (4,3) 用 K=3 和欧氏距离预测类别。如近邻投票平局，按最近邻类别决定。", "kind": "作答题", "steps": ["按 P1–P6 的平方距离为 4、4、18、2、2、5。", "取 P4(B)、P5(A)，再取 P1 或 P2（两者都是 A，且距离相同）。", "A 获两票，输出 A。计算排名时可省略开方。"], "condition": "knn25", "demo": "knn-25"}], "24-1": [{"id": "24-1-q1.1", "label": "Q1.1", "group": "Q1", "page": 2, "marks": 1, "topics": ["Greedy"], "en": "Greedy GSA search is guaranteed to terminate in finite graphs.", "zh": "在有限图上，贪心图搜索一定会终止。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "按标准图搜索实现，已扩展集合防止状态被无限重复扩展，有限图的队列最终取到目标或清空。"]}, {"id": "24-1-q1.2", "label": "Q1.2", "group": "Q1", "page": 2, "marks": 1, "topics": ["BFS"], "en": "BFS TSA always explores nodes in increasing order of their path cost.", "zh": "BFS 树搜索总按路径成本递增展开。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "BFS 按路径边数展开，边权不等时累计成本可逆序。"]}, {"id": "24-1-q1.3", "label": "Q1.3", "group": "Q1", "page": 2, "marks": 1, "topics": ["DFS"], "en": "Recursive DFS can fail due to stack overflow in large graphs.", "zh": "在大型图上，递归 DFS 可能因栈溢出失败。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "极深的递归链可超过运行环境的调用栈限制。"]}, {"id": "24-1-q1.4", "label": "Q1.4", "group": "Q1", "page": 2, "marks": 1, "topics": ["A*"], "en": "If the heuristic h(n) is admissible but not consistent, A* TSA may revisit nodes.", "zh": "若启发式可采纳但不一致，A* 树搜索可能再次到达相同状态。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "树搜索保留路径节点，不去重；即使启发式一致，不同路径也可能指向同一状态。"]}, {"id": "24-1-q1.5", "label": "Q1.5", "group": "Q1", "page": 2, "marks": 1, "topics": ["A*"], "en": "A* will always expand fewer nodes than BFS if an admissible heuristic is used.", "zh": "只要启发式可采纳，A* 总比 BFS 展开的节点少。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "可采纳仅限制估计；等边权、h=0 且同序破平局时，两者可以展开相同数量的节点。"]}, {"id": "24-1-q1.6", "label": "Q1.6", "group": "Q1", "page": 2, "marks": 1, "topics": ["DFS"], "en": "DFS TSA can be implemented using either recursion or an explicit stack.", "zh": "DFS 树搜索可用递归或显式栈实现。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "递归调用栈与显式栈都能实现后进先出。"]}, {"id": "24-1-q1.7", "label": "Q1.7", "group": "Q1", "page": 2, "marks": 1, "topics": ["DFS"], "en": "DFS GSA is guaranteed to visit all nodes in a finite connected graph.", "zh": "DFS 图搜索能访问有限连通图的所有节点。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "完整遍历且不提前停止时，已访问集合防重复，所有可达点最终都被访问。"]}, {"id": "24-1-q1.8", "label": "Q1.8", "group": "Q1", "page": 2, "marks": 1, "topics": ["Prune"], "en": "Alpha-Beta pruning reduces the effective branching factor of the game tree without affecting the result.", "zh": "α–β 剪枝可以降低有效分支因子，同时保持结果。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "只略过不能改变祖先决策的分支，根节点值与 minimax 相同。"]}, {"id": "24-1-q1.9", "label": "Q1.9", "group": "Q1", "page": 2, "marks": 1, "topics": ["Prune"], "en": "The order in which moves are evaluated does not affect the efficiency of Alpha-Beta pruning.", "zh": "出招的评估顺序不影响 α–β 剪枝效率。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "先访问好分支会更早收紧界限，剪枝更多。"]}, {"id": "24-1-q1.10", "label": "Q1.10", "group": "Q1", "page": 2, "marks": 1, "topics": ["Prune"], "en": "In the worst case, Alpha-Beta pruning explores the same number of nodes as Minimax.", "zh": "最坏情况下，α–β 剪枝和 minimax 展开相同数量的节点。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "若子节点顺序很差，所有子树都可能需要访问。"]}, {"id": "24-1-q1.11", "label": "Q1.11", "group": "Q1", "page": 2, "marks": 1, "topics": ["Minimax"], "en": "In games with large state spaces, an evaluation function estimates the utility of non-terminal states.", "zh": "状态空间很大的游戏中，评价函数估算非终局状态的效用。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "深度受限搜索停在非终局时，用评价函数代替真实终局效用。"]}, {"id": "24-1-q1.12", "label": "Q1.12", "group": "Q1", "page": 2, "marks": 1, "topics": ["Minimax"], "en": "The \"horizon effect\" occurs when the search algorithm fails to look deep enough to foresee critical moves.", "zh": "搜索深度不够、看不到关键动作时会出现水平线效应。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "危险或关键机会被留在搜索深度之外，当前评价会失真。"]}, {"id": "24-1-q1.13", "label": "Q1.13", "group": "Q1", "page": 2, "marks": 1, "topics": ["Policy"], "en": "A policy z(s) in an MDP maps states to actions.", "zh": "MDP 中的确定性策略 π(s) 将状态映射到动作。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "确定性策略每个状态给一个动作；随机策略给动作分布。"]}, {"id": "24-1-q1.14", "label": "Q1.14", "group": "Q1", "page": 2, "marks": 1, "topics": ["Policy"], "en": "The optimal policy for an MDP is always unique.", "zh": "MDP 的最优策略总是唯一。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "并列最优动作可以产生多种最优策略。"]}, {"id": "24-1-q1.15", "label": "Q1.15", "group": "Q1", "page": 2, "marks": 1, "topics": ["Q"], "en": "The epsilon-greedy strategy ensures that the agent always selects the action with the highest Q-value.", "zh": "ε-greedy 保证智能体总选 Q 最大的动作。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "当 ε>0 时，探索分支也可能选择非贪心动作。"]}, {"id": "24-1-q1.16", "label": "Q1.16", "group": "Q1", "page": 2, "marks": 1, "topics": ["Q"], "en": "Q-learning is a model-free reinforcement learning algorithm.", "zh": "Q-learning 属于无模型强化学习。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "它从观察到的转移更新 Q，无需学习完整环境模型。"]}, {"id": "24-1-q1.17", "label": "Q1.17", "group": "Q1", "page": 2, "marks": 1, "topics": ["Approx"], "en": "In approximate Q-learning, the agent updates the Q-value for a state-action pair using the Bellman equation.", "zh": "近似 Q-learning 用 Bellman 更新思想改变状态动作价值估计。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "用 Bellman 样本目标计算 TD 误差，再更新共享参数；并非逐格改查找表。"]}, {"id": "24-1-q1.18", "label": "Q1.18", "group": "Q1", "page": 2, "marks": 1, "topics": ["Q"], "en": "The discount factor (y) in Q-Learning can be greater than | to prioritize future rewards over immediate rewards.", "zh": "Q-learning 的折扣因子可以大于 1 来给未来奖赏更高优先级。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "标准折扣 MDP 取 0≤γ\u003c1，γ=1 只在适合的回合情形处理；大于 1 会放大远期奖励，常使回报发散。"]}, {"id": "24-1-q1.19", "label": "Q1.19", "group": "Q1", "page": 2, "marks": 1, "topics": ["Q"], "en": "Q-Learning is guaranteed to converge to the optimal Q-values if the learning rate (a) decreases over time but never reaches zero, and all state-action pairs are explored infinitely often.", "zh": "只要学习率不断减小但始终非零，并且每个状态动作被访问无限次，就保证 Q-learning 收敛。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "还要对每个状态动作满足 Robbins–Monro 条件 Σα=∞、Σα²\u003c∞，并满足标准表格型 MDP 等假设。"]}, {"id": "24-1-q1.20", "label": "Q1.20", "group": "Q1", "page": 3, "marks": 1, "topics": ["Q"], "en": "In Q-Learning, if the agent exclusively exploits its current Q-values without exploring, it is guaranteed to find the optimal policy.", "zh": "Q-learning 如果只利用当前 Q、从不探索，也保证找到最优策略。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "未访问的动作可能更优，纯贪心无法保证充分覆盖。"]}, {"id": "24-1-q2.1", "label": "Q2.1", "group": "Q2", "page": 4, "marks": 8, "topics": ["A*"], "en": "Complete aStarTsa by filling the missing code that pushes all successor paths onto the priority queue.", "zh": "补全 aStarTsa 缺失的后继入堆代码。堆保存 (f, 路径字符串)。", "kind": "作答题", "steps": ["当前节点为 path[-1]。父节点的累计成本 g = f − h[current]。", "遍历 (edge_cost, child)，入堆 (g + edge_cost + h[child], path + child)。", "不加全局已访问集合，题目是树搜索。"], "condition": "astarcode"}, {"id": "24-1-q2.2", "label": "Q2.2", "group": "Q2", "page": 5, "marks": 8, "topics": ["A*"], "en": "Trace the above A* tree search on the supplied weighted graph and heuristic. Write the explored states in order.", "zh": "使用题给加权图及启发式，追踪上一题的 A* 树搜索，写出探索顺序。", "kind": "作答题", "steps": ["先弹 S，Sa、Sd 的 f 都为 7，Python 元组按路径字符串使 Sa 先出。", "接着展开 d、b、c；路径 SdbcG 的代价为 9。", "原代码先判断目标，后打印 Exploring，所以打印序列为 S、a、d、b、c；若列出全部弹出的有效节点，末尾加 G。"], "condition": "astar24", "demo": "astar-24"}, {"id": "24-1-q3.1", "label": "Q3.1", "group": "Q3", "page": 6, "marks": 4, "topics": ["CSP"], "en": "Which of these problems can be formulated as CSPs? Select all applicable options under the usual course formulation.", "zh": "按课程常用建模，哪些问题可表述为约束满足问题？可多选。", "kind": "多选题", "steps": ["选数独、地图染色、无冲突调度。它们都有变量、有限域和可行性约束。", "最短路是代价优化，排序通常直接用排序算法。若额外引入变量和阈值，二者也能编码成其他约束模型，但那不是题目采用的标准分类。"], "optionsEn": ["Sudoku puzzles", "Map coloring", "Shortest path finding", "Conflict-free scheduling", "Sorting a list of numbers"], "optionsZh": ["数独", "地图着色", "图最短路", "无冲突调度", "数字列表排序"]}, {"id": "24-1-q3.2", "label": "Q3.2", "group": "Q3", "page": 6, "marks": 4, "topics": ["CSP"], "en": "Which statements about CSP representation and solution methods are true? Select all that apply.", "zh": "关于 CSP 的表示和求解，下列说法哪些正确？可多选。", "kind": "多选题", "steps": ["选 A、B、D。变量—域—约束是定义，回溯是常用方法，约束传播可减少搜索空间。", "C 错在“只能二元”，E 错在“必须数值”。"], "optionsEn": ["CSPs have variables, domains and constraints", "Backtracking is commonly used", "CSPs only have binary constraints", "Constraint propagation can reduce the search space", "Variables must be numerical"], "optionsZh": ["包含变量、域与约束", "回溯是常用方法", "只能有二元约束", "约束传播可缩小搜索空间", "变量必须为数值"]}, {"id": "24-1-q3.3", "label": "Q3.3", "group": "Q3", "page": 6, "marks": 4, "topics": ["CSP"], "en": "Which techniques are used to improve the efficiency of CSP solving in the backtracking framework? Select all that apply.", "zh": "在回溯求解框架下，哪些技术用于提高 CSP 求解效率？可多选。", "kind": "多选题", "steps": ["选 A、B、D：前向检查、启发式变量排序、约束传播。", "α–β 属于博弈树剪枝。爬山是替代性的局部搜索思路，不是这里的回溯改进。"], "optionsEn": ["Forward Checking", "Heuristic variable ordering such as MRV", "Alpha–beta pruning", "Constraint propagation such as AC-3", "Hill Climbing"], "optionsZh": ["前向检查", "启发式变量排序（例如 MRV）", "α–β 剪枝", "约束传播（例如 AC-3）", "爬山"]}, {"id": "24-1-q3.4", "label": "Q3.4", "group": "Q3", "page": 6, "marks": 4, "topics": ["CSP"], "en": "Which statements about AC-3 are true? Select all that apply.", "zh": "关于 AC-3 哪些说法正确？可多选。", "kind": "多选题", "steps": ["选 A、C、D。AC-3 反复检查有向弧上的支持，有机会提早发现域为空。", "局部弧一致不保证整体可满足；AC-3 针对二元约束弧。"], "optionsEn": ["AC-3 may detect inconsistencies early", "AC-3 guarantees finding a solution", "AC-3 iteratively enforces consistency along arcs", "An empty domain signals no solution", "AC-3 applies only to unary constraints"], "optionsZh": ["能提早发现不一致", "保证找到解", "迭代强制有向弧一致", "空域表明无解", "只适用于一元约束"]}, {"id": "24-1-q4.1", "label": "Q4.1", "group": "Q4", "page": 7, "marks": 4, "topics": ["Q"], "en": "Compute the Q-values after episode 1: S0 takes A0 to S1 with reward 4, then S1 takes A0 to terminal S3 with reward 8.", "zh": "第一回合 S0 执行 A0 到 S1 得 4，S1 执行 A0 到终点 S3 得 8。更新 Q 表。", "kind": "作答题", "steps": ["Q(S0,A0)=1+.5(4+.9×1−1)=2.95。", "进入终点未来回报取 0，Q(S1,A0)=1+.5(8−1)=4.5。其余非终点项仍为 1。若将文字“全为 1”也机械用于终点 bootstrap，需说明终止约定差异。"], "condition": "q24"}, {"id": "24-1-q4.2", "label": "Q4.2", "group": "Q4", "page": 8, "marks": 4, "topics": ["Q"], "en": "Continue with episode 2: S0 takes A1 to S2 with reward 2, then S2 takes A1 to S3 with reward 7. Update the Q-values.", "zh": "沿用 4.1。第二回合 S0 执行 A1 到 S2 得 2，S2 执行 A1 到 S3 得 7。更新 Q 表。", "kind": "作答题", "steps": ["Q(S0,A1)=1+.5(2+.9×1−1)=1.95。", "Q(S2,A1)=1+.5(7−1)=4。最终 S0=(2.95,1.95)，S1=(4.5,1)，S2=(1,4)。"], "condition": "q24"}, {"id": "24-1-q4.3", "label": "Q4.3", "group": "Q4", "page": 8, "marks": 4, "topics": ["Q"], "en": "Based on 4.2, give the next action at each state for an ε-greedy policy with ε=0.", "zh": "按 4.2 的 Q 表，给出 ε=0 时各非终点状态选择的动作。", "kind": "作答题", "steps": ["S0 与 S1 均选 A0，S2 选 A1。逐行比较两个 Q 值。"], "condition": "q24"}, {"id": "24-1-q5.1", "label": "Q5.1", "group": "Q5", "page": 9, "marks": 5, "topics": ["Q"], "en": "Define exploration and exploitation and explain why balancing them is crucial in reinforcement learning.", "zh": "定义探索与利用，并解释两者平衡在强化学习中的作用。", "kind": "作答题", "steps": ["探索尝试目前未知或看起来不好的动作，以改善估计；利用选择现有估计下最优动作，以获得当前回报。", "总利用可能错过更优策略；总探索则损失已知奖励。可用 ε-greedy 调节两者比例。"]}, {"id": "24-1-q5.2", "label": "Q5.2", "group": "Q5", "page": 9, "marks": 5, "topics": ["Q"], "en": "Discuss the conditions under which Q-learning converges to the optimal Q-values.", "zh": "讨论 Q-learning 收敛到最优 Q 的条件。", "kind": "作答题", "steps": ["标准结论针对有限表格式 MDP、奖励有界以及 γ\u003c1 或合适的吸收情形。", "需要每个状态动作对被访问无限次，按状态动作计的学习率满足 Σα=∞、Σα²\u003c∞。", "固定学习率或无法覆盖所有动作时，不能引用精确收敛保证。"]}, {"id": "24-1-q6.1.1", "label": "Q6.1.1", "group": "Q6", "page": 10, "marks": 3, "topics": ["Perceptron"], "en": "Give the Perceptron weight-update formula and explain each term.", "zh": "写感知机的权重更新公式，并说明每一项。", "kind": "作答题", "steps": ["令 z=wᵀx+b、ŷ=sign(z)。按课件写 w←w+η(y−ŷ)x、b←b+η(y−ŷ)。", "η 为学习率，y 为真标签，ŷ 为预测；预测正确则误差为零。"]}, {"id": "24-1-q6.1.2", "label": "Q6.1.2", "group": "Q6", "page": 10, "marks": 4, "topics": ["Perceptron"], "en": "For x=(2,−1), w=(.5,−.5), b=0, y=1 and η=.1, predict the label and carry out the update if needed.", "zh": "给定 x=(2,−1)、w=(.5,−.5)、b=0、y=1、η=.1，计算感知机预测，必要时更新。", "kind": "作答题", "steps": ["z=.5×2+(−.5)×(−1)=1.5，预测 +1，与标签相同。", "y−ŷ=0，w 与 b 保持原值。"]}, {"id": "24-1-q6.2.1", "label": "Q6.2.1", "group": "Q6", "page": 11, "marks": 3, "topics": ["Adaline", "Perceptron"], "en": "Compare Adaline with Perceptron in error calculation, the weight update, and convergence behaviour.", "zh": "从误差计算、权重更新和收敛行为三方面比较 Adaline 与感知机。", "kind": "作答题", "steps": ["感知机按阈值预测误差 y−ŷ 更新，并在线性可分时有收敛保证。", "Adaline 用连续残差 y−z 优化平方损失；即使分类正确也可能更新。合理步长下可求凸的最小平方解，即使数据不可线性分。"]}, {"id": "24-1-q6.2.2", "label": "Q6.2.2", "group": "Q6", "page": 11, "marks": 4, "topics": ["Adaline"], "en": "Reuse x=(2,−1), w=(.5,−.5), b=0, y=1 and η=.1. Compute z, y−z, and the new Adaline parameters.", "zh": "沿用 x=(2,−1)、w=(.5,−.5)、b=0、y=1、η=.1，算 Adaline 净输入、残差及更新后的参数。", "kind": "作答题", "steps": ["z=1.5，残差 −.5。", "Δw=.1×(−.5)×(2,−1)=(−.1,.05)，Δb=−.05。新 w=(.4,−.45)，b=−.05。"]}, {"id": "24-1-q7.1", "label": "Q7.1", "group": "Q7", "page": 12, "marks": 4, "topics": ["KNN"], "en": "Compute the Euclidean distance from P7 to all six data points. Show your work.", "zh": "计算 P7 到六个已知样本的欧氏距离，写出过程。", "kind": "作答题", "steps": ["以千为收入单位，查询 (37,75)。按 P1–P6 的平方距离是 544、274、29、34、289、394。", "对应距离约 23.32、16.55、5.39、5.83、17.00、19.85。"], "condition": "knn24"}, {"id": "24-1-q7.2", "label": "Q7.2", "group": "Q7", "page": 12, "marks": 4, "topics": ["KNN"], "en": "Classify P7 using K-nearest neighbours with K=3.", "zh": "用 K=3 的 KNN 对 P7 分类。", "kind": "作答题", "steps": ["最近三点是 P3(Yes)、P4(Yes)、P2(No)；2:1 多数票为 Yes。"], "condition": "knn24"}, {"id": "24-1-q7.3", "label": "Q7.3", "group": "Q7", "page": 13, "marks": 4, "topics": ["KNN"], "en": "Give one drawback of KNN for high-dimensional inputs and one for imbalanced labels, with one mitigation per case.", "zh": "分别解释 KNN 在高维特征、类别失衡下的一项缺点，并各给一个应对方法。", "kind": "作答题", "steps": ["高维下距离趋同、近邻不稳定；可做特征选择或 PCA。", "类别失衡时多数类支配投票；可在训练集重采样，或做类别加权投票。"]}], "24-2": [{"id": "24-2-q1.1", "label": "Q1.1", "group": "Q1", "page": 2, "marks": 2, "topics": ["A*"], "en": "When using A* Search, a heuristic that is closer to the actual cost will generally result in fewer node expansions compared to a heuristic that underestimates the costs more significantly.", "zh": "一般来说，更接近真实成本的启发式会比低估更严重的启发式使 A* 少展开节点。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "更强的可采纳估计可以缩小必扩展节点集合，平局层仍受破平局规则影响。"]}, {"id": "24-2-q1.2", "label": "Q1.2", "group": "Q1", "page": 2, "marks": 2, "topics": ["A*"], "en": "If two heuristics are consistent, A* Search will explore the same number of nodes regardless of which one 1s used.", "zh": "两个一致启发式会使 A* 展开同样多的节点。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "一致性并不规定估计强弱，队列展开顺序和数量可不同。"]}, {"id": "24-2-q1.3", "label": "Q1.3", "group": "Q1", "page": 2, "marks": 2, "topics": ["A*"], "en": "The computational complexity of A* Search is consistently polynomial relative to the size of the graph.", "zh": "A* 关于图大小的时间复杂度总是多项式。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "标准最坏情况在搜索深度上仍可能呈指数增长；题面“总是”不成立。"]}, {"id": "24-2-q1.4", "label": "Q1.4", "group": "Q1", "page": 2, "marks": 2, "topics": ["A*"], "en": "In A* Search, if the heuristic function h(n) satisfies the condition h(n) \u003c= d(n, p) + h(p) for every node n and every successor p of n, where d(n, p) is the cost from n to p, then the heuristic 1s guaranteed to be consistent.", "zh": "若每条边都满足 h(n)≤d(n,p)+h(p)，启发式满足一致性。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "这是逐边一致性的定义，通常还配合目标启发值为 0 的约定。"]}, {"id": "24-2-q1.5", "label": "Q1.5", "group": "Q1", "page": 2, "marks": 2, "topics": ["BFS"], "en": "Breadth-First Search (BFS) is implemented using a priority queue to manage the frontier of nodes.", "zh": "BFS 用优先队列维护 frontier。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "普通 BFS 使用 FIFO 队列。"]}, {"id": "24-2-q1.6", "label": "Q1.6", "group": "Q1", "page": 2, "marks": 2, "topics": ["BFS"], "en": "BFS is an optimal algorithm for searching in graphs with uniform.edge costs.", "zh": "边权统一时，BFS 是最优搜索算法。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "相同正的单位边成本下，最少边数等价于最低路径成本。"]}, {"id": "24-2-q1.7", "label": "Q1.7", "group": "Q1", "page": 2, "marks": 2, "topics": ["DFS"], "en": "Depth-First Search (DFS) is guaranteed to find the shortest path in an unweighted graph.", "zh": "DFS 在无权图中保证找到最短路径。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "会先沿深分支找到较长路径；BFS 才按层获得最短边数。"]}, {"id": "24-2-q1.8", "label": "Q1.8", "group": "Q1", "page": 2, "marks": 2, "topics": ["DFS"], "en": "DFS can be used effectively to solve puzzles with a large state space due to its low memory requirements compared to BFS.", "zh": "与 BFS 相比，DFS 内存需求低，因此可用于状态空间很大的谜题。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "主要保存路径和待展开候选；这项优势不意味着方案最优。"]}, {"id": "24-2-q1.9", "label": "Q1.9", "group": "Q1", "page": 2, "marks": 2, "topics": ["Local"], "en": "Local search algorithms are generally more memory efficient than global search algorithms because they do not need to maintain a search tree or graph.", "zh": "局部搜索通常比全局搜索更节省内存，因为不保留搜索树或图。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "经典局部搜索主要维护当前候选分配和邻居。"]}, {"id": "24-2-q1.10", "label": "Q1.10", "group": "Q1", "page": 2, "marks": 2, "topics": ["Minimax"], "en": "Minimax is an adversarial search algorithm that ensures a winning strategy, regardless of the opponent's level of skill.", "zh": "Minimax 无论对手水平如何都保证存在获胜策略。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "它给出最坏情况下的最优可保证值；起始局面如果本来必败，仍无法保证赢。"]}, {"id": "24-2-q1.11", "label": "Q1.11", "group": "Q1", "page": 2, "marks": 2, "topics": ["Minimax"], "en": "The computational complexity of adversarial search algorithms does not depend on the depth of the search tree.", "zh": "对抗搜索的复杂度与博弈树深度无关。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "深度与分支因子决定搜索树的规模，例如完整 minimax 约 O(b^m)。"]}, {"id": "24-2-q1.12", "label": "Q1.12", "group": "Q1", "page": 2, "marks": 2, "topics": ["Expectimax"], "en": "Expectimax search is designed to perform better than minimax in environments with uncertainty and randomness.", "zh": "Expectimax 为了在存在不确定性或随机性的环境中作更合适的决策而设计。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "机会节点按给定概率求期望，目标是优化期望回报；不保证逐局或抗最坏对手更优。"]}, {"id": "24-2-q1.13", "label": "Q1.13", "group": "Q1", "page": 2, "marks": 2, "topics": ["Expectimax"], "en": "Expectimax search guarantees that the resulting strategy will be optimal against any adversary.", "zh": "Expectimax 保证面对任何对手都最优。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "依赖所设的随机模型，不能替代面对最坏对手的 minimax。"]}, {"id": "24-2-q1.14", "label": "Q1.14", "group": "Q1", "page": 2, "marks": 2, "topics": ["Prune"], "en": "The effectiveness of alpha-beta pruning depends on the order in which nodes are evaluated.", "zh": "α–β 剪枝的效果取决于节点的访问顺序。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "好顺序更早收紧 α/β。"]}, {"id": "24-2-q1.15", "label": "Q1.15", "group": "Q1", "page": 3, "marks": 2, "topics": ["Prune"], "en": "Alpha-beta pruning requires significantly more memory compared to the standard minimax algorithm.", "zh": "α–β 剪枝比标准 minimax 需要显著更多内存。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "深度优先实现只额外携带少量界限，空间阶不会因此显著上升。"]}, {"id": "24-2-q1.16", "label": "Q1.16", "group": "Q1", "page": 3, "marks": 2, "topics": ["CSP"], "en": "Backtracking search for CSPs is an example of a global search algorithm.", "zh": "用于 CSP 的回溯是一种全局搜索。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "它系统地探索部分赋值的搜索树，区别于只移动完整候选解的局部方法。"]}, {"id": "24-2-q1.17", "label": "Q1.17", "group": "Q1", "page": 3, "marks": 2, "topics": ["CSP"], "en": "Constraint propagation techniques, such as arc consistency, guarantee a solution to the CSP if one exists.", "zh": "弧一致性等约束传播能保证找到存在的 CSP 解。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "非空弧一致域只说明局部支持存在，仍可能没有全局解。"]}, {"id": "24-2-q1.18", "label": "Q1.18", "group": "Q1", "page": 3, "marks": 2, "topics": ["CSP"], "en": "Applying the MRV heuristic can help reduce the branching factor in the search process of CSPs.", "zh": "MRV 可帮助减小 CSP 搜索的分支因子。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "先处理合法值最少的变量，优先缩小下一层的可选分支。"]}, {"id": "24-2-q1.19", "label": "Q1.19", "group": "Q1", "page": 3, "marks": 2, "topics": ["CSP"], "en": "AC-3 checks and enforces consistency between every pair of variables that share a constraint.", "zh": "AC-3 检查并维持每对有直接约束的变量间的弧一致性。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "处理约束图的有向弧；有域变化就把可能受影响的弧重新排队。"]}, {"id": "24-2-q1.20", "label": "Q1.20", "group": "Q1", "page": 3, "marks": 2, "topics": ["CSP"], "en": "The AC-3 algorithm has a quadratic time complexity in terms of the number of variables", "zh": "AC-3 关于变量数的时间复杂度为二次。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "常见上界 O(ed³)，e 是有向弧数、d 是最大域大小；不能忽略域大小直接称为二次。"]}, {"id": "24-2-q2-i", "label": "Q2(i)", "group": "Q2", "page": 4, "marks": null, "topics": ["BFS"], "en": "Run BFS graph search. Give the explored-state order and path.", "zh": "用 BFS 图搜索，写出展开顺序及解路径。", "kind": "作答题", "steps": ["FIFO、弹出时检查目标。展开 S、A、B、F、C、D，随后弹出 G，路径 S→F→G，成本 5。", "展开序列不含终点。同优先级出队规则或 DFS 的压栈规则换一种约定时，请注明。"], "condition": "search24", "shared": 12, "scoreValue": 12, "shareGroup": "Q2"}, {"id": "24-2-q2-ii", "label": "Q2(ii)", "group": "Q2", "page": 4, "marks": null, "topics": ["DFS"], "en": "Run DFS graph search. Give the explored-state order and path.", "zh": "用 DFS 图搜索，写出展开顺序及解路径。", "kind": "作答题", "steps": ["按字母升序压栈，因此 F 先从栈顶取出。展开 S、F 后弹 G，解 S→F→G，成本 5。", "展开序列不含终点。同优先级出队规则或 DFS 的压栈规则换一种约定时，请注明。"], "condition": "search24", "shared": 12, "scoreValue": 0, "shareGroup": "Q2"}, {"id": "24-2-q2-iii", "label": "Q2(iii)", "group": "Q2", "page": 4, "marks": null, "topics": ["UCS"], "en": "Run UCS tree search. Give the explored-state order and path.", "zh": "用 UCS 树搜索，写出展开顺序及解路径。", "kind": "作答题", "steps": ["UCS-TSA 展开 S,A,C,D,S,B,A,B,D,A,C,A,C,C,D,S,C,A,C,C,D,S,A,B,D，随后弹 E，路径 SADE、成本 4。树搜索保留重复路径。"], "condition": "search24", "shared": 12, "scoreValue": 0, "shareGroup": "Q2"}, {"id": "24-2-q2-iv", "label": "Q2(iv)", "group": "Q2", "page": 4, "marks": null, "topics": ["A*"], "en": "Run A* tree search. Give the explored-state order and path.", "zh": "用 A* 树搜索，写出展开顺序及解路径。", "kind": "作答题", "steps": ["按 f=g+h 且同分比较完整路径字符串。展开 S、A、C、D 后弹出 E，路径 S→A→D→E，成本 4。", "展开序列不含终点。同优先级出队规则或 DFS 的压栈规则换一种约定时，请注明。"], "condition": "search24", "shared": 12, "scoreValue": 0, "shareGroup": "Q2"}, {"id": "24-2-q3.1", "label": "Q3.1", "group": "Q3", "page": 6, "marks": 4, "topics": ["CSP"], "en": "Name the algorithm implemented by solve and helper.", "zh": "指出 solve 与 helper 实现的算法。", "kind": "作答题", "steps": ["AC-3。solve 维护有向弧队列；helper 对弧 X→Y 删除 X 域内在 Y 中没有支持的值。"], "condition": "ac23"}, {"id": "24-2-q3.2", "label": "Q3.2", "group": "Q3", "page": 6, "marks": 6, "topics": ["CSP"], "en": "Give the output before and after calling solve, and explain what it means.", "zh": "写出调用 solve 前后两次打印的取值域，并解释其含义。", "kind": "作答题", "steps": ["初始 A=[3]、B=[1,2,3,4,5]、C=[2]。", "B→A 删除 3，B→C 删除 2。A 与 C 的单值彼此相容。最终 A=[3]、B=[1,4,5]、C=[2]。", "域非空说明这轮约束传播未发现冲突。"], "condition": "ac23", "demo": "ac3-24"}, {"id": "24-2-q4", "label": "Q4", "group": "Q4", "page": 7, "marks": 12, "topics": ["MDP"], "en": "Calculate the Q value for taking East at B. Round to two decimal places, show your work, and state any additional assumptions.", "zh": "计算 B 向东的 Q 值，保留两位小数，写出过程和额外假设。", "kind": "作答题", "steps": ["东 0.8 到终点 C，回报 10；北 0.1 撞墙留 B，回报 −1+.9×10=8；南 0.1 到 E，回报 −.1+.9×10=8.9。", "按概率加权，Q(B,东)=8+.8+.89=9.69。"], "condition": "grid24"}, {"id": "24-2-q5", "label": "Q5", "group": "Q5", "page": 8, "marks": 12, "topics": ["TD"], "en": "Apply TD(0) online along 0→1→2→3 and give the final values to two decimal places. Explain any assumptions about terminal reward and bootstrap.", "zh": "沿 0→1→2→3 在线做 TD(0)，给出各状态最终价值（两位小数）。说明终点奖励与后继值约定。", "kind": "作答题", "steps": ["前两步都用尚未更新的后继零值，所以 V(0)=V(1)=−.70。", "若严格代入题给 V(3)=10、到达终点即时奖励=10，V(2)=.7(10+.9×10)=13.30，V(3) 保持 10。", "标准终止处理通常把终点 bootstrap 置 0；若将 +10 作为入终点的即时奖励，则 V(2)=7.00。两种读法需在卷上写清，避免把同一笔终点收益重复计算。"], "condition": "td24"}, {"id": "24-2-q6.1.1", "label": "Q6.1.1", "group": "Q6", "page": 10, "marks": 3, "topics": ["SVM"], "en": "Name the classification algorithm that uses the stated objective with slack variables.", "zh": "指出采用给定含松弛变量优化目标的分类算法。", "kind": "作答题", "steps": ["软间隔 SVM。目标结合间隔项 ½‖w‖² 与违例惩罚 CΣξᵢ。"], "condition": "svm24"}, {"id": "24-2-q6.1.2", "label": "Q6.1.2", "group": "Q6", "page": 10, "marks": 5, "topics": ["SVM"], "en": "Explain the meaning of ξᵢ in the optimization and illustrate it with a diagram.", "zh": "解释优化中的 ξᵢ，并画图说明。", "kind": "作答题", "steps": ["ξᵢ 衡量样本违反间隔的程度，约束为 yᵢ(wᵀxᵢ+b)≥1−ξᵢ。", "图上画超平面分数 0 和间隔线 ±1。ξ=0 在间隔边界或外；0\u003cξ\u003c1 在正确侧但进入间隔；ξ>1 表示误分类。"], "condition": "svm24"}, {"id": "24-2-q6.2", "label": "Q6.2", "group": "Q6", "page": 10, "marks": 3, "topics": ["Forest"], "en": "How does a Random Forest estimate feature importance under the tree-splitting criterion?", "zh": "随机森林如何按树分裂准则估算特征重要性？", "kind": "单选题", "steps": ["选 D（不纯度下降法）：累加该特征在分裂时造成的加权不纯度下降并跨树聚合。", "A 的打乱特征法是另一种有效定义，称排列重要性；与默认分裂准则重要性不同。"], "optionsEn": ["Mean accuracy decrease from shuffling a feature", "Count feature splits in a single tree", "Correlation with the target before training", "Total reduction in the split criterion across the trees"], "optionsZh": ["随机打乱该特征后平均准确率下降", "单棵树使用该特征分裂的次数", "训练前计算特征与目标相关性", "全森林各树分裂准则下降的总量"]}, {"id": "24-2-q6.3", "label": "Q6.3", "group": "Q6", "page": 11, "marks": 3, "topics": ["Forest", "Tree"], "en": "Which Random Forest parameter prevents overfitting by directly limiting tree size?", "zh": "哪个随机森林超参数通过限制树的大小帮助防止过拟合？", "kind": "单选题", "steps": ["选 C，max_depth。它直接限制各树可向下分裂的深度。"], "optionsEn": ["max_features", "n_estimators", "max_depth", "bootstrap"], "optionsZh": ["max_features", "n_estimators", "max_depth", "bootstrap"]}], "23-1": [{"id": "23-1-q1.1", "label": "Q1.1", "group": "Q1", "page": 2, "marks": 2, "topics": ["A*"], "en": "A* Search is optimally efficient, meaning no other algorithm can find the optimal solution with fewer expansions.", "zh": "A* 具有最优效率，即不存在能展开更少节点而仍找到最优解的其他算法。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "题面表述没有限定比较类、启发式一致性和同 f 值的平局；一般的无条件断言过强。"]}, {"id": "23-1-q1.2", "label": "Q1.2", "group": "Q1", "page": 2, "marks": 2, "topics": ["A*"], "en": "The heuristic function used in A* Search must always be admissible and consistent.", "zh": "A* 的启发式必须始终既可采纳又一致。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "算法可以使用不一致的启发式；若要在图搜索中仅凭可采纳保证最优，需要允许以更好的 g 重开状态。"]}, {"id": "23-1-q1.3", "label": "Q1.3", "group": "Q1", "page": 2, "marks": 2, "topics": ["A*"], "en": "The time complexity of A* Search is polynomial in the size of the graph.", "zh": "A* 时间复杂度关于图的大小是多项式。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "一般搜索空间可能很大且状态可重复；教材最坏情况不承诺多项式。"]}, {"id": "23-1-q1.4", "label": "Q1.4", "group": "Q1", "page": 2, "marks": 2, "topics": ["BFS"], "en": "Breadth-First Search (BFS) uses more memory compared to Depth-First Search (DFS) because it needs to store all the child nodes at the current level.", "zh": "BFS 为储存当前层的节点，通常比 DFS 耗费更多内存。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "BFS frontier 可覆盖完整一层，DFS 主要保留当前分支。"]}, {"id": "23-1-q1.5", "label": "Q1.5", "group": "Q1", "page": 2, "marks": 2, "topics": ["A*"], "en": "A* search can be considered as a special case of Greedy Best-First-Search.", "zh": "A* 是贪心最佳优先搜索的特例。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "Greedy 用 h，A* 用 g+h。两者是最佳优先这一大类的不同实例。"]}, {"id": "23-1-q1.6", "label": "Q1.6", "group": "Q1", "page": 2, "marks": 2, "topics": ["DFS"], "en": "In a graph without cycles, Depth-First Search (DFS) can get stuck in an infinite loop if it doesn't mark nodes as visited.", "zh": "在无环图中 DFS 没有标记已访问点时会因绕环陷入无限循环。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "无环图不会绕回同一节点反复循环；无限深无环图是无限下降的不同问题。"]}, {"id": "23-1-q1.7", "label": "Q1.7", "group": "Q1", "page": 2, "marks": 2, "topics": ["DFS"], "en": "Depth-First Search (DFS) maintains a queue data structure for storing the nodes to be visited.", "zh": "DFS 用队列维护待访问节点。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "标准 DFS 使用栈或递归。"]}, {"id": "23-1-q1.8", "label": "Q1.8", "group": "Q1", "page": 2, "marks": 2, "topics": ["CSP"], "en": "In CSPs, the degree heuristic selects the variable with the most constraints on remaining variables.", "zh": "度启发式选与剩余变量约束最多的变量。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "它希望优先处理将影响最多未赋值变量的节点。"]}, {"id": "23-1-q1.9", "label": "Q1.9", "group": "Q1", "page": 2, "marks": 2, "topics": ["CSP"], "en": "The minimum remaining values (MRV) heuristic in CSPs selects the variable with the most \"legal\" values left in its domain.", "zh": "MRV 选剩余合法值最多的变量。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "它选择最少合法值的变量。"]}, {"id": "23-1-q1.10", "label": "Q1.10", "group": "Q1", "page": 2, "marks": 2, "topics": ["Prune"], "en": "Alpha-Beta pruning can change the result obtained by the Minimax algorithm.", "zh": "α–β 剪枝可以改变 minimax 的根值。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "正确剪枝保留根值。"]}, {"id": "23-1-q1.11", "label": "Q1.11", "group": "Q1", "page": 2, "marks": 2, "topics": ["Minimax"], "en": "In adversarial search, the search space is typically represented as a game tree.", "zh": "对抗搜索通常用博弈树表示搜索空间。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "节点是局面，边是行动，不同层由玩家或机会节点控制。"]}, {"id": "23-1-q1.12", "label": "Q1.12", "group": "Q1", "page": 2, "marks": 2, "topics": ["Expectimax"], "en": "The Expectimax algorithm can be used in games that involve elements of chance or randomness.", "zh": "含随机性的游戏可用 Expectimax。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "为机会节点给概率，按期望合并后继效用。"]}, {"id": "23-1-q1.13", "label": "Q1.13", "group": "Q1", "page": 2, "marks": 2, "topics": ["MDP"], "en": "In an MDP, the transition probabilities are dependent on all previous states.", "zh": "MDP 的转移概率取决于所有过去状态。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "Markov 假设下只依赖当前状态与动作。"]}, {"id": "23-1-q1.14", "label": "Q1.14", "group": "Q1", "page": 2, "marks": 2, "topics": ["MDP"], "en": "The Bellman equation is used to compute the optimal value function in an MDP.", "zh": "可用 Bellman 方程求 MDP 的最优价值函数。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "Bellman 最优性方程对动作取最大，刻画 V*。"]}, {"id": "23-1-q1.15", "label": "Q1.15", "group": "Q1", "page": 2, "marks": 2, "topics": ["MDP"], "en": "The value iteration algorithm for MDPs requires multiple passes over the state space until the value function converges.", "zh": "值迭代通常多轮扫描状态空间，直到价值收敛。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "重复进行 Bellman 最优性备份至收敛阈值，特殊简单问题可能更早稳定。"]}, {"id": "23-1-q1.16", "label": "Q1.16", "group": "Q1", "page": 2, "marks": 2, "topics": ["MDP"], "en": "The Q-value of a state-action pair in an MDP represents the expected return from starting in a given state, taking a specific action, and then following a particular policy.", "zh": "某策略下的状态动作价值是从该状态采取给定动作、以后跟随该策略的期望回报。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "这就是 Qπ(s,a) 的定义，Q* 则以后遵循最优策略。"]}, {"id": "23-1-q1.17", "label": "Q1.17", "group": "Q1", "page": 3, "marks": 2, "topics": ["Eval"], "en": "Reinforcement Learning is a type of supervised learning.", "zh": "强化学习是监督学习的一种。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "环境只给奖励或反馈，不直接提供每个状态的正确动作标签。"]}, {"id": "23-1-q1.18", "label": "Q1.18", "group": "Q1", "page": 3, "marks": 2, "topics": ["Q"], "en": "In Reinforcement Learning, off-policy methods can learn from experiences collected using a different policy.", "zh": "离策略方法可从用别的策略收集的经验学习。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "目标和行为策略可以不同。"]}, {"id": "23-1-q1.19", "label": "Q1.19", "group": "Q1", "page": 3, "marks": 2, "topics": ["Workflow"], "en": "A model's performance on the training set is a good indicator of its performance on unseen data.", "zh": "训练集表现可以很好地说明未见数据表现。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["错误（False）", "过拟合时训练分高而测试分低，需独立验证。"]}, {"id": "23-1-q1.20", "label": "Q1.20", "group": "Q1", "page": 3, "marks": 2, "topics": ["Workflow"], "en": "A confusion matrix can be used to calculate the F1 Score.", "zh": "可以从混淆矩阵算 F1。", "kind": "判断题", "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"], "steps": ["正确（True）", "提取 TP、FP、FN 后，F1=2TP/(2TP+FP+FN)。"]}, {"id": "23-1-q2.1-a", "label": "Q2.1(a)", "group": "Q2", "page": 4, "marks": null, "topics": ["A*"], "en": "Determine whether the heuristic is admissible and explain.", "zh": "判断启发式是否可采纳，并解释。", "kind": "作答题", "steps": ["可采纳。所有目标启发值为 0，且每条边都满足一致性，沿到目标路径累加即可得到 h(n)≤h*(n)。", "展开序列不含终点。同优先级出队规则或 DFS 的压栈规则换一种约定时，请注明。"], "demo": "≤w。例如 C–I 为 2≤2，D–H 为 2≤2，I–E 为 1≤1。~逐边不等式沿任意到目标的路径累加，得 h(n)≤真实最短剩余成本，因此可采纳。", "shared": 2, "scoreValue": 2, "shareGroup": "Q2.1"}, {"id": "23-1-q2.1-b", "label": "Q2.1(b)", "group": "Q2", "page": 4, "marks": null, "topics": ["A*"], "en": "Determine whether the heuristic is consistent and explain.", "zh": "判断启发式是否一致，并解释。", "kind": "作答题", "steps": ["一致。对每一条双向边检验 |h(u)−h(v)|≤w。例如 C–I：2≤2，D–H：2≤2，I–E：1≤1；其余边也成立。", "展开序列不含终点。同优先级出队规则或 DFS 的压栈规则换一种约定时，请注明。"], "demo": "≤w。例如 C–I 为 2≤2，D–H 为 2≤2，I–E 为 1≤1。~逐边不等式沿任意到目标的路径累加，得 h(n)≤真实最短剩余成本，因此可采纳。", "shared": 2, "scoreValue": 0, "shareGroup": "Q2.1"}, {"id": "23-1-q2.2-i", "label": "Q2.2(i)", "group": "Q2", "page": 5, "marks": null, "topics": ["BFS"], "en": "Run BFS graph search and give the explored-state order and path.", "zh": "用 BFS 图搜索给出展开顺序和路径。", "kind": "作答题", "steps": ["按字母顺序入 FIFO 队列。展开 S、A、B、C、D 后弹 I，返回 S→I（成本 4）。", "展开序列不含终点。同优先级出队规则或 DFS 的压栈规则换一种约定时，请注明。"], "condition": "search23", "shared": 8, "scoreValue": 8, "shareGroup": "Q2.2"}, {"id": "23-1-q2.2-ii", "label": "Q2.2(ii)", "group": "Q2", "page": 5, "marks": null, "topics": ["DFS"], "en": "Run DFS graph search and give the explored-state order and path.", "zh": "用 DFS 图搜索给出展开顺序和路径。", "kind": "作答题", "steps": ["按字母正序压栈后 I 在栈顶。展开 S 后弹 I，返回 S→I（成本 4）。", "展开序列不含终点。同优先级出队规则或 DFS 的压栈规则换一种约定时，请注明。"], "condition": "search23", "shared": 8, "scoreValue": 0, "shareGroup": "Q2.2"}, {"id": "23-1-q2.2-iii", "label": "Q2.2(iii)", "group": "Q2", "page": 5, "marks": null, "topics": ["UCS"], "en": "Run UCS tree search and give the explored-state order and path.", "zh": "用 UCS 树搜索给出展开顺序和路径。", "kind": "作答题", "steps": ["同分按完整路径字符串比较时，展开 S,A,B,D,B,A,C,A,S,B,S 后弹 H。路径 S→D→H（成本 4）。树搜索会重复展开部分状态。", "展开序列不含终点。同优先级出队规则或 DFS 的压栈规则换一种约定时，请注明。"], "condition": "search23", "shared": 8, "scoreValue": 0, "shareGroup": "Q2.2"}, {"id": "23-1-q2.2-iv", "label": "Q2.2(iv)", "group": "Q2", "page": 5, "marks": null, "topics": ["A*"], "en": "Run A* graph search and give the explored-state order and path.", "zh": "用 A* 图搜索给出展开顺序和路径。", "kind": "作答题", "steps": ["同分按完整路径字符串比较时，展开 S、A、B、D，随后弹 H。路径 S→D→H（成本 4）。", "展开序列不含终点。同优先级出队规则或 DFS 的压栈规则换一种约定时，请注明。"], "condition": "search23", "shared": 8, "scoreValue": 0, "shareGroup": "Q2.2"}, {"id": "23-1-q3.1", "label": "Q3.1", "group": "Q3", "page": 6, "marks": 4, "topics": ["DFS"], "en": "Name the algorithm implemented by the given recursive code.", "zh": "指出给定递归程序实现的算法。", "kind": "作答题", "steps": ["递归 DFS 图遍历。每个节点首次进入时打印并加入已访问集合，然后沿邻接表顺序递归到底。"], "condition": "dfs23"}, {"id": "23-1-q3.2", "label": "Q3.2", "group": "Q3", "page": 6, "marks": 4, "topics": ["DFS"], "en": "Draw the graph built by the add_edge calls and state what the program prints from start node 2. Explain the output.", "zh": "按 add_edge 画有向图。起点为 2，写输出并解释它表示什么。", "kind": "作答题", "steps": ["出边依次是 0→1,2；1→2；2→0,4,3,1；3→3；4→3。", "第一次访问顺序为 2、0、1、4、3。2 和 3 的回边或自环被已访问集合挡住。"], "condition": "dfs23"}, {"id": "23-1-q4.1", "label": "Q4.1", "group": "Q4", "page": 7, "marks": 2, "topics": ["Q"], "en": "Starting at S0, take A0 to S1 and then A0 to terminal S2. Compute the Q-values after the first episode.", "zh": "从 S0 执行 A0 到 S1，再执行 A0 到终点 S2。求第一回合后的 Q 表。", "kind": "作答题", "steps": ["原卷未给学习率，记为 α。第一步 Q(S0,A0)=5α；第二步落到终点，Q(S1,A0)=10α。其余项为 0。"], "condition": "q23"}, {"id": "23-1-q4.2", "label": "Q4.2", "group": "Q4", "page": 7, "marks": 3, "topics": ["Q"], "en": "Continue from 4.1. In episode 2 take A1 at S0 and then A1 at S1 to reach S2. Update the Q-values.", "zh": "沿用 4.1，第二回合在 S0 和 S1 都执行 A1，再次到达 S2。更新 Q 表。", "kind": "作答题", "steps": ["在 S0 执行 A1 得 3，后继最大 Q 为 10α，所以 Q(S0,A1)=α(3+9α)。", "到终点的回报为 1，因此 Q(S1,A1)=α。原有两个 A0 值保持不变。"], "condition": "q23"}, {"id": "23-1-q4.3", "label": "Q4.3", "group": "Q4", "page": 7, "marks": 3, "topics": ["Q"], "en": "With ε=0, state the next action at each nonterminal state after episode 2.", "zh": "第二回合后，ε=0 时两个非终点状态各选什么动作？", "kind": "作答题", "steps": ["对 α>0，S1 总选 A0，因为 10α>α。", "S0 比较 5α 与 α(3+9α)：α>2/9 选 A1，α\u003c2/9 选 A0，等于 2/9 时并列。未指定 α 就不能给唯一的 S0 结论。"], "condition": "q23"}, {"id": "23-1-q5.1", "label": "Q5.1", "group": "Q5", "page": 8, "marks": 5, "topics": ["Perceptron"], "en": "What key assumption does the Perceptron make, and what happens when it is violated?", "zh": "感知机训练中的关键数据假设是什么？不满足时会怎样？", "kind": "作答题", "steps": ["收敛定理依赖线性可分。若存在无法同时分对的样本，误分类会反复触发更新，算法可能不收敛；可使用停止轮数或改用允许违例的模型。"]}, {"id": "23-1-q5.2", "label": "Q5.2", "group": "Q5", "page": 8, "marks": 5, "topics": ["Adaline", "Reg"], "en": "An Adaline overfits when trained to completion. Could early stopping help? Explain.", "zh": "Adaline 训练到结束时出现过拟合。提前停止能否帮助？解释。", "kind": "作答题", "steps": ["可以尝试。保留验证集，每轮监测验证误差；若训练误差继续下降但验证误差恶化，恢复验证表现最佳的一轮。", "提前停可能具有正则化效果；停得过早会欠拟合，不能用测试集挑轮数。"]}, {"id": "23-1-q6.1", "label": "Q6.1", "group": "Q6", "page": 9, "marks": 2, "topics": ["SVM"], "en": "Identify the model built by the scikit-learn snippet.", "zh": "指出代码训练的模型。", "kind": "作答题", "steps": ["使用 linear kernel、C=1 的 SVC，即线性核支持向量分类器。"], "condition": "svc23"}, {"id": "23-1-q6.2", "label": "Q6.2", "group": "Q6", "page": 9, "marks": 2, "topics": ["Reg", "Workflow"], "en": "Why is StandardScaler used here? Explain why it matters in this context.", "zh": "说明本例使用 StandardScaler 的目的及其重要性。", "kind": "作答题", "steps": ["训练集每列减均值、除标准差，将量纲统一，避免大尺度特征主导距离、间隔或惩罚。", "只在训练集拟合缩放参数；测试用相同变换。"], "condition": "svc23"}, {"id": "23-1-q6.2-p10", "label": "Q6.2", "group": "Q6", "page": 10, "marks": 4, "topics": ["SVM", "Workflow"], "en": "Modify the code to tune C using GridSearchCV. Explain what C controls and why tuning matters.", "zh": "修改代码，用 GridSearchCV 调整 C。解释 C 控制什么，为什么要调。原卷重复使用 6.2，此题在第 10 页。", "kind": "作答题", "steps": ["将 StandardScaler 和 SVC(kernel=\"linear\") 放进 Pipeline。在训练集用 GridSearchCV(pipe, {\"svc__C\":[.01,.1,1,10,100]}, cv=5) 选参。", "C 越大，训练违例的惩罚越强，可能过拟合；C 越小越容许违例。最终用未参与选参的测试集评估。"], "condition": "svc23"}, {"id": "23-1-q6.3", "label": "Q6.3", "group": "Q6", "page": 10, "marks": 4, "topics": ["SVM", "Workflow"], "en": "Explain the sensitivity to outliers and implement a robust preprocessing method before training.", "zh": "解释模型对异常值的敏感性，给出并实现一种鲁棒预处理。", "kind": "作答题", "steps": ["大离群点可能影响标准化统计或成为高影响的支持向量。可将 RobustScaler 放到 Pipeline 中，用训练折估计中位数和 IQR。", "例如 make_pipeline(RobustScaler(), SVC(kernel=\"linear\"))，在训练集拟合后预测测试集。如需剪裁也只用训练折估阈值。"], "condition": "svc23"}, {"id": "23-1-q7.1", "label": "Q7.1", "group": "Q7", "page": 11, "marks": 4, "topics": ["Forest"], "en": "Give four Random Forest hyperparameters worth tuning.", "zh": "列四个随机森林值得调整的超参数。", "kind": "作答题", "steps": ["例如 n_estimators、max_depth、max_features、min_samples_leaf；分别影响树数量、复杂度、树间相关性和叶端稳定性。"]}, {"id": "23-1-q7.2", "label": "Q7.2", "group": "Q7", "page": 11, "marks": 4, "topics": ["Forest", "Workflow"], "en": "Compare grid search with random search for hyperparameter tuning, including advantages and disadvantages.", "zh": "比较网格搜索和随机搜索的利弊。", "kind": "作答题", "steps": ["网格把给定组合全部试完，结果易复现但维数高时昂贵，且受网格分辨率限。", "随机搜索可固定试验预算，从分布采样，在少数超参数最重要时有效；有限预算可能错过好区域。两者都应使用交叉验证。"]}, {"id": "23-1-q7.3", "label": "Q7.3", "group": "Q7", "page": 11, "marks": 4, "topics": ["Forest", "Workflow", "Logistic", "SVM"], "en": "Explain how cross-validation and hyperparameter tuning can improve the bias-variance trade-off of an ensemble on a highly imbalanced binary task.", "zh": "以逻辑回归、SVM 和随机森林为基模型，在高度不平衡分类中说明如何结合交叉验证和调参来改善偏差–方差权衡。", "kind": "作答题", "steps": ["用分层 CV，在每个训练折内拟合预处理，并比较 C、树深、类别权重及投票权重等。", "用 F1、PR-AUC 或符合漏检代价的指标，而非仅准确率。", "从 CV 选泛化稳定的组合，最后用保留测试集一次性评估，避免将测试分用于选参。"]}], "23-s": [{"id": "23-s-q1a", "label": "Q1(a)", "group": "Q1", "page": 2, "marks": 6, "topics": ["Adaline"], "en": "With θ₀=0, evaluate candidate slopes θ₁=0,1,1.5,2 using the linear regression cost for the seven workers. Select the lowest-cost model.", "zh": "用七组数据计算 θ₀=0 时斜率 θ₁=0、1、1.5、2 的线性回归代价，选代价最低的模型。", "kind": "作答题", "steps": ["按 J(θ)=Σ(θ₁xᵢ−yᵢ)²/(2m)，m=7。", "四个平方误差和依次为 372、9、83.25、328，J 分别为 26.5714、0.6429、5.9464、23.4286。", "候选中 θ₁=1 最优。若课件用 MSE 而非半均方误差，四个数乘 2，排序不变。"], "condition": "lin23"}, {"id": "23-s-q1b", "label": "Q1(b)", "group": "Q1", "page": 3, "marks": 3, "topics": ["Adaline"], "en": "Plot the four calculated costs against their slope values and sketch the cost curve with labelled axes.", "zh": "把四个代价值对斜率作图，标坐标轴并画出代价曲线。", "kind": "作答题", "steps": ["横轴 θ₁、纵轴 J(θ₁)。依次标 (0,26.5714)、(1,.6429)、(1.5,5.9464)、(2,23.4286)。", "平方损失在单个系数上是开口向上的凸二次曲线，最小点在 θ₁=1 附近。"], "condition": "lin23"}, {"id": "23-s-q1c", "label": "Q1(c)", "group": "Q1", "page": 3, "marks": 4, "topics": ["Adaline"], "en": "Explain gradient descent for finding both θ₀ and θ₁, using the course notation.", "zh": "用课程记号描述怎样用梯度下降同时求 θ₀ 与 θ₁。", "kind": "作答题", "steps": ["以任意有限参数初始化，令 h=θ₀+θ₁x，J=Σ(h−y)²/(2m)。", "计算 ∂J/∂θⱼ=Σ(h−y)xⱼ/m，x₀=1、x₁=x。", "用旧参数同时做 θⱼ←θⱼ−η∂J/∂θⱼ，直至损失或梯度变化足够小。"], "condition": "lin23"}, {"id": "23-s-q1d", "label": "Q1(d)", "group": "Q1", "page": 3, "marks": 3, "topics": ["Reg"], "en": "If SAT Score ranges from 400 to 1600 and is added to the practice-test feature, what preparation improves gradient descent? Give a notation-based example.", "zh": "加入范围 400 到 1600 的 SAT 特征时，如何预处理输入以提高梯度下降效率？用课程记号举例。", "kind": "作答题", "steps": ["做特征缩放。可用训练集统计量 x′=(x−μ)/σ，或给 SAT 做 x′=(x−400)/(1600−400)，使量纲与其他变量更接近。", "训练和预测保持同一套缩放规则。"], "condition": "lin23"}, {"id": "23-s-q2a", "label": "Q2(a)", "group": "Q2", "page": 4, "marks": 2, "topics": ["Logistic"], "en": "Predict the response for a new customer with x₁=12 and x₂=11. Show your calculation.", "zh": "求新顾客 x₁=12、x₂=11 的预测响应，写出计算。", "kind": "作答题", "steps": ["z=−25+1.2×12+.5×11=−5.1。σ(z)≈.0061\u003c.5，所以预测 y=0。"], "condition": "log23"}, {"id": "23-s-q2b", "label": "Q2(b)", "group": "Q2", "page": 4, "marks": 4, "topics": ["Logistic"], "en": "What problems arise if linear regression replaces logistic regression for this binary task?", "zh": "该二分类任务若改用线性回归，会有哪些问题？", "kind": "作答题", "steps": ["预测可能超出 [0,1]，不适合作概率解释。", "平方损失与二元标签的 Bernoulli 似然不匹配，且大误差点会明显拉动拟合。", "线性回归没有自然的概率阈值解释，外推时尤其容易失真。"], "condition": "log23"}, {"id": "23-s-q2c", "label": "Q2(c)", "group": "Q2", "page": 5, "marks": 4, "topics": ["Logistic"], "en": "For y=0 and y=1, sketch the loss against predicted probability and give the endpoint limits.", "zh": "分别在 y=0、y=1 时画损失随预测概率变化的曲线，并写出两端极限。", "kind": "作答题", "steps": ["令 p=σ(z)。y=0 时 J=−ln(1−p)，p→0 时 J→0，p→1 时 J→∞。", "y=1 时 J=−ln p，p→0 时 J→∞，p→1 时 J→0。"], "condition": "log23"}, {"id": "23-s-q2d", "label": "Q2(d)", "group": "Q2", "page": 5, "marks": 2, "topics": ["Reg"], "en": "What problem can result from adding many new features to the model? Explain its impact.", "zh": "模型加很多新特征，会带来什么问题？说明影响。", "kind": "作答题", "steps": ["容易过拟合：模型用额外自由度拟合训练噪声，训练分数可能上升，验证或测试泛化却变差。"], "condition": "log23"}, {"id": "23-s-q2e", "label": "Q2(e)", "group": "Q2", "page": 5, "marks": 4, "topics": ["Logistic", "Reg"], "en": "Write one cost function covering both labels and addressing the problem in (d).", "zh": "写出同时处理两种标签、并缓解 (d) 问题的综合代价函数。", "kind": "作答题", "steps": ["J=−(1/m)Σ[yᵢ ln pᵢ+(1−yᵢ)ln(1−pᵢ)]+(λ/2m)Σⱼ≥₁θⱼ²。", "通常不惩罚截距 θ₀。λ 调节拟合与复杂度的权衡。"], "condition": "log23"}, {"id": "23-s-q3a", "label": "Q3(a)", "group": "Q3", "page": 6, "marks": 3, "topics": ["Tree"], "en": "Calculate the entropy at the root node.", "zh": "求决策树根节点熵。", "kind": "作答题", "steps": ["Urgent 3 例，Non-urgent 4 例。H=−(3/7)log₂(3/7)−(4/7)log₂(4/7)≈.9852 bit。"], "condition": "id323"}, {"id": "23-s-q3b", "label": "Q3(b)", "group": "Q3", "page": 6, "marks": 3, "topics": ["Tree"], "en": "Calculate the information gain of splitting by Injury Level.", "zh": "计算按受伤程度划分的信息增益。", "kind": "作答题", "steps": ["Serious 与 Moderate 各 1 急 1 不急，熵 1；Light 为 1 急 2 不急，熵 .9183。", "加权子熵=(4/7)×1+(3/7)×.9183≈.9650；增益约 .0202。"], "condition": "id323"}, {"id": "23-s-q3c", "label": "Q3(c)", "group": "Q3", "page": 6, "marks": 3, "topics": ["Tree"], "en": "Calculate the information gain of splitting by Virus Infection.", "zh": "计算按是否感染病毒划分的信息增益。", "kind": "作答题", "steps": ["No 为 1 急 3 不急，子熵 .8113；Yes 为 2 急 1 不急，子熵 .9183。", "加权子熵=(4/7)×.8113+(3/7)×.9183≈.8571，增益约 .1281。"], "condition": "id323"}, {"id": "23-s-q3d", "label": "Q3(d)", "group": "Q3", "page": 7, "marks": 1, "topics": ["Tree"], "en": "Under ID3, should Injury Level or Virus Infection be the root split? Explain numerically.", "zh": "按 ID3 在根节点选受伤程度还是病毒感染？用数值解释。", "kind": "作答题", "steps": ["选 Virus Infection。信息增益约 .1281，大于 Injury Level 的 .0202。"], "condition": "id323"}, {"id": "23-s-q3e", "label": "Q3(e)", "group": "Q3", "page": 7, "marks": 3, "topics": ["Forest"], "en": "What is bagging, and how does it improve on a single decision tree?", "zh": "什么是 Bagging？它怎么改善单棵决策树？", "kind": "作答题", "steps": ["对训练集多次有放回采样，各训练一棵树，再多数投票或平均。", "多样树的误差可部分抵消，主要降低单棵高方差模型对样本扰动的敏感性。"]}, {"id": "23-s-q3f", "label": "Q3(f)", "group": "Q3", "page": 7, "marks": 3, "topics": ["Forest"], "en": "How does Random Forest improve on bagging?", "zh": "随机森林如何在 Bagging 基础上改进？", "kind": "作答题", "steps": ["除样本自助抽样外，每个分裂节点通常还随机抽取候选特征。这样能降低树间相关性，提高集成降方差的效果。"]}, {"id": "23-s-q4a", "label": "Q4(a)", "group": "Q4", "page": 8, "marks": 1, "topics": ["Logistic"], "en": "Write the input activation vector a⁽⁰⁾, including the bias component.", "zh": "写出含偏置分量的输入激活向量 a⁽⁰⁾。", "kind": "作答题", "steps": ["a⁽⁰⁾=[1,45,36,57]ᵀ。最前方的 1 是输入层偏置。"], "condition": "ann23"}, {"id": "23-s-q4b", "label": "Q4(b)", "group": "Q4", "page": 8, "marks": 2, "topics": ["Logistic"], "en": "Compute the first hidden-layer pre-activation vector z⁽¹⁾.", "zh": "计算第一隐藏层的净输入 z⁽¹⁾。", "kind": "作答题", "steps": ["z₁=6−2×45−16×36+12×57=24；z₂=−5+3×45+10×36−7×57=91。", "所以 z⁽¹⁾=(24,91)ᵀ。"], "condition": "ann23"}, {"id": "23-s-q4c", "label": "Q4(c)", "group": "Q4", "page": 8, "marks": 2, "topics": ["Logistic"], "en": "Compute a⁽¹⁾ for use by layer 2.", "zh": "计算供下一层使用的激活向量 a⁽¹⁾。", "kind": "作答题", "steps": ["两个神经元均施加 sigmoid，然后补偏置。a⁽¹⁾=(1,σ(24),σ(91))ᵀ≈(1,1,1)ᵀ。"], "condition": "ann23"}, {"id": "23-s-q4d", "label": "Q4(d)", "group": "Q4", "page": 8, "marks": 2, "topics": ["Logistic"], "en": "Compute the second hidden-layer pre-activation vector z⁽²⁾.", "zh": "计算第二隐藏层净输入 z⁽²⁾。", "kind": "作答题", "steps": ["使用 a⁽¹⁾：第一项 −31+14σ(24)+21σ(91)≈4，第二项 −9+4σ(24)+8σ(91)≈3。"], "condition": "ann23"}, {"id": "23-s-q4e", "label": "Q4(e)", "group": "Q4", "page": 9, "marks": 2, "topics": ["Logistic"], "en": "Compute the activation vector a⁽²⁾ for use by the output layer.", "zh": "计算供输出层使用的 a⁽²⁾。", "kind": "作答题", "steps": ["a⁽²⁾≈(1,σ(4),σ(3))ᵀ≈(1,.9820,.9526)ᵀ。"], "condition": "ann23"}, {"id": "23-s-q4f", "label": "Q4(f)", "group": "Q4", "page": 9, "marks": 2, "topics": ["Logistic"], "en": "Compute the output-layer pre-activation z⁽³⁾.", "zh": "计算输出层净输入 z⁽³⁾。", "kind": "作答题", "steps": ["z⁽³⁾=3−6σ(4)+5σ(3)≈1.8708。"], "condition": "ann23"}, {"id": "23-s-q4g", "label": "Q4(g)", "group": "Q4", "page": 9, "marks": 2, "topics": ["Logistic"], "en": "Compute the output probability hθ(x)=a⁽³⁾.", "zh": "计算输出概率 hθ(x)=a⁽³⁾。", "kind": "作答题", "steps": ["hθ(x)=σ(1.8708)≈.8665。"], "condition": "ann23"}, {"id": "23-s-q4h", "label": "Q4(h)", "group": "Q4", "page": 9, "marks": 1, "topics": ["Logistic"], "en": "Give the predicted class for the supplied input.", "zh": "给出这个输入的分类结果。", "kind": "作答题", "steps": [".8665≥.5，所以预测 y=1，表示图像中有人。"], "condition": "ann23"}, {"id": "23-s-q4i", "label": "Q4(i)", "group": "Q4", "page": 9, "marks": 4, "topics": ["Workflow"], "en": "For a 200×200 RGB image, count the distinct pairwise product features xᵢxⱼ. Show the counting convention.", "zh": "200×200 的 RGB 图像中，若输入是像素强度的乘积项 xᵢxⱼ，求不同乘积特征总数，并给出计数约定。", "kind": "作答题", "steps": ["原始通道数 n=200×200×3=120,000。若只取无序且不同的两个通道，C(n,2)=7,199,940,000。", "若也含平方项 xᵢ²，则为 n(n+1)/2=7,200,060,000。题意未明确是否含平方，须注明约定；按有序对会把普通乘积重复计数。"]}, {"id": "23-s-q5a", "label": "Q5(a)", "group": "Q5", "page": 10, "marks": 4, "topics": [], "en": "Given a positive wildfire prediction F, compute P(W│F) with Bayes' theorem. Show your work.", "zh": "给定野火预测为正 F，用贝叶斯公式求实际发生野火的概率 P(W│F)，写出步骤。", "kind": "作答题", "steps": ["P(W)=1/85，P(F│W)=.94，P(F│¬W)=1−.91=.09。", "P(W│F)=[.94/85]/[.94/85+.09×84/85]≈.1106，即约 11.06%。"], "condition": "fire23"}, {"id": "23-s-q5b", "label": "Q5(b)", "group": "Q5", "page": 10, "marks": 2, "topics": [], "en": "Interpret the chance of an actual wildfire after the positive alert.", "zh": "解释预测为正之后，实际发生野火的可能性。", "kind": "作答题", "steps": ["条件概率约 11%，明显高于先验约 1.18%，但总的来说仍更可能是误报。低基率使大量无火地区贡献假阳性。"], "condition": "fire23"}, {"id": "23-s-q5c", "label": "Q5(c)", "group": "Q5", "page": 10, "marks": 8, "topics": [], "en": "Using the training data, state the Naive Bayes assumption and prediction rule, then classify Severe storm, No lightning, Excessive camping groups.", "zh": "用题给数据，分别写出朴素贝叶斯假设、公式，并预测「严重风暴、无闪电、露营人数过多」是否发生野火。", "kind": "作答题", "steps": ["假设给定类别后，各特征条件独立。评分用 P(c)∏ⱼP(xⱼ│c)，预测得分最大的 c。", "Yes 得分 (3/7)(2/3)(1/3)(1/3)=2/63；No 得分 (4/7)(1/4)(2/4)(1/4)=1/56。", "未平滑估计预测 Yes；归一化后 P(Yes│x)=.64。原卷第 11 页把本小题分为假设 2、公式 3、应用 3 分。"], "condition": "nb23"}, {"id": "23-s-q6a", "label": "Q6(a)", "group": "Q6", "page": 12, "marks": 2, "topics": [], "en": "What does PCA do to the approximately 50 original company features?", "zh": "PCA 如何处理这约 50 个原始财务特征？", "kind": "作答题", "steps": ["把中心化特征投影到按方差排序的正交方向，用更少的不相关主成分保留尽可能多的总体变异。"]}, {"id": "23-s-q6b", "label": "Q6(b)", "group": "Q6", "page": 12, "marks": 4, "topics": [], "en": "Describe the PCA algorithm in this financial dataset context.", "zh": "在题中财务数据的语境下描述 PCA 算法步骤。", "kind": "作答题", "steps": ["对训练矩阵中心化，不同量纲可标准化。计算协方差 C=XᵀX/(n−1)（或直接对 X 做 SVD）。", "按特征值降序取前 k 个特征向量组成 Wₖ，低维表示为 XWₖ；新数据沿用同一变换。"]}, {"id": "23-s-q6c", "label": "Q6(c)", "group": "Q6", "page": 12, "marks": 4, "topics": [], "en": "How should the number k of retained principal components be selected?", "zh": "如何选择保留的主成分数 k？", "kind": "作答题", "steps": ["可取使累计解释方差 Σᵢ≤ₖλᵢ/Σᵢλᵢ 达预设阈值的最小 k，或看碎石图拐点。", "若为下游任务，也可用验证表现选择 k；必要时报告精度与压缩之间的取舍。"]}, {"id": "23-s-q7a", "label": "Q7(a)", "group": "Q7", "page": 13, "marks": 3, "topics": ["MDP", "Eval"], "en": "How does the vacuuming robot interact with the environment over time, and what is the objective?", "zh": "扫地机器人如何在时间上与环境交互？交互目标是什么？", "kind": "作答题", "steps": ["观察状态 s，选动作 a，环境返回奖赏 r 与后继 s′，循环直到终止。目标是学习能最大化预期累计折扣奖励的导航策略。"]}, {"id": "23-s-q7b", "label": "Q7(b)", "group": "Q7", "page": 13, "marks": 2, "topics": ["Q"], "en": "Define the Q-function in reinforcement learning.", "zh": "定义强化学习中的 Q 函数。", "kind": "作答题", "steps": ["Qπ(s,a) 是从 s 先做 a、之后遵循 π 时的期望折扣回报。Q* 是最优后续决策下的值。"]}, {"id": "23-s-q7c", "label": "Q7(c)", "group": "Q7", "page": 13, "marks": 5, "topics": ["Q"], "en": "Explain how to learn Q by Q-learning for this robot.", "zh": "结合扫地机器人说明怎样用 Q-learning 学到 Q。", "kind": "作答题", "steps": ["初始化 Q 表，ε-greedy 选动作，采样 (s,a,r,s′)。", "每步只更新访问项 Q(s,a)←Q(s,a)+α[r+γmaxₐ′Q(s′,a′)−Q(s,a)]，终点后续项置零。", "重复探索，最后按状态取最大 Q 的动作。"]}], "20-1": [{"id": "20-1-a.1.1", "label": "A.1.1", "group": "A.1", "page": 2, "marks": 3, "topics": ["Workflow"], "en": "In patient screening, which listed relationships between confusion-matrix counts are desirable? Explain.", "zh": "在筛查任务中，给出的混淆矩阵计数关系哪些更符合目标？说明原因。", "kind": "多选题", "steps": ["按题目通常意图可选 A 与 D：A 反映更容许假阳性以减少漏检，D 反映多数真实阴性没有误报。", "关系式本身不能保证整体质量，严格比较还要报告敏感度和特异度，考虑患病基率及误诊代价。"], "optionsEn": ["FP ≫ FN", "FN ≫ FP", "FN=FP × TP", "TN ≫ FP", "FN × TP ≫ FP × TN", "All of the above"], "optionsZh": ["FP ≫ FN", "FN ≫ FP", "FN=FP × TP", "TN ≫ FP", "FN × TP ≫ FP × TN", "以上全部"]}, {"id": "20-1-a.1.2", "label": "A.1.2", "group": "A.1", "page": 2, "marks": 3, "topics": ["Workflow"], "en": "Of 400 documents, 44 are relevant. The search retrieves 10, of which 6 are relevant. Compute recall and precision.", "zh": "400 篇中有 44 篇相关，检索返回 10 篇，其中 6 篇相关。给出召回率和精确率。", "kind": "作答题", "steps": ["召回率为 6/44≈.1364；精确率为 6/10=.60。分母分别是全部相关与全部检索结果。"]}, {"id": "20-1-a.2.1", "label": "A.2.1", "group": "A.2", "page": 2, "marks": 3, "topics": ["Forest"], "en": "Use the three classifiers' binary probability predictions to perform soft voting and hard voting.", "zh": "对三个模型给出的二分类概率分别做软投票与硬投票。", "kind": "作答题", "steps": ["硬投票：A 投 −1，B 投 +1，C 投 −1，预测 −1。", "软投票：正类平均 (0.48+.97+.49)/3≈.6467，负类约 .3533，输出 +1。"], "condition": "vote20"}, {"id": "20-1-a.2.2", "label": "A.2.2", "group": "A.2", "page": 2, "marks": 3, "topics": ["Forest"], "en": "If AdaBoost underfits the training data, which hyperparameter would you change, and how?", "zh": "若 AdaBoost 欠拟合训练数据，调整哪个超参数、如何调整？", "kind": "作答题", "steps": ["通常增加 n_estimators，让更多弱学习器逐轮修正残差式困难样本；也可交叉验证适度增加学习率或基学习器复杂度。"]}, {"id": "20-1-a.2.3", "label": "A.2.3", "group": "A.2", "page": 2, "marks": 3, "topics": ["Forest"], "en": "Select the true claims about binary AdaBoost with decision trees.", "zh": "选择二分类 AdaBoost 搭配决策树时成立的陈述。", "kind": "多选题", "steps": ["B 通常成立：Boosting 可降低单棵弱树偏差。A 不成立，各轮依赖先前权重。", "C 是关于“默认参数一般工作良好”的经验性说法，若按课件描述可作为优点，不能当成对所有数据的保证。"], "optionsEn": ["It can train multiple decision trees in parallel", "It usually has lower bias than a single decision tree", "It is popular because it often works well before tuning"], "optionsZh": ["可并行训练多棵树", "通常偏差比单棵树低", "常在调参前表现良好"]}, {"id": "20-1-a.2.4", "label": "A.2.4", "group": "A.2", "page": 2, "marks": 3, "topics": ["Forest"], "en": "Select the true claims about binary AdaBoost in general.", "zh": "选择关于一般二分类 AdaBoost 成立的陈述。", "kind": "多选题", "steps": ["A 可成立，基学习器只要支持样本加权或等效重采样，不限于树。B 可通过集成得分映射为估计概率，但校准未获保证。C 若“多数”指简单等权多数则错误，标准组合为加权投票。"], "optionsEn": ["It can be applied to neural networks", "The ensemble provides a class and an estimate of the posterior probability", "It uses majority vote of learners to predict the class"], "optionsZh": ["可用于神经网络基学习器", "集成给出类别及后验概率估计", "使用学习器多数票预测类别"]}, {"id": "20-1-a.3.1", "label": "A.3.1", "group": "A.3", "page": 3, "marks": 2, "topics": ["A*"], "en": "True or false: the average of two admissible heuristics is admissible.", "zh": "判断：两个可采纳启发式的平均值仍可采纳。", "kind": "判断题", "steps": ["正确。h₁≤h*、h₂≤h*，相加除二仍≤h*。"], "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"]}, {"id": "20-1-a.3.2", "label": "A.3.2", "group": "A.3", "page": 3, "marks": 2, "topics": ["CSP"], "en": "True or false: every arc-consistent CSP can be solved without backtracking.", "zh": "判断：任何弧一致的 CSP 都可不经回溯求解。", "kind": "判断题", "steps": ["错误。三角形两色染色每条边都局部有支持，却没有全局解。"], "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"]}, {"id": "20-1-a.3.3", "label": "A.3.3", "group": "A.3", "page": 3, "marks": 2, "topics": ["A*"], "en": "True or false: h(s)=0 is consistent for every search problem.", "zh": "判断：h(s)=0 对所有搜索问题都一致。", "kind": "判断题", "steps": ["按课程常规非负步成本，正确，因为 0≤c+0；若字面允许负边则错误，应写明约定。"], "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"]}, {"id": "20-1-a.3.4", "label": "A.3.4", "group": "A.3", "page": 3, "marks": 2, "topics": ["MDP"], "en": "True or false: once the policy in value iteration converges, the values must also have converged.", "zh": "判断：值迭代的贪心策略收敛后，价值必定已收敛。", "kind": "判断题", "steps": ["错误。argmax 可能很早稳定，而价值仍在逐次逼近。比如只有一个动作时策略始终相同，V 仍需更新。"], "optionsEn": ["True", "False"], "optionsZh": ["正确", "错误"]}, {"id": "20-1-b.1", "label": "B.1", "group": "B", "page": 3, "marks": 6, "topics": ["Workflow"], "en": "Load the SMS dataset and form suitable training and test splits.", "zh": "读入短信数据并合理划分训练集和测试集。", "kind": "作答题", "steps": ["解析每行首列标签，其余为正文。用 stratify 分层划分，例如 80/20，固定 seed，确保两部分都有 spam。", "训练调参期间保留测试集。"], "condition": "sms20"}, {"id": "20-1-b.2", "label": "B.2", "group": "B", "page": 3, "marks": 6, "topics": ["Workflow"], "en": "Select and apply a suitable text feature extractor.", "zh": "为短信选择并应用合适的特征提取方法。", "kind": "作答题", "steps": ["可选 TfidfVectorizer，使用词或字符 n-gram。词表和 IDF 只在训练数据拟合。", "用 Pipeline 将转换放进 CV，以免信息泄漏。"], "condition": "sms20"}, {"id": "20-1-b.3", "label": "B.3", "group": "B", "page": 3, "marks": 6, "topics": ["Tree", "Logistic", "KNN"], "en": "Train Decision Tree, Logistic Regression and KNN models. Choose hyperparameters and estimate generalization with cross-validation and F1.", "zh": "训练决策树、逻辑回归、KNN，用交叉验证选超参数并以 F1 估计泛化表现。", "kind": "作答题", "steps": ["用分层 CV，正类设为 spam，比较树深、逻辑回归 C、KNN 的 k 和距离等。", "分别报告最佳参量及各折 F1 的均值和波动；测试集留到 B.5。"], "condition": "sms20"}, {"id": "20-1-b.4", "label": "B.4", "group": "B", "page": 3, "marks": 4, "topics": ["Forest"], "en": "Build a fourth classifier as an ensemble of the preceding three.", "zh": "把前三个分类器组合为第四个集成模型。", "kind": "作答题", "steps": ["用 VotingClassifier 实现硬投票或软投票。硬投票按分类票数；软投票需三者提供可比较概率，可在训练折内确定权重。"], "condition": "sms20"}, {"id": "20-1-b.5", "label": "B.5", "group": "B", "page": 3, "marks": 2, "topics": ["Workflow"], "en": "Evaluate all four classifiers on the test set.", "zh": "在测试集上评估四个分类器。", "kind": "作答题", "steps": ["锁定选参，用全部训练数据重拟合，再对同一测试集计算各模型 F1；可附精确率、召回率和混淆矩阵。数值以实际复现实验为准。"], "condition": "sms20"}]};
 const questionConditions = {"bfs1": {"zh": "", "en": "", "code": "import collections\ndef bfs_distances(graph, start_node):\n    frontier = collections.deque([start_node])\n    explored_set = {start_node}\n    distances = {start_node: 0}\n    while frontier:\n        current = # --- BLANK 1 ---\n        for neighbor in graph.get(current, []):\n            if neighbor not in explored_set:\n                explored_set.add(neighbor)\n                distances[neighbor] = # --- BLANK 2 ---\n                # --- BLANK 3 ---\n    return distances\n\nexample_graph = {'A':['B','C'], 'B':['A','D'], 'C':['A','D'], 'D':[]}\n# Expected: {'A':0, 'B':1, 'C':1, 'D':2}"}, "bfs2": {"zh": "", "en": "", "code": "import collections\ndef bfs_graph_search(graph, start_node, goal_node):\n    frontier = collections.deque([start_node])\n    explored_set = set()\n    while frontier:\n        current_path = # --- BLANK 1 ---\n        current_node = current_path[-1]\n        if current_node == goal_node:\n            return current_path\n        if current_node not in explored_set:\n            # --- BLANK 2 ---\n            if current_node in graph:\n                for neighbor in graph[current_node]:\n                    new_path = current_path + neighbor\n                    # --- BLANK 3 ---\n    return None\n\nexample_graph = {'S':['A','B'], 'A':['S','C'], 'B':['G'], 'C':['G'], 'G':[]}\n# Start: S, goal: G; expected path: SBG"}, "qcode1": {"zh": "状态 0–4，起点 0，终点 4，惩罚点 2。动作 0 向左、1 向右。到终点得 +10，到惩罚点得 −5，其他步 −1。α=.1，γ=.9，ε=.1。", "en": "States 0–4; start 0, goal 4, pit 2. Actions are left (0) and right (1). Entering the goal earns +10, entering the pit −5, other steps −1. α=.1, γ=.9, ε=.1.", "code": "def step(state, action):\n    if state in TERMINAL_STATES:\n        return state, 0\n    next_state = max(0, state - 1) if action == 0 else min(4, state + 1)\n    reward = 10 if next_state == 4 else -5 if next_state == 2 else -1\n    return next_state, reward\n\nnext_state, reward = step(state, action)\nmax_next_q = np.max(q_table[state, :])\ntd_target = reward + DISCOUNT_FACTOR * max_next_q\ntd_error = td_target - q_table[state, action]\nq_table[state, action] += LEARNING_RATE * td_error\nstate = next_state\nif state in TERMINAL_STATES:\n    done = True"}, "qcode2": {"zh": "状态 0–3，起点 0，终点 3，惩罚点 2。到达终点奖 +10，到达 2 奖 −5，其余 −1。α=.1，γ=.9，ε=.1。", "en": "States 0–3; start 0, terminal 3, penalty 2. Reward on entry is +10 at 3, −5 at 2, and −1 otherwise. α=.1, γ=.9, ε=.1.", "code": "def get_next_state_reward(state, action):\n    if state == 3:\n        return state, 0\n    if state == 0:\n        next_state = 2 if action == 0 else 1\n    elif state == 1:\n        next_state = 0 if action == 0 else 3\n    elif state == 2:\n        next_state = 1 if action == 0 else 3\n    else:\n        next_state = state\n    reward = 10 if next_state == 3 else -5 if next_state == 2 else -1\n    return next_state, reward\n\nnext_state, reward = get_next_state_reward(state, action)\nmax_next_q = np.max(q_table[next_state, :])\ntd_target = reward + DISCOUNT_FACTOR * max_next_q\ntd_error = td_target - q_table[state, action]\nq_table[state, action] = q_table[state, action] + LEARNING_RATE * td_error\nstate = next_state\nif state in TERMINAL_STATES:\n    is_done = True"}, "q25": {"zh": "γ=.8、α=.5，初始 Q=0，S3 终止且 Q 保持 0。各转移见表。", "en": "γ=.8, α=.5. All Q-values start at zero, and terminal S3 remains zero.", "table": {"headers": ["s", "a", "s′", "r"], "rows": [["S0", "A0", "S1", 3], ["S0", "A1", "S2", 5], ["S1", "A0", "S3", 10], ["S1", "A1", "S3", 4], ["S2", "A0", "S1", 1], ["S2", "A1", "S3", 4]]}}, "bell25": {"zh": "γ=.9；旧 Vₖ(S0)=5、Vₖ(S1)=8、Vₖ(S2)=0。S2 终止。π(S0)=A、π(S1)=B。", "en": "γ=.9; previous values Vₖ(S0)=5, Vₖ(S1)=8, Vₖ(S2)=0. S2 is terminal; π(S0)=A and π(S1)=B.", "table": {"headers": ["s", "a", "s′", "P", "r"], "rows": [["S0", "A", "S1", 0.8, -1], ["S0", "A", "S0", 0.2, -1], ["S0", "B", "S2", 0.7, 10], ["S0", "B", "S1", 0.3, -1], ["S1", "A", "S0", 0.6, -1], ["S1", "A", "S1", 0.4, -1], ["S1", "B", "S2", 0.9, 10], ["S1", "B", "S0", 0.1, -1]]}}, "knn25": {"zh": "", "en": "", "table": {"headers": ["样本 / Point", "x₁", "x₂", "类别 / Class"], "rows": [["P1", 2, 3, "A"], ["P2", 4, 5, "A"], ["P3", 1, 6, "B"], ["P4", 5, 2, "B"], ["P5", 3, 4, "A"], ["P6", 6, 4, "B"]]}}, "astarcode": {"zh": "", "en": "", "code": "def aStarTsa(stateSpaceGraph, h, startState, goalState):\n    frontier = []\n    heappush(frontier, (h[startState], startState))\n    while frontier:\n        node = heappop(frontier)\n        if node[1].endswith(goalState):\n            return node\n        print('Exploring:', node[1][-1], 'at cost', node[0])\n        # YOUR CODE HERE"}, "astar24": {"zh": "", "en": "", "code": "graph = {'S': [(3,'a'),(2,'d'),(10,'G')], 'a': [(5,'b')],\n         'd': [(1,'b'),(3,'e')], 'G': [], 'b': [(4,'e'),(2,'c')],\n         'e': [(3,'G')], 'c': [(4,'G')]}\nh = {'S':7, 'a':4, 'b':4, 'c':2, 'd':5, 'e':4, 'G':0}"}, "knn24": {"zh": "查询 P7：37 岁、收入 75K。", "en": "Query P7: age 37; income 75K.", "table": {"headers": ["样本 / Person", "年龄 / Age", "收入 / Income (K)", "购买 / Purchase"], "rows": [["P1", 25, 55, "No"], ["P2", 30, 60, "No"], ["P3", 35, 70, "Yes"], ["P4", 40, 80, "Yes"], ["P5", 45, 90, "No"], ["P6", 50, 90, "Yes"]]}}, "q24": {"zh": "α=.5、γ=.9，非终点初始 Q=1，S3 为终点。", "en": "α=.5, γ=.9, initial Q=1; S3 is terminal.", "table": {"headers": ["s", "a", "s′", "P", "r"], "rows": [["S0", "A0", "S1", 1, 4], ["S0", "A1", "S2", 1, 2], ["S1", "A0", "S3", 0.7, 8], ["S1", "A0", "S0", 0.3, 1], ["S1", "A1", "S3", 1, 5], ["S2", "A0", "S3", 1, 6], ["S2", "A1", "S1", 0.5, 3], ["S2", "A1", "S3", 0.5, 7]]}}, "q23": {"zh": "γ=.9，初始 Q=0，题面未给 α。S2 终止。", "en": "γ=.9, initial Q=0, S2 terminal. The paper does not specify α.", "table": {"headers": ["s", "a", "s′", "P", "r"], "rows": [["S0", "A0", "S1", 1, 5], ["S0", "A1", "S1", 1, 3], ["S1", "A0", "S0", 0.8, 2], ["S1", "A0", "S2", 0.2, 10], ["S1", "A1", "S2", 1, 1]]}}, "search23": {"zh": "起点 S，目标 G、H、I，目标为 G, H, I。所有边均可双向通行。", "en": "Start S; goals G, H, I. Each edge can be traversed in either direction.", "table": {"headers": ["边 / Edge", "成本 / Cost", "h(左 / left)", "h(右 / right)"], "rows": [["A ↔ B", 1, 2, 2], ["A ↔ G", 7, 2, 0], ["A ↔ S", 2, 2, 3], ["B ↔ S", 2, 2, 3], ["S ↔ C", 3, 3, 2], ["C ↔ I", 2, 2, 0], ["S ↔ I", 4, 3, 0], ["S ↔ D", 2, 3, 2], ["D ↔ I", 3, 2, 0], ["D ↔ H", 2, 2, 0], ["I ↔ E", 1, 0, 1], ["E ↔ H", 2, 1, 0]]}}, "search24": {"zh": "起点 S，目标 E、G，目标为 E, G。所有边均可双向通行。", "en": "Start S; goals E, G. Each edge can be traversed in either direction.", "table": {"headers": ["边 / Edge", "成本 / Cost", "h(左 / left)", "h(右 / right)"], "rows": [["D ↔ A", 1, 2, 3], ["D ↔ E", 2, 2, 0], ["D ↔ C", 1, 2, 2], ["A ↔ C", 1, 3, 2], ["A ↔ S", 1, 3, 4], ["E ↔ C", 3, 0, 2], ["C ↔ B", 1, 2, 2], ["S ↔ B", 2, 4, 2], ["S ↔ F", 4, 4, 1], ["F ↔ G", 1, 1, 0], ["B ↔ F", 2, 2, 1]]}}, "ac23": {"zh": "", "en": "", "code": "from collections import deque\ndef solve(prob):\n    queue = deque((fr,to) for fr in prob['v'] for to in prob['v'] if fr != to)\n    while queue:\n        fr,to = queue.popleft()\n        if helper(prob, fr, to):\n            if not prob['d'][fr]:\n                return False\n            for x in prob['v']:\n                if x != fr and x != to:\n                    queue.append((x,fr))\n    return True\n\ndef helper(prob, fr, to):\n    removed = [x for x in prob['d'][fr]\n               if not any(prob['c'](fr,x,to,y) for y in prob['d'][to])]\n    for x in removed:\n        prob['d'][fr].remove(x)\n    return bool(removed)\n\nprob = {'v':['A','B','C'], 'd':{'A':[3],'B':[1,2,3,4,5],'C':[2]},\n        'c': lambda X,x,Y,y: x != y}\nprint(prob['d'])\nsolve(prob)\nprint(prob['d'])"}, "grid24": {"zh": "原计划方向概率 .8，左、右偏各 .1。撞墙留原地且 r=−1，普通移动 r=−.1；到 C/F/I 分别 +10/+5/−10。非终点初值 10，终点 0，γ=.9。", "en": "Intended move .8, veer left/right .1 each. A blocked move stays put and earns −1; ordinary moves earn −.1; entering C, F, I earns +10,+5,−10 respectively. Initial values: 10 except terminal 0; γ=.9.", "table": {"headers": ["网格 / Grid", " ", "  "], "rows": [["A", "B", "C"], ["D", "E", "F"], ["G", "H", "I"]]}}, "td24": {"zh": "S=0，G=3。普通移动奖 −1，到终点奖 10；V(0..2)=0，V(3)=10；γ=.9，α=.7，ε=.1。题给实际轨迹为 0→1→2→3。", "en": "S=0, G=3. Ordinary moves earn −1; reaching G earns 10. V(0..2)=0, V(3)=10. γ=.9, α=.7, ε=.1. Observed route: 0→1→2→3."}, "svm24": {"zh": "最小化 ½‖w‖² + CΣξᵢ", "en": "minimize ½‖w‖² + CΣξᵢ"}, "dfs23": {"zh": "", "en": "", "code": "def visit(graph, node, visited):\n    if node not in visited:\n        print(node, end=' ')\n        visited.add(node)\n        for neighbor in graph.get(node, []):\n            visit(graph, neighbor, visited)\n\nedges = [(0,1), (0,2), (1,2), (2,0), (2,4), (2,3), (2,1), (3,3), (4,3)]\n# start_node = 2"}, "svc23": {"zh": "", "en": "", "code": "iris = datasets.load_iris()\nX_train, X_test, y_train, y_test = train_test_split(\n    iris.data, iris.target, test_size=.2, random_state=42)\nsc = StandardScaler()\nX_train = sc.fit_transform(X_train)\nX_test = sc.transform(X_test)\nclf = svm.SVC(kernel='linear', C=1.0, random_state=42)\nclf.fit(X_train, y_train)\ny_pred = clf.predict(X_test)\nprint(\"Accuracy:\", accuracy_score(y_test, y_pred))"}, "lin23": {"zh": "", "en": "", "table": {"headers": ["工人 / Worker", "练习分数 / x", "装配速度 / y"], "rows": [[1, 6, 7], [2, 4, 5], [3, 5, 6], [4, 6, 6], [5, 8, 9], [6, 10, 8], [7, 8, 9]]}}, "log23": {"zh": "z=−25+1.2x₁+0.5x₂，p=σ(z)。p≥0.5 判为购买（y=1）。", "en": "z=−25+1.2x₁+0.5x₂, p=σ(z). Predict purchase when p≥0.5."}, "id323": {"zh": "", "en": "", "table": {"headers": ["病例 / Patient", "Injury Level", "Virus Infection", "Emergency Level"], "rows": [[1, "Serious", "No", "Urgent"], [2, "Light", "No", "Non-urgent"], [3, "Light", "Yes", "Urgent"], [4, "Moderate", "No", "Non-urgent"], [5, "Light", "No", "Non-urgent"], [6, "Moderate", "Yes", "Urgent"], [7, "Serious", "Yes", "Non-urgent"]]}}, "ann23": {"zh": "输入 (45,36,57)，偏置节点取 1，每层激活用 sigmoid，输出 ≥.5 判 1。", "en": "Input (45,36,57), bias units equal 1, sigmoid activation, output ≥.5 predicts class 1.", "code": "# Each matrix row represents one neuron. Column 1 is the bias weight.\nΘ¹ = [[  6, -2, -16, 12],\n      [ -5,  3,  10, -7]]\nΘ² = [[-31, 14, 21],\n      [ -9,  4,  8]]\nΘ³ = [[  3, -6,  5]]"}, "fire23": {"zh": "85 区中通常有 1 区发生野火；真阳性率 .94，真阴性率 .91。", "en": "A fire occurs in 1 of 85 regions; sensitivity .94, specificity .91."}, "nb23": {"zh": "", "en": "", "table": {"headers": ["实例 / Instance", "Storm", "Lightning", "Camping Groups", "Wildfire"], "rows": [[1, "Severe", "No", "Normal", "Yes"], [2, "Moderate", "Yes", "Normal", "No"], [3, "Severe", "Yes", "None", "Yes"], [4, "Severe", "No", "None", "No"], [5, "Moderate", "Yes", "Excessive", "Yes"], [6, "Light", "No", "Excessive", "No"], [7, "Light", "Yes", "None", "No"]]}}, "vote20": {"zh": "", "en": "", "table": {"headers": ["模型 / Model", "P(+1)", "P(−1)"], "rows": [["A", 0.48, 0.52], ["B", 0.97, 0.03], ["C", 0.49, 0.51]]}}, "sms20": {"zh": "数据集含超过 5,000 条标注短信，每行首列为 ham 或 spam，其余为原始文本。", "en": "Over 5,000 labelled messages; the first field is ham or spam, followed by raw text."}};
 
+const answerEnglish = {
+  "25-1-q3": "Remove the oldest entry with frontier.popleft(), so vertices are expanded in increasing number of edges from the start. When a neighbor is first discovered, set its distance to distances[current] + 1, mark it explored, and append it to the right of the queue. In the example, B and C have distance 1, and D first enters the queue with distance 2.",
+  "25-1-q4": "After the environment returns next_state and reward, bootstrap from the maximum action value in the next state's row, or use zero if next_state is terminal. The TD target is reward + gamma × max_next_q. Update only q_table[state, action], then assign state = next_state. Reading the current row for the bootstrap would use values for the wrong state.",
+  "25-1-q5.1": "I update each transition in forward order. At S0 the target is 3 + .8 × max(0,0) = 3, so Q(S0,A0) becomes 0 + .5 × (3 − 0) = 1.5. At S1 the target is 10 because S3 is terminal, so Q(S1,A0) becomes 5. With columns A0 and A1, the rows are S0=(1.5,0), S1=(5,0), and S2=(0,0).",
+  "25-1-q5.2": "Using the table from episode 1, the three targets are 5 + .8 × 0 = 5, 1 + .8 × 5 = 5, and 4 + .8 × 0 = 4. Each visited entry has old value zero, so a learning rate of .5 changes Q(S0,A1) to 2.5, Q(S2,A0) to 2.5, and Q(S1,A1) to 2. Entries that were not visited keep their old values. The final rows are S0=(1.5,2.5), S1=(5,2), and S2=(2.5,0).",
+  "25-1-q5.3": "With epsilon equal to zero, I choose an action with the largest Q-value in each nonterminal state. The choices are A1 at S0 (2.5 > 1.5), A0 at S1 (5 > 2), and A0 at S2 (2.5 > 0).",
+  "25-2-q3": "The three blanks are frontier.popleft(), explored_set.add(current_node), and frontier.append(new_path), in that order. The queue holds whole paths. Checking the last node against explored prevents repeated expansion, while FIFO processing returns SBG before the longer path SACG.",
+  "25-2-q4": "An explicit terminal-state guard makes the bootstrap zero when next_state is terminal. The displayed code already reads q_table[next_state, :] and writes to q_table[state, action]. If the terminal row is initialized to zero and never updated, the guard is numerically equivalent to the given code. Under those conditions the shown update alone does not establish a learning error.",
+  "25-2-q5": "Under the fixed policy, only action A is evaluated at S0. The branch to S1 is worth −1 + .9(8) = 6.2 and the branch back to S0 is worth −1 + .9(5) = 3.5. Therefore Vₖ₊₁(S0) = .8(6.2) + .2(3.5) = 5.66.",
+  "25-2-q6": "The squared Euclidean distances to P1 through P6 are 4, 4, 18, 2, 2 and 5. P4 and P5 contribute one B and one A. The third neighbor is either P1 or P2, both of which are A. The majority vote is therefore A, by two votes to one.",
+  "24-1-q2.1": "Recover the actual path cost as g = f − h[current], where current is the final character of the path. For each successor, add its edge cost to g and add its own heuristic to form the new priority. Push (g + edge_cost + h[child], path + child) into the heap. This is tree search, so paths with the same endpoint can coexist.",
+  "24-1-q2.2": "The printed expansion order is S, a, d, b, c. Sa and Sd both have priority 7, and Sa comes first under lexicographic path ordering. The goal path SdbcG is then popped with a total path cost of 2 + 1 + 2 + 4 = 9. Because the goal check precedes the print statement, G is not printed.",
+  "24-1-q4.1": "All nonterminal entries start at 1. The first target is 4 + .9(1) = 4.9, so Q(S0,A0) = 1 + .5(4.9 − 1) = 2.95. The second transition reaches a terminal state, giving target 8 and Q(S1,A0) = 1 + .5(8 − 1) = 4.5. The remaining nonterminal entries are 1.",
+  "24-1-q4.2": "I retain the table from episode 1. S0,A1 has target 2 + .9 × max(1,1) = 2.9 and updates to 1.95. S2,A1 reaches a terminal state, so its target is 7 and it updates to 4. The final rows are S0=(2.95,1.95), S1=(4.5,1), and S2=(1,4).",
+  "24-1-q4.3": "The greedy choices are A0 at S0 (2.95 > 1.95), A0 at S1 (4.5 > 1), and A1 at S2 (4 > 1). No action is needed at terminal S3.",
+  "24-1-q5.1": "Exploration tries actions to collect information that may improve future decisions. Exploitation selects the best action under current estimates to obtain reward now. Always exploiting may miss a better action. Always exploring can waste reward on known poor actions. An epsilon-greedy policy balances the two by choosing randomly with probability epsilon and greedily otherwise.",
+  "24-1-q5.2": "For a finite tabular discounted MDP with bounded rewards, typical convergence assumptions include visiting every state-action pair infinitely often and using per-pair step sizes whose sum diverges while the sum of their squares converges. For example, 1/n on the nth visit satisfies these step-size conditions. Visiting all pairs supplies information, and diminishing steps reduce the long-run effect of sampling noise.",
+  "24-1-q6.1.1": "Compute z = wᵀx + b and predict ŷ from its sign. Using the course convention, update w ← w + η(y − ŷ)x and b ← b + η(y − ŷ). Here y is the true class, ŷ is the predicted class, and η is the learning rate. If the class is correct, both increments are zero.",
+  "24-1-q6.1.2": "The score is .5(2) + (−.5)(−1) + 0 = 1.5, so the predicted class is +1. As the true class is also +1, the prediction error is zero. The updated parameters are still w=(.5,−.5) and b=0.",
+  "24-1-q6.2.1": "The perceptron computes an error from the thresholded class and updates when classification is wrong. Under linear separability its update procedure converges to a separating classifier. Adaline uses the continuous residual y−z and minimizes squared error, so even a correctly classified example can change the parameters. The least-squares objective can be optimized with a suitable step size even for data that are not separable.",
+  "24-1-q6.2.2": "The net input is 1.5, so the Adaline residual is 1 − 1.5 = −.5. Multiplying by the learning rate gives −.05. The weight increment is −.05(2,−1) = (−.10,+.05), and the bias increment is −.05. Thus w=(.4,−.45) and b=−.05.",
+  "24-1-q7.1": "For point Pᵢ, I use dᵢ=√[(ageᵢ−37)²+(incomeᵢ−75)²], with income in thousands. The distances to P1 through P6 are √544≈23.32, √274≈16.55, √29≈5.39, √34≈5.83, √289=17.00, and √394≈19.85.",
+  "24-1-q7.2": "The three nearest people are P3, P4 and P2, with labels Yes, Yes and No. The majority label is Yes, so P7 is predicted to purchase.",
+  "24-1-q7.3": "In high dimensions, distances can become less discriminative, especially when irrelevant features affect them. Feature selection or PCA can reduce the number of dimensions. With class imbalance, local votes may be dominated by the majority class. Class-weighted voting or resampling the training data can improve the minority class's representation.",
+  "24-2-q2-i": "With FIFO ordering and a goal test on removal, the expanded states are S, A, B, F, C and D. G is then removed as the goal and is not expanded. The solution path is S→F→G, with cost 5.",
+  "24-2-q2-ii": "I push successors in ascending alphabetical order, so the last pushed successor is on top. The states expanded are S and F, followed by popping goal G. The returned path is S→F→G, with cost 5.",
+  "24-2-q2-iii": "I order the tree-search frontier by path cost g, breaking ties lexicographically by the entire path. Repeated endpoints can be expanded along different paths. The expansion sequence is S,A,C,D,S,B,A,B,D,A,C,A,C,C,D,S,C,A,C,C,D,S,A,B,D. The next goal removed is E along S→A→D→E, at cost 4.",
+  "24-2-q2-iv": "I rank each path by f=g+h and break ties by its full path string. The expanded states are S, A, C and D. The target E is then removed and the algorithm returns S→A→D→E at cost 4.",
+  "24-2-q3.1": "This is AC-3. The outer routine processes a queue of directed arcs. On arc (X,Y), the helper removes any value of X that lacks a supporting value of Y. If X's domain shrinks, related incoming arcs are rechecked. An empty domain indicates failure.",
+  "24-2-q3.2": "Initially the domains are A=[3], B=[1,2,3,4,5] and C=[2]. On arc B→A, remove 3 because it cannot differ from A's only value. On B→C, remove 2 for the same reason. The final domains are A=[3], B=[1,4,5] and C=[2].",
+  "24-2-q4": "Choosing east reaches C with probability .8 and branch return 10. With probability .1 the agent hits a wall and stays at B, giving −1+.9(10)=8. The other .1 reaches E and gives −.1+.9(10)=8.9. With zero continuation at terminal C, Q(B,east)=.8(10)+.1(8)+.1(8.9)=9.69.",
+  "24-2-q5": "Using the stated V(3)=10 in the one-step target, V(0)=−.70 and V(1)=−.70 because their successors still have value zero when the transitions occur. V(2)=.7[10+.9(10)]=13.30, and V(3) remains 10. Under the usual terminal convention of zero continuation with +10 paid on entry, V(2) would be 7.00.",
+  "24-2-q6.1.1": "The objective is the primal soft-margin SVM objective. The norm term favors a wider margin and the slack penalty allows and penalizes violations of the margin constraints.",
+  "24-2-q6.1.2": "Draw the decision boundary wᵀx+b=0 and the margin planes wᵀx+b=±1. In the constraint yᵢ(wᵀxᵢ+b)≥1−ξᵢ, the smallest nonnegative ξᵢ measures how far the point falls short of its required margin. It is zero on or outside the correct margin, between zero and one on the correct side inside the margin, and greater than one for a misclassified point.",
+  "23-1-q2.1-a": "The heuristic is admissible. For every edge on a path to a goal, consistency gives h(u)−h(v)≤c(u,v). Adding these inequalities cancels the intermediate heuristic terms. Since h(goal)=0, h(start) is at most the path's cost, including when the path is the cheapest one.",
+  "23-1-q2.1-b": "The heuristic is consistent. For every bidirectional edge, the absolute difference of the endpoint heuristic values is at most the edge cost. For example, the differences for C–I, D–H and I–E are 2, 2 and 1 respectively, equal to their edge costs.",
+  "23-1-q2.2-i": "FIFO graph search expands S, A, B, C and D before removing goal I. The result is the one-edge path S→I, whose cost is 4.",
+  "23-1-q2.2-ii": "With successors pushed in ascending order, I is the top successor after expanding S. I is removed next and satisfies the goal test. The algorithm returns S→I at cost 4.",
+  "23-1-q2.2-iii": "With lexicographic ties on whole paths, UCS tree search expands S,A,B,D,B,A,C,A,S,B,S before removing H. It returns S→D→H, at cost 4. The repeated states arise from distinct paths, which tree search retains.",
+  "23-1-q2.2-iv": "A* graph search ranks by f=g+h and skips repeated expanded states. Using lexicographic ties on paths, the expansions are S, A, B and D. H is then removed and the returned path is S→D→H, of cost 4.",
+  "23-1-q3.1": "The program implements recursive depth-first traversal of a directed graph. On first visiting a node, it prints and marks it visited, then recursively visits its outgoing neighbors in order. The visited set prevents cycles and repeated visits.",
+  "23-1-q3.2": "The adjacency list is 0:[1,2], 1:[2], 2:[0,4,3,1], 3:[3], 4:[3]. Starting at 2, recursion first visits 0 and 1, then backtracks and visits 4 and 3. The printed first-visit order is 2 0 1 4 3.",
+  "23-1-q4.1": "Let α be the unspecified learning rate. With all entries initially zero, the target for (S0,A0) is 5 and the updated entry is 5α. The target for (S1,A0) is 10 because S2 is terminal, so it updates to 10α. Other nonterminal entries remain zero.",
+  "23-1-q4.2": "In episode 2 the first target is 3 + .9(10α)=3+9α, so Q(S0,A1)=α(3+9α). The second step terminates with reward 1, so Q(S1,A1)=α. The A0 entries remain 5α and 10α respectively.",
+  "23-1-q4.3": "If α>0, S1 picks A0 since 10α>α. At S0, comparing α(3+9α) to 5α gives a threshold of α=2/9. Pick A1 above that threshold and A0 below it, with a tie at equality.",
+  "23-1-q5.1": "The perceptron convergence theorem assumes that the training examples are linearly separable. If no separating hyperplane exists, every candidate classifier misclassifies some examples, and repeated updates need not settle on a separator. A finite training limit or a model that allows violations can then be used.",
+  "23-1-q5.2": "Early stopping can help if validation error begins increasing while training error continues to decrease. Monitor a held-out validation set over epochs, retain the parameters with the best validation score, and use that checkpoint for final evaluation. Test data should not decide the stopping epoch.",
+  "23-1-q6.1": "The estimator is a support vector classifier with a linear kernel and C=1. StandardScaler transforms the features before fitting and does not itself predict a class.",
+  "23-1-q6.2": "StandardScaler subtracts the training mean and divides by the training standard deviation for each feature. This gives features with different units more comparable scales, which matters for an SVM's margin. The same fitted transformation is applied to test samples to avoid leakage.",
+  "23-1-q6.2-p10": "I place StandardScaler and a linear SVC in a pipeline, then use cross-validation on the training set to compare candidate values of svc__C. A large C penalizes slack more strongly, while a small C tolerates more violations in exchange for stronger regularization. After choosing C, evaluate the refitted pipeline on the held-out test set.",
+  "23-1-q6.3": "Outliers can distort the mean and standard deviation used for scaling and influence the fitted margin. RobustScaler instead centers on the median and scales using the interquartile range. Fit it together with the linear SVC in a training-only pipeline, so test samples are transformed with the learned statistics.",
+  "23-1-q7.1": "Four useful hyperparameters are n_estimators (the number of trees), max_depth (maximum tree depth), max_features (how many features each split considers), and min_samples_leaf (minimum training samples in a leaf). They affect cost, individual-tree complexity, tree diversity and leaf stability.",
+  "23-1-q7.2": "Grid search evaluates every point of a specified Cartesian grid. It is reproducible but grows multiplicatively with the number of options, and may miss good settings between grid points. Random search samples a fixed number of settings from distributions and can cover important parameters efficiently, although an individual run can miss promising regions. Compare candidates by cross-validation.",
+  "23-1-q7.3": "Use stratified cross-validation on the training data to compare regularization, tree complexity, class weights and ensemble voting weights. Keep scaling or resampling inside each training fold. Score the model with F1 or PR-AUC rather than raw accuracy alone, check stability across folds, then evaluate the selected pipeline once on a held-out test set.",
+  "23-s-q1a": "For each candidate slope I compute J(θ₁)=Σ(θ₁xᵢ−yᵢ)²/14 because m=7 and the intercept is zero. The squared-error sums are 372, 9, 83.25 and 328 for slopes 0, 1, 1.5 and 2 respectively. The lowest candidate cost is 9/14≈0.6429 at θ₁=1.",
+  "23-s-q1b": "Plot the slope θ₁ on the horizontal axis and the cost on the vertical axis. The four points are (0,26.5714), (1,.6429), (1.5,5.9464) and (2,23.4286). Connect them with an upward-opening quadratic curve whose minimum is near θ₁=1.",
+  "23-s-q1c": "For each iteration compute eᵢ=θ₀+θ₁xᵢ−yᵢ for all samples. The two gradients are Σeᵢ/m and Σeᵢxᵢ/m. Subtract the learning rate times the first gradient from θ₀ and the second from θ₁. Compute both gradients using the same old parameters before updating them.",
+  "23-s-q1d": "Rescale the SAT feature to a comparable range. For example, x′=(x−400)/1200 maps the stated endpoints to 0 and 1. Alternatively, use a mean and standard deviation estimated from training data. Apply the same mapping at validation and prediction time.",
+  "23-s-q2a": "The logit is −25+1.2(12)+.5(11)=−5.1. Thus P(y=1│x)=1/[1+exp(5.1)]≈0.0061. Under a threshold of .5, the predicted response is 0.",
+  "23-s-q2b": "A linear regression score is unbounded, so it need not represent a probability. Least-squares fitting also uses a different objective from binary log-likelihood and can react strongly to extreme residuals. Logistic regression maps the score into a valid probability and uses a loss suited to binary labels.",
+  "23-s-q2c": "On a horizontal axis of predicted positive probability p, the loss for y=1 is −ln p, which decreases from infinity to zero. For y=0, the loss is −ln(1−p), which increases from zero to infinity. The curves meet at p=.5 with loss ln 2.",
+  "23-s-q2d": "Many additional features increase the model's flexibility. The model may fit patterns specific to the training sample, including noise. Training performance can improve while validation and test performance deteriorate due to overfitting.",
+  "23-s-q2e": "Use binary cross-entropy averaged over the training examples, plus an L2 penalty, giving J=−Σ[yᵢ ln pᵢ+(1−yᵢ)ln(1−pᵢ)]/m+(λ/2m)Σⱼ≥₁θⱼ². Excluding the intercept from the penalty is customary. The penalty discourages large feature weights.",
+  "23-s-q3a": "The root contains three Urgent and four Non-urgent examples. Therefore H(root)=−(3/7)log₂(3/7)−(4/7)log₂(4/7)≈0.9852 bits.",
+  "23-s-q3b": "Serious and Moderate each contain one Urgent and one Non-urgent example, so both have entropy 1. Light has entropy .9183 from one Urgent and two Non-urgent examples. The weighted entropy is (2/7)(1)+(2/7)(1)+(3/7)(.9183)≈.9650. The information gain is about .0202 bits.",
+  "23-s-q3c": "The No child has one Urgent and three Non-urgent cases, giving entropy .8113. The Yes child has two Urgent and one Non-urgent cases, giving entropy .9183. The weighted entropy is .8571, so the information gain is approximately .9852−.8571=.1281 bits.",
+  "23-s-q3d": "ID3 chooses Virus Infection because its information gain of about .1281 bits exceeds the .0202 bits gained by splitting on Injury Level.",
+  "23-s-q3e": "Bagging draws several bootstrap samples from the training set and fits a separate tree on each sample. Classification predictions are combined by majority vote. Individual trees vary across the bootstrap samples, and averaging or voting over them reduces the ensemble's sensitivity to changes in the training data.",
+  "23-s-q3f": "A random forest adds feature subsampling to bagging. At each split, a tree searches only a random subset of the features. This reduces the correlation between trees, so combining their predictions can reduce variance more effectively.",
+  "23-s-q4a": "Include a leading constant to encode the bias weight. The input activation column is a⁽⁰⁾=(1,45,36,57)ᵀ.",
+  "23-s-q4b": "Multiplying each first-layer weight row by the input column gives 6−2(45)−16(36)+12(57)=24 and −5+3(45)+10(36)−7(57)=91. Thus z⁽¹⁾=(24,91)ᵀ.",
+  "23-s-q4c": "Apply sigmoid elementwise and add a leading one for the next layer's bias. The resulting activation column is a⁽¹⁾=(1,σ(24),σ(91))ᵀ≈(1,1,1)ᵀ.",
+  "23-s-q4d": "The two units use the previous activations. Their raw inputs are −31+14σ(24)+21σ(91)≈4 and −9+4σ(24)+8σ(91)≈3. Therefore z⁽²⁾≈(4,3)ᵀ.",
+  "23-s-q4e": "After applying the sigmoid and adding the bias input, a⁽²⁾≈(1,σ(4),σ(3))ᵀ≈(1,.9820,.9526)ᵀ.",
+  "23-s-q4f": "The output unit's pre-activation is 3−6σ(4)+5σ(3)≈1.8708. The first term is the output bias.",
+  "23-s-q4g": "Applying the sigmoid to the output pre-activation gives hθ(x)=1/[1+exp(−1.8708)]≈.8665.",
+  "23-s-q4h": "The predicted positive probability .8665 exceeds .5, so the predicted label is 1, meaning that a person is present in the image.",
+  "23-s-q4i": "The image supplies n=200×200×3=120,000 channel values. For distinct indices and unordered products there are n(n−1)/2=7,199,940,000 features. Including the n squares gives n(n+1)/2=7,200,060,000. The answer depends on the convention about squares.",
+  "23-s-q5a": "Let W be wildfire and F be a positive forecast. The prior is P(W)=1/85, the true-positive rate is .94, and the false-positive rate is 1−.91=.09. Bayes' rule gives P(W│F)=(.94/85)/[(.94/85)+.09(84/85)]≈.1106.",
+  "23-s-q5b": "A positive forecast raises the estimated wildfire probability from about 1.18% to 11.06%. Most positive forecasts are still false alarms in this situation because the initially non-fire population is much larger.",
+  "23-s-q5c": "Naive Bayes assumes that the input features are conditionally independent given the class. Using unsmoothed estimates, the Yes score is (3/7)(2/3)(1/3)(1/3)=2/63 and the No score is (4/7)(1/4)(2/4)(1/4)=1/56. The larger score is Yes. Dividing by the sum of the scores gives P(Yes│x)=.64.",
+  "23-s-q6a": "PCA transforms the original financial features into orthogonal linear combinations ranked by their variance. Keeping only the first few components gives each company a shorter representation while retaining as much variance as possible for that dimension.",
+  "23-s-q6b": "Center the columns of the training matrix and standardize them if scale differences warrant it. Form its covariance matrix, sort the eigenvectors by decreasing eigenvalue and retain the first k in Wₖ. Project centered observations with XWₖ. New observations use the same training centering, scaling and projection.",
+  "23-s-q6c": "Choose the smallest k whose cumulative explained variance meets a chosen target, or inspect the elbow of a scree plot. For predictive use, compare candidate dimensions by validation to check how the reduction affects downstream performance.",
+  "23-s-q7a": "At each step the robot observes a state, selects an action, receives a reward and moves to a new state. Repeating the cycle generates a trajectory. The learning objective is to obtain a policy that maximizes expected cumulative discounted reward.",
+  "23-s-q7b": "Qπ(s,a) is the expected discounted return when starting in s, taking a first, and following π thereafter. Q*(s,a) is the return when the subsequent choices are optimal.",
+  "23-s-q7c": "Initialize estimates for state-action pairs, choose actions with exploration, and record each transition (s,a,r,s′). Update the visited entry towards r+γmaxₐ′Q(s′,a′), using zero continuation on termination. After training, a greedy policy selects the highest-Q action per state.",
+  "20-1-a.1.2": "There are six true positives, four false positives and 38 false negatives. Precision is 6/(6+4)=.60. Recall is 6/(6+38)=6/44≈.1364.",
+  "20-1-a.2.1": "In hard voting, A and C vote −1 and B votes +1, so the result is −1. In soft voting the average probability of +1 is (.48+.97+.49)/3≈.6467 and the average for −1 is .3533, so the result is +1.",
+  "20-1-a.2.2": "Increase n_estimators and validate the change within the training data. Additional boosting rounds allow more weak learners to address difficult examples. A stronger base learner or another learning-rate setting may also help, depending on the cause of underfitting.",
+  "20-1-b.1": "Read each SMS as a pair of text and label, preserving the complete message. Stratify a training/test split by label so the spam proportions remain similar. Keep the test split separate from model development and fix a seed for reproducibility.",
+  "20-1-b.2": "I use TF-IDF to represent messages as sparse word or character features. The vectorizer learns its vocabulary and IDF weights using the training data only. Placing it inside a pipeline ensures that each validation fold is transformed with a vectorizer fitted on that fold's training portion.",
+  "20-1-b.3": "Fit a separate text-processing pipeline for each classifier and run stratified cross-validation with spam as the positive class for F1. For example, compare tree depths, logistic-regression C values, and KNN neighbor counts. Report each selected configuration with mean and variability of held-out fold scores.",
+  "20-1-b.4": "Build a voting classifier from the three selected pipelines. Hard voting takes the majority of class predictions. Soft voting averages class probabilities and requires comparable probability estimates. Tune the voting rule or weights on training data only.",
+  "20-1-b.5": "Refit each of the four selected models on all training data and predict the same held-out test set. Report one spam-class F1 per model, using F1=2TP/(2TP+FP+FN). A confusion matrix can reveal whether the major errors are false alarms or missed spam. Actual F1 values require running the models on the data."
+};
+const answerPractice = {
+  "Model-base": [
+    "判断一个信息该不该放入状态，试问「把它忘掉后，能不能只凭现在记录和动作算出接下来怎样」。",
+    "假设两次都站在同一格。第一次电量是 1，可以移动。第二次是 0，不能移动。若只记录坐标，这两种情况会被错误地当成同一个问题。",
+    "至少写 (所在格, 剩余电量)。如果充电站位置固定，它可以是地图的一部分。改变电量的动作把旧电量换成新电量。"
+  ],
+  "Model-variant": [
+    "同样站在 (2,2)，朝北前进可能到 (1,2)，朝南前进可能到 (3,2)。所以用 (行,列,朝向) 表示状态。",
+    "前进的转移先查方向的位移，再检查墙或边界。转向动作留在原格但修改朝向。",
+    "目标只写「位置等于 G」。例如 G 朝北和朝南都满足，除非题目要求以某一方向抵达。"
+  ],
+  "BFS-base": [
+    "沿第一条路要走 S→A 和 A→G，共 2 条边。第二条路有 3 条边。",
+    "BFS 用队列，把走了 1 条边的路径全部排在走了 2 条边的前面。因此它最先遇到的目标路线属于深度 2。",
+    "9 和 3 是路径费用。要按费用选最低的 3，换成按已付费用排序的 UCS。"
+  ],
+  "BFS-variant": [
+    "初始 [S]。取出 S，将 A、B 放队尾，得到 [A,B]，并把它们标已发现。",
+    "取 A 后队首是 B，C、D 放到队尾，成为 [B,C,D]。",
+    "取 B，检查 D 时它已经入队一次，于是只追加 G。队列为 [C,D,G]。G 是 B 第一次发现的，所以沿父节点回去是 G←B←S。"
+  ],
+  "DFS-base": [
+    "可以把左端当成一叠牌最上面。弹走 A 后只剩 [B]。",
+    "若希望 C 先被取出，C 就要最后被压入。先放 D：[D,B]。再放 C：[C,D,B]。",
+    "下一步读左端 C。若反过来先压 C，最后顶在最上的会变成 D。"
+  ],
+  "DFS-variant": [
+    "开局先认出 S。规定 A 比 B 早处理，可先压 B 后压 A，栈顶是 A。",
+    "取 A，沿 A→C。取 C 后遇到 C→S，但 S 早已发现，无需再压。",
+    "A 这支走到底才轮到 B。B 产生 G，下一步找到目标。因此顺序 S、A、C、B、G。"
+  ],
+  "UCS-base": [
+    "S 扩展后拿到 A(6)、B(2)，先弹更便宜的 B(2)。",
+    "由 B 到 A 再花 1，总成本变 2+1=3。用这个更小成本替代旧 A(6)，弹 A(3)。",
+    "A 到 G 再花 2，所以生成 G(5)，优先于旧记录 A(6)。弹 G 停止。路线 S→B→A→G、成本 5。"
+  ],
+  "UCS-variant": [
+    "S 一开始同时找到 G(8) 和 A(2)。此时只是知道有一条 8 元的路线，队头更便宜的是 A。",
+    "弹 A 后走零成本边到 B，因此 B 仍花 2。由 B 到 G 花 3，总价 5，刷新原 G(8)。",
+    "拿到队头 G(5) 时再收工。S→A→B→G 共 2+0+3=5。"
+  ],
+  "Greedy-base": [
+    "把 g 当已经花掉的钱，把 h 当地图估计还得花的钱。",
+    "Greedy 只看 h，1 比 3 小，因此拿 A。UCS 只看累计 g，3 比 8 小，因此拿 B。",
+    "若问 A*，它要比较总和 8+1=9 与 3+3=6，所以这组数据会先拿 B。"
+  ],
+  "Greedy-variant": [
+    "S 发出的两条路线里，去 A 之后估计还花 3，去 B 只剩 1。Greedy 先扩展 B。",
+    "B 生成 G，新候选 G 的 h=0，于是返回 S→B→G。真实费用是 6+1=7。",
+    "另一条 S→A→G 花 1+3=4。即便两个估价恰好等于真实剩余成本，忽略已经付过的钱仍可能选错。"
+  ],
+  "A*-base": [
+    "一致性检查的是：X 的估价 ≤ 先走到 Y 的费用 + Y 的估价。",
+    "右边是 2+2=4，左边 5。5≤4 不成立，所以这一条边足以否定一致。",
+    "若处处 h=0，A* 的优先级 f=g+h 就只剩 g，所以在相同实现和并列规则下与 UCS 相同。"
+  ],
+  "A*-variant": [
+    "弹 S 后，A 的 g=3、f=3+4=7。B 的 g=1、f=1+5=6，因此先弹 B。",
+    "B→A 只加 1，替换 A 为 g=2、f=6。B→G 则是 g=1+9=10。",
+    "弹 A 后生成更便宜的 G：g=2+4=6、f=6。弹出 G，沿父节点回到 S→B→A→G。"
+  ],
+  "Local-base": [
+    "用 (r₁,r₂,r₃,r₄) 表示每一列皇后的行，比如 (1,3,2,4)。这样每列始终只放一个皇后。",
+    "改变其中一个行号就得到一个邻居，也就是只在某一列移动一个皇后。",
+    "逐对检查两皇后是否同行或在同一对角线，攻击一对就加 1。六对里一对也不冲突时，代价 0，找到解。"
+  ],
+  "Local-variant": [
+    "起点索引 0 成本 8，只有右边索引 1 可去，成本 4 比 8 低。",
+    "站到索引 1 时，左边是 8，右边是 4。规定严格下降，两个邻居都不合格，于是停在 1。",
+    "允许一次等价移动就可走到索引 2，花费仍是 4。索引 2 的右邻是索引 3，成本 1，比 4 小，可以继续。"
+  ],
+  "CSP-base": [
+    "域 D(A)={1} 相当于 A 已被迫用 1。检查 B→A，要求不等的 B 候选 1 无法与 A 搭配，于是只能剩 B=2。",
+    "B 变成单值后重新查 C→B。C 唯一的 2 与 B 的 2 相等，删掉后 C 没有候选。",
+    "空域说明这些限制不能同时满足。如果此状态来自一次临时赋值，就要撤销并尝试其他分支。"
+  ],
+  "CSP-variant": [
+    "MRV 先数各变量的合法候选。A、B、C 都有两个，无法分出优先级。",
+    "用度启发式看谁影响的邻居多。B 连 A、C 两处，所以先给 B 选值。",
+    "试 B=红会迫使 A、C 分别删红，共删两项。试 B=绿时邻居本就没有绿，删零项。LCV 先试绿，因为它留给别人更多选择。"
+  ],
+  "Minimax-base": [
+    "叶子的数字都从 MAX 的角度计分。站在左边的 MIN 会让 MAX 只拿 1，所以 min(4,1)=1。右边 min(2,2)=2。",
+    "根节点是 MAX，从两个已经算好的结果 1 与 2 里挑大的。",
+    "于是选右，保住 2 分。左支虽然有 4，对手可以阻止 MAX 拿到它。"
+  ],
+  "Minimax-variant": [
+    "从最靠近叶子的 MAX 开始。四组取最大值得 7、5、9、8。",
+    "下一层是 MIN，左子树在 7 和 5 中选 5，右子树在 9 和 8 中选 8。",
+    "最后根 MAX 在 5 和 8 中选 8。要找根值只比较左右回传值，不能对所有叶子一把取最大。"
+  ],
+  "Prune-base": [
+    "先查左 MIN，min(3,5)=3。根从左边至少能保住 3，所以现在 α=3。",
+    "右 MIN 先看 9，得到 β=9，仍有成为比左边更好的可能。现在不能剪。",
+    "读到 2 后 β=2，右支确实不会被选中。但这一片已是最后一片，没有未读的叶可剪。"
+  ],
+  "Prune-variant": [
+    "左 MIN 的结果 min(5,7)=5，把根节点当前保底设成 α=5。",
+    "右侧首先读 6，β=6，仍比左边高，继续。再读 4 后 β 降为 4。",
+    "由于右 MIN 的最终值最多 4，不可能超过左边的 5，剩下的 9 可以跳过。根值仍为 5。"
+  ],
+  "Expectimax-base": [
+    "确保拿 5 的分支平均就是 5。随机分支可想成很多局里约六成拿 9、四成拿 1。",
+    "把每种分数乘它发生的比例后相加：.6×9+.4×1=5.4+.4=5.8。",
+    "按长期平均分比较时选 5.8。每一局仍可能只拿 1。"
+  ],
+  "Expectimax-variant": [
+    "确定动作的价值是 4。抽奖的期望是 p×10+(1−p)×0=10p。",
+    "要求严格更好，则 10p>4，除以 10 得 p>.4。p=.4 时两者相同。",
+    "若改由对手 MIN 决定而非抽奖，对手一定给 0，MAX 便会拿保底 4。"
+  ],
+  "MDP-base": [
+    "第 1 轮只根据旧值 V₀=0 估未来。继续可得 1+.9×0=1，退出立刻赚 3，选退出，V₁=3。",
+    "第 2 轮继续后回到 S，回到 S 的旧估值现在是 3，因此继续得 1+.9×3=3.7。退出仍是 3。",
+    "V₂=3.7。每轮第一次算候选时，要把上一轮的值准备好。"
+  ],
+  "MDP-variant": [
+    "尝试有两条分支。终止的一半贡献 .5×4。回来的另一半贡献 .5×(−1+.8V)，加起来是 1.5+.4V。",
+    "V₀=0 时尝试值 1.5，退出值 2，所以 V₁=2。",
+    "拿 V₁=2 估下一轮时，尝试值 1.5+.4×2=2.3，胜过 2。V₂=2.3，选尝试。"
+  ],
+  "Policy-base": [
+    "题目已经规定永远继续。从 S 做一次会立刻赚 2，然后回到同一个 S。",
+    "回到 S 以后将来还按同一规则，总估值仍记 V。从现在看这一份要乘 .5，所以 V=2+.5V。",
+    "移项得 .5V=2、V=4。也可看成 2+1+.5+.25+⋯，每项是前一项的一半。"
+  ],
+  "Policy-variant": [
+    "先评价原策略。总是退出只拿一次 4，因此旧 V=4。",
+    "考虑现在多留一步、之后仍按旧策略退出，拿到 3+.5×4=5，比现在退出的 4 高。于是改用「遇到 S 就留下」。",
+    "新策略永远重复，令新 V=3+.5V，移项得 6。改进时的 5 与新策略的 6 回答的是两件事。"
+  ],
+  "Eval-base": [
+    "轨迹已经真实发生，奖励依序是 1、4。第一步离现在最近，乘 γ⁰=1。第二步晚一次，乘 γ¹=.5。",
+    "计算 1+.5×4=1+2=3。若有第三步，它的奖励才乘 .5²。",
+    "3 只是一条轨迹的回报。若想从经验估计策略的平均值，还需拿多条轨迹的回报作平均。"
+  ],
+  "Eval-variant": [
+    "观察到的这五次都从同一 (S,a) 出发，三次到 A、两次到 B，频率除以 5，估成 3/5、2/5。",
+    "问「到 A 的奖励」时只看那三次：2+2+2 除以 3 等于 2。到 B 只看两次，(−1+1)/2=0。",
+    "若问题改问不区分后继的平均即时奖励，五次合起来是 6/5=1.2。"
+  ],
+  "TD-base": [
+    "旧估值 5，但这一次只拿 1 就结束。目标里未来的 V 是 0，因此目标=1。",
+    "新目标比原估计低 4，误差为 1−5=−4。α=.25 表示只往下调整四分之一，所以改变量是 −1。",
+    "新值是 5−1=4。它也等于给旧值三份、给目标一份的加权平均。"
+  ],
+  "TD-variant": [
+    "到 B 后的旧估值是 5，打 .8 折得 4。先扣这一步的奖励 1，得到本步目标 3。",
+    "旧 V(A)=2，目标比旧值高 1。乘 .25，改动 .25，得到 V(A)=2.25。",
+    "本次动作是从 A 出发，B 参与提供估值。V(B) 不写入，仍是 5。"
+  ],
+  "Q-base": [
+    "从后继行的 3 和 5 中取最大 5。未来分打 .8 折成 4，再加即时奖励 −1，目标=3。",
+    "旧格子的数 2，目标比它高 1，所以 TD 误差=3−2=1。",
+    "学习率 .5 就改半分。新 Q=2+.5×1=2.5。这里的 5 只用于计算目标。"
+  ],
+  "Q-variant": [
+    "先把「之后还有多少」写成 0，因为已经终止。目标只剩这一步的 4。",
+    "旧格为 1.5，因此误差为 4−1.5=2.5。学习率 .2，实际增加 .5。",
+    "新 Q=1.5+.5=2.0。公式中的 .9 乘的是零，所以折扣不会影响本题结果。"
+  ],
+  "Approx-base": [
+    "先算输入特征和权重的加权和：当前 Q=1×2+1×0=2。目标是 4，所以误差=2。",
+    "把学习率 .5 乘误差 2，得到共同系数 1。第一个特征为 2，权重加 2。第二个为 0，权重加 0。",
+    "新 w=(1+2,1+0)=(3,1)。第二权重当下无贡献，因此这一个样本不会改它。"
+  ],
+  "Approx-variant": [
+    "先用原来的 w 给所有动作打分。当前特征 (1,2) 给 2×1−1×2=0，后继两个特征给 2、−1。",
+    "最大后继分 2 打半折得到 1，再加即时奖 1，目标 2。误差 2−0=2。",
+    "两权重分别加 .1×2×1=.2 和 .1×2×2=.4，所以得到 (2.2,−.6)。"
+  ],
+  "Workflow-base": [
+    "实际有 16 条正类，模型全判正，所以正类全猜中。其余 4 条实际负类全错。正确数 16，准确率 16/20=80%。",
+    "如果把正类当关注目标，TP=16、FP=4、FN=0、TN=0。正类召回率 100%，但负类召回率是 0/4=0。",
+    "所以还要看混淆矩阵和各类召回率。一个「永远猜多数类」的模型在某个总体指标上也能看起来不错。"
+  ],
+  "Workflow-variant": [
+    "第一次问题发生在预处理。缩放的均值和标准差来自全体数据，就等于看过测试集的分布。",
+    "第二次问题是用测试分数来挑 C。试得越多，越容易挑到恰好适合这份测试集的设置。",
+    "正确顺序是先藏好测试集，在训练集内部做交叉验证。每折仅用训练部分拟合缩放和模型。选定 C 后重拟合，再评一次测试。"
+  ],
+  "Perceptron-base": [
+    "分数 z=w×x+b=1×1+0=1，大于零，预测正类 +1。",
+    "真实 y 也是 +1，所以 y−ŷ=1−1=0。乘学习率及输入后仍是 0。",
+    "最后 w=1、b=0。学习率非零只表示有调整的步幅，预测已经正确时没有误差可乘。"
+  ],
+  "Perceptron-variant": [
+    "两项加权分和偏置全是 0，z=0。题设指定 z≥0 判 +1，所以预测 +1，实际是 −1。",
+    "误差是 −1−(+1)=−2。先乘 η=.1 得 −.2，再按特征分开：第一权重改 −.2×2=−.4，第二权重改 −.2×(−1)=+.2。",
+    "偏置改 −.2，得到 w=(−.4,.2)、b=−.2。第二权重的正号来自两个负号相乘。"
+  ],
+  "Adaline-base": [
+    "先算连续分 z=.5×2+0=1。模型训练时用真实数值 y=1 减这个原始分。",
+    "残差 y−z=0，所以 Δw=.1×0×2=0，Δb=.1×0=0。",
+    "w 仍是 .5、b 仍是 0。这里分数碰巧正好等于真实数值，即便换成 Adaline 也无需调整。"
+  ],
+  "Adaline-variant": [
+    "两个模型都先算 z=.2×2+0=.4。感知机把 .4 判成 +1，分类已对，所以参数不变。",
+    "Adaline 比较目标 1 和原始分 .4，残差 .6。乘学习率后得到 .06，再乘特征 2 得 Δw=.12。",
+    "新 w=.2+.12=.32，b=0+.06=.06。两模型差异出在计算训练误差时取哪个值。"
+  ],
+  "Logistic-base": [
+    "p=.8 代表模型把 80% 的信心放在正类，因此给负类只留 .2。损失是实际类别概率的负对数。",
+    "真实为正时罚 −ln(.8)≈.223。真实为负时罚 −ln(.2)≈1.609，明显更大。",
+    "可以用常识验算：真实结果在模型眼里越不可能，罚得越重。"
+  ],
+  "Logistic-variant": [
+    "先算原始分 z=0×3+0=0，sigmoid 给 p=.5。真实为负类，损失为 −ln(1−.5)=ln2≈.693。",
+    "梯度用预测概率减真实标签：p−y=.5−0=.5。权重梯度再乘 x=3 成 1.5，偏置梯度仍 .5。",
+    "梯度下降要减：w=0−.2×1.5=−.3，b=0−.2×.5=−.1。新分会往负方向走，与真实负类一致。"
+  ],
+  "Reg-base": [
+    "先算正则项对权重的梯度 λw=.3×2=.6。数据项梯度 −.2 加这个 .6，得总梯度 .4。",
+    "梯度下降向相反方向挪，挪的长度是 η×.4=.04。",
+    "新 w=2−.04=1.96。只用数据项的话权重反会增大，这题要把两项合起来。"
+  ],
+  "Reg-variant": [
+    "标准化先减训练均值：6−12=−6。再除以训练标准差 4，得到 −1.5，表示低于训练均值 1.5 个标准差。",
+    "另一个小问先算权重平方和 3²+4²=9+16=25。",
+    "将 25 乘 λ=.2 并除以 2，惩罚为 2.5。这项用平方和，计算过程中无需开根号。"
+  ],
+  "SVM-base": [
+    "SVM 的三条平行线用分数 0、+1、−1 定义。分数的 1 单位除以权重长度，才换算成几何距离。",
+    "所以中心线到每条边线是 1/4=.25。",
+    "从负侧边线走到正侧边线跨两倍，距离 .25+.25=.5。"
+  ],
+  "SVM-variant": [
+    "最贴近中间空隙的异类样本是 −2 与 +2。边界放在它们的中点 0，两边都有 2 单位距离。",
+    "支持向量就是 −2、2，总间隔从 −2 到 +2 是 4。",
+    "规范化要求 w(−2)+b=−1，w(2)+b=1。两式相减得 4w=2，解 w=.5，再代入得 b=0。"
+  ],
+  "Tree-base": [
+    "父节点红比例 3/4，蓝比例 1/4，所以 1−(3/4)²−(1/4)²=.375。",
+    "切完后左边全红，Gini=1−1²=0。右边全蓝，也是 0。",
+    "加权子节点 Gini=(3/4)×0+(1/4)×0=0。Gini 降低为 .375。"
+  ],
+  "Tree-variant": [
+    "父节点有 8 个点。红比例 .75、蓝 .25，Gini=1−.75²−.25²=.375。",
+    "左边各一半，Gini=.5。右边全红，Gini=0。两边各 4 个点，各占一半，因此加权子 Gini=.5×.5+.5×0=.25。",
+    "用父节点减分组后的加权值，降低 .375−.25=.125。"
+  ],
+  "Forest-base": [
+    "逐个数票：第 1、2、4 棵树选 A，第 3、5、6 棵选 B。",
+    "A、B 各 3 票，没有超过对方。",
+    "若规则写「并列选 A」，才能确定为 A。若写看概率或随机选择，就需按那个规则。光凭这组票不能断言。"
+  ],
+  "Forest-variant": [
+    "第一层随机性改数据行。每棵树从训练集有放回抽样，某些样本重复，某些暂时没被抽到。",
+    "第二层随机性改分裂时可见的列。最强特征不保证每个节点都能参与，这样树可能用不同线索。",
+    "模型犯错若不总在一起，投票更能抵消单树的偶然错误，通常有助于降低方差。"
+  ],
+  "KNN-base": [
+    "原来红点只差 y=3，距离 3。蓝点只差 x=2，距离 2，所以 K=1 时蓝获票。",
+    "把 x 轴数值乘 2 后，红点 x=0 保持不动，蓝点由 (2,0) 变成 (4,0)。查询点不变。",
+    "蓝点距离变成 4，大于红点的 3，改判红。这个例子说明特征单位足以改变最近邻是谁。"
+  ],
+  "KNN-variant": [
+    "欧氏距离像走斜直线。A 是 √(2²+2²)=√8≈2.83。B 是 3，C 是 4，最小是 A，判红。",
+    "曼哈顿距离像沿横竖街道走。A 是 2+2=4。B 是 3+0=3，C 是 0+4=4，最小变成 B。",
+    "K=1 时只要确认距离最小的一个，再复制它的标签。"
+  ],
+  "AI-base": [
+    "可以按三句来写。第一句：图灵测试通过对话中能否辨别机器来检验可观察的表现。",
+    "第二句：中文房间描述只按规则操作符号的过程，也可能产生看似正确的语言答案。",
+    "第三句：因此表现能为能力提供证据，但仅从输出是否正确，仍不能确定系统如何获得词语的意义。"
+  ],
+  "AI-variant": [
+    "符号接地问的是「这个词为什么指向现实中的东西」。人可以把「热」与触感、温度计读数、远离热源等动作联系起来。",
+    "这个系统能在语言里正确使用「热」，说明学会了语言使用模式。由于题目说它没有温度或感知输入，我们没法仅由结果判断这些模式如何与现实特征相连。",
+    "可以讨论一个进一步检验：换到从未见过的场景，系统是否能把这个词与新的观察、预测和动作对应起来。"
+  ]
+};
+const answerFoundations = {
+  "Model": [
+    "状态是算法做下一次决定时需要知道的全部信息。把状态、动作、转移和目标分别写成「现在有什么」「能做什么」「做完变成什么」「怎样算成功」。",
+    "同一个位置有钥匙和没钥匙，能不能过门不同，所以只记录位置不够。"
+  ],
+  "BFS": [
+    "frontier 是已经发现、还等待处理的候选。FIFO 是先进先出：像排队，最早进来的在最前。BFS 优先的是已走边数。",
+    "初始候选 [S]。处理 S 若加入 A、B，就先取 A 再取 B。由 A 新产生的下一层节点要排到 B 后面。"
+  ],
+  "DFS": [
+    "把还没处理的路线想成一叠纸。栈是后进先出。DFS 会沿一条分支向下，走不通才回头。",
+    "栈顶如果在左，要让 A 比 B 早弹，就先压 B 再压 A，得到 [A,B]。访问顺序与压栈顺序需要分清。"
+  ],
+  "UCS": [
+    "g 是从起点到当前路线末尾已经支付的总成本。优先队列每次取 g 最小的路线。图搜索要记录同一状态目前找到的最小成本。",
+    "一条直路有一段、费用 8，绕路有两段、费用 2+3=5。在非负边权条件下，UCS 会在费用 5 的目标路径出队时停止。"
+  ],
+  "Greedy": [
+    "h 是预估从当前状态到目标还要花多少。Greedy 按 h 从小到大取，已经发生的成本 g 不参与排序。",
+    "地点 A 距终点估价 1、B 估价 3，则先试 A。即使为到 A 已经花了 100，按题定义仍是这个顺序。"
+  ],
+  "A*": [
+    "三种数分开写：g 算已经走的边，h 从末节点查表，f=g+h 决定先查谁。可采纳检查 h 是否高估最短剩余路费。一致性检查相邻两点之间的估价变化。",
+    "如果去 A 已花 2、预计还需 4，A 的优先级是 6。沿费用为 1 的边去 B 后，应先把 g 变成 3，再加 h(B)。"
+  ],
+  "Local": [
+    "局部搜索只保留当前摆法，通常考虑改动一个小地方后的邻居。严格下降只接受更小的代价。",
+    "成本 [5,3,4,0] 中，从左往右走到 3 就会停。虽然远处有 0，中间的 4 对严格下降来说走不过去。"
+  ],
+  "CSP": [
+    "变量是要填的空，域是每个空还能填哪些值，约束是填完必须遵守的规则。AC-3 预先删没有搭档的候选。",
+    "A、B 不能相同，若 A 只能为 1，检查 B→A 时就删掉 B 的 1。域空说明这个分支已经无解。"
+  ],
+  "Minimax": [
+    "所有分数用同一个玩家 MAX 的视角。MAX 想要大的，MIN 想逼 MAX 拿小的。从叶子向根回算。",
+    "左路最后由对手在 2 和 8 里选，你只保住 2。右路由对手在 3 和 4 里选，你保住 3，所以根选右。"
+  ],
+  "Prune": [
+    "α 是 MAX 已有的保底，β 是某个 MIN 节点目前给 MAX 的上界。β≤α 时，继续探索这个 MIN 分支无法让 MAX 改选它。",
+    "左路已保底 5，右路 MIN 看见一个 4，就能保证右边至多 4。右边还没看的叶可以跳过。"
+  ],
+  "Expectimax": [
+    "对手节点取最小值，机会节点按概率求加权平均。先弄清结果是由谁控制，再选公式。",
+    "奖品一半机会拿 2、一半拿 8，机会节点值是 .5×2+.5×8=5。若让对手决定，他会给 2。"
+  ],
+  "MDP": [
+    "状态是所在局面，动作是可按的按钮。选同一个按钮可能去不同后继，所以先对每种去向算「眼前分加折扣未来分」，再按概率平均。",
+    "若一半得 2 后结束、一半得 0 后结束，该动作的平均回报是 1。比较多个动作时，逐个算完才取最大。"
+  ],
+  "Policy": [
+    "策略 π 规定每个状态选什么动作。策略评价给固定规则打分。策略改进问改选一个动作能不能得更多。",
+    "固定策略每次留在原地得 1，γ=.5，长期价值满足 V=1+.5V，解出 2。评价时无需尝试其他动作。"
+  ],
+  "Eval": [
+    "一条轨迹的回报是把一路奖励按先后打折相加。用经验评价策略，可对多条轨迹回报平均，也可先估环境转移再求值。",
+    "实测奖励 2、4，γ=.5，回报是 2+.5×4=4。观察同一动作四次，其中三次到 A，转移概率估成 3/4。"
+  ],
+  "TD": [
+    "TD(0) 用下一状态的旧估值估计这一小步的未来。目标由奖励加打折后的旧估值组成，新估值往目标靠近 α 的比例。",
+    "旧值 2、目标 6、α=.25，这个位置加 (6−2)/4=1，变成 3。这里仅更新出发的位置。"
+  ],
+  "Q": [
+    "V 只给状态估分。Q 给「状态加动作」估分，表的行是状态，列是动作。Q-learning 的目标要查看后继行的最大值。",
+    "若这一步拿 2，后继两个动作值 1、4，γ=.5，则目标 2+.5×4=4。旧 Q 若为 0，α=.5，更新为 2。"
+  ],
+  "Approx": [
+    "用特征的加权和估 Q 时，特征是可量化的线索，权重决定某条线索算几分。更新一组共用权重可能影响多行估计。",
+    "权重 (2,1)、特征 (1,0) 时，Q=2×1+1×0=2。该样本的第二特征为 0，因此这次不会改第二权重。"
+  ],
+  "Workflow": [
+    "训练集用来学习，验证集用来挑模型配置，测试集留给最终一次比较。评价分类时，分清实际标签与模型的预测标签。",
+    "要测垃圾短信检索能力，召回率看所有真实垃圾里抓回多少。精确率看模型标出的垃圾里到底有多少真是垃圾。"
+  ],
+  "Perceptron": [
+    "z 是乘加得到的原始分。ŷ 才是用阈值转换的预测类别。感知机的更新看 y−ŷ。",
+    "真实 +1、原始分 .2 时模型已猜对，预测差为 0，所以不更新。原始分仍可能离数字 1 很远。"
+  ],
+  "Adaline": [
+    "Adaline 学习时比较真实数值 y 和原始分 z，用连续残差 y−z 计算改多少。预测类别时才看阈值。",
+    "真实 +1、原始分 .2，预测虽已判正，但连续残差是 .8，训练还会调整权重。"
+  ],
+  "Logistic": [
+    "逻辑回归先求未限制范围的分数 z，再用 sigmoid 把它转换成 0 到 1 的正类概率 p。二分类损失用真实类的概率做负对数。",
+    "如果 p=.9，真实为 1 的损失是 −ln(.9)。真实为 0 的损失是 −ln(.1)，后者更大。"
+  ],
+  "Reg": [
+    "标准化把输入换算成离均值几个标准差。正则化在优化时处罚过大的参数。两者作用在不同地方。",
+    "训练均值 10、标准差 2，值 14 标准化成 2。若另有权重 3 与 L2 系数 .2，则 .2×3 是惩罚项贡献的梯度。"
+  ],
+  "SVM": [
+    "决策边界把两类分开。两侧离它最近的点撑开间隔，叫支持向量。软间隔允许有些样本闯进安全区，并给这些违例计罚分。",
+    "最近的负点在 −2、正点在 2 时，界线放中点 0，单边宽 2、两边合计宽 4。"
+  ],
+  "Tree": [
+    "树每次问一个问题把样本分组，目标是让组内类别更纯。信息增益或 Gini 降低用父节点的混杂度减去分组后混杂度的加权和。",
+    "左组 2 人、右组 8 人，混杂度的权重应分别是 2/10、8/10，不能把两个数简单加起来除以 2。"
+  ],
+  "Forest": [
+    "Bagging 用多份有放回抽样训练多棵树，随机森林再随机限制每次分裂可选的特征。分类时常用多树投票。",
+    "三棵树依次投 A、B、A，结果 A。让树的数据和候选特征不同，可减少它们总在同一类样本上犯错。"
+  ],
+  "KNN": [
+    "先算未知点到每个已知点的距离，把距离由小到大排列，再让前 K 个标签投票。K 是人数，不是距离。",
+    "最近三点的标签是红、蓝、红，K=3 时选红。若改 K=1，只看排序第一位，结果未必与原来相同。"
+  ],
+  "AI": [
+    "行为表现是外界能观察的回答。理解是回答者是否把符号和意义联系起来。作答时先说明在评价什么，再写思想实验提供什么证据。",
+    "一本手册能教人按规则回复陌生语言。回复看上去正确，可以作为表现的证据，但还要讨论操作者或整个系统如何获得词义。"
+  ]
+};
+const answerWhy = {
+  "25-1-q3": [
+    "为什么第一次找到就够",
+    "若先记 D 距离 2，假设以后还能找到只用 1 步的 D。那条一步路线必须在起点 A 扩展时就入队，所以不可能等到两步路线以后才首次发现。这个论证依赖每条边都只算一步。"
+  ],
+  "25-2-q3": [
+    "四行代码分别在记什么",
+    "current_path 是整张路线纸条，如 SAS。current_node 是纸条末尾的 S。explored_set 只记哪些节点已经把所有邻居添加过。frontier 还可以有其他末尾是 S 的纸条，轮到它们时直接跳过。"
+  ],
+  "24-1-q2.1": [
+    "拿一个堆记录练习拆数",
+    "假设当前拿到 (7, \"Sd\")，d 的 h=5，实际过去只花 7−5=2。d→b 的边权为 1，所以新 g=3。b 的 h=4，新记录是 (7,\"Sdb\")。旧 f 刚好也等于 7 只是这条边的巧合。"
+  ],
+  "24-1-q5.1": [
+    "把探索率换成实际次数想",
+    "如果 ε=.1，100 次决策里长期平均约 10 次使用随机规则。随机抽样仍有可能恰好抽到当前最高 Q 的动作，所以“90% 贪婪分支”不等于“最佳动作总共恰好被选 90 次”。"
+  ],
+  "24-1-q5.2": [
+    "学习率为什么不能降得太猛",
+    "比如第 n 次访问给 1/n²，所有改动额度相加有限，初值太偏时可能一直修不回来。一直固定 α 则会给偶然坏结果持续相同力度。1/n 是常用的折中，两条求和条件要针对每个状态和动作组合分别说。"
+  ],
+  "24-1-q6.1.1": [
+    "用一个错误样本检验正负号",
+    "若 y=+1 却预测 −1，则 y−ŷ=2。学习率为 .1、x=3 时 Δw=.6、Δb=.2，再用同样的 x 打分，z 会因此增加 .6×3+.2=2，正好往正类的方向推。"
+  ],
+  "24-1-q7.3": [
+    "为什么每个办法有效",
+    "高维里若加 50 个与类别无关的量，两点的距离可能由这 50 维的差异主导，特征筛选让真正有用的维度更能影响距离。类别很偏时，可增加少数类样本的代表性或给少数类票较高权重，减少票数只反映总体人数的倾向。"
+  ],
+  "24-2-q3.1": [
+    "“一个支持”就足够",
+    "假设 A 候选有 1、2，B 候选只有 1。对于 A=2，B=1 能配，所以留 2。对于 A=1，B 的所有选项都不行，才删 1。反查 B→A 时，B=1 仍能与 A=2 配对。"
+  ],
+  "24-2-q3.2": [
+    "检查删完后会怎样",
+    "删过后用 B=1、4、5 任取一个，它都不等于 A=3 和 C=2，本题这三种都能形成完整可行解。AC-3 一般只负责删掉没有局部搭档的候选，不能凭“每列还剩值”断言别的题也总有解。"
+  ],
+  "24-2-q6.1.1": [
+    "把目标中的两个项分开说",
+    "将分隔线的标度固定后，扩大两条边缘线的间距需要更小的权重长度。提高 C 会让闯进间隔的点更贵。例如总违例为 2 时，C=10 的罚分为 20，C=1 的罚分仅为 2。"
+  ],
+  "23-1-q3.1": [
+    "观察递归怎样“回头”",
+    "visit(2) 呼叫 visit(0)，0 还没处理完就在里面呼叫 visit(1)。最深的调用返回后，0 才继续处理自己的下一个邻居。这个执行顺序就是“沿一条路走到底，再回到上次分叉”。"
+  ],
+  "23-1-q3.2": [
+    "草稿怎么排才好查",
+    "在纸上分两列写「函数调用」和「新打印」。“调用 visit(2)”第二次仍发生，但因 visited 已有 2，右边不写。打印序列只取右边非空的行。"
+  ],
+  "23-1-q4.3": [
+    "拿两种学习率检查分界点",
+    "若 α=.1，S0 的 A0 估分 .5，A1 约 .39，选 A0。若 α=.5，两个值变成 2.5 和 3.75，改选 A1。所以缺少 α 时确实可能得到两个不同答案。"
+  ],
+  "23-1-q5.1": [
+    "一个无论怎么画直线都分不好的图",
+    "把一正一正放在正方形的一条对角线的两端，两个负类放在另一条对角线两端。因为两类的连线在中央相交，用一条直线无法把两组完整分开。对这样的训练集，感知机可能在不同错例之间来回修正。"
+  ],
+  "23-1-q5.2": [
+    "把“停在哪轮”说具体",
+    "训练损失 .30、.25、.20、.17 一路下降，但验证损失 .28、.21、.22、.26 在第 2 轮最好。若第 4 轮停止，应恢复第 2 轮的参数。只停在第 4 轮不回滚，就保留了较差的验证结果。"
+  ],
+  "23-1-q6.1": [
+    "看题里的三个名称怎样分工",
+    "Iris 提供带标签的数据，StandardScaler 把输入列换成统一尺度，SVC 才负责学习一条分类边界。若考卷问“model”，判断依据是拟合和预测用的 SVC 对象。"
+  ],
+  "23-1-q6.2": [
+    "用两个量纲差异大的列想",
+    "一列若是厘米，另一列是以元计的收入，数值大的特征容易在几何间隔中占过大比重。标准化后，两列的一单位都近似一个训练标准差。换测试数据时，尺子仍是训练集那把。"
+  ],
+  "23-1-q6.2-p10": [
+    "理解一轮五折怎么做",
+    "比如只看 C=1，把训练集分五份。第一次用四份拟合缩放器和 SVC，另一份评分。换哪一份当验证共做五次。取五次平均后再与 C=.1 等比较，所以每个 C 得到的是验证分。"
+  ],
+  "23-1-q6.3": [
+    "为什么异常值会扭动分类线",
+    "离群点若恰好落到另一类附近，可能成为影响很大的支持向量。如果换鲁棒缩放后它仍有很大残差，可以另做交叉验证比较 C 或裁剪。结论要写清预处理减弱哪一种影响。"
+  ],
+  "23-1-q7.1": [
+    "用小表想参数怎么起作用",
+    "若 max_depth=1，每棵树最多做一次关键判断。升到更大后可能记住细碎模式。min_samples_leaf=10 则拒绝靠只剩一两个样本的小叶子作决定。两者都限制复杂度，限制方式不同。"
+  ],
+  "23-1-q7.2": [
+    "为什么网格会很快变贵",
+    "每加一个参数，例如又有 6 种取值，原有 12 个组合就变 72 个。另做 5 折就要 360 次拟合。随机搜索可把预算固定为 20 组，并选择让 C 在几个数量级之间都能被抽到的分布。"
+  ],
+  "23-1-q7.3": [
+    "把少数类表现变成能比较的数字",
+    "比如模型 A 只查到 1 个真实阳性而误报 1 个，若有 10 个真实阳性，精确率 .5、召回率 .1、F1≈.167。模型 B 查到 5 个且误报 3 个，精确率 .625、召回率 .5、F1≈.556。选参时看这种分数比看总正确率更贴近任务。"
+  ],
+  "23-s-q1b": [
+    "曲线不是把四个点用折线连起来",
+    "对每个样本而言，(θ₁x−y)² 的最高次项是 x²θ₁²。七项的最高次系数加在一起大于零，所以整条图是平滑 U 形。横轴只标 θ₁，纵轴标 J，再标四个给定点和大致最低处。"
+  ],
+  "23-s-q1c": [
+    "用一条记录试算第一次更新",
+    "设旧 θ₀=0、θ₁=0，只拿 x=2、y=3 演示：预测 0，误差 −3，两个梯度分别 −3、−6。若 η=.1，同时改成 .3、.6。正式答题要对全部题给样本平均。"
+  ],
+  "23-s-q1d": [
+    "为什么缩放能让下降更顺",
+    "同样改斜率 .01，x=1000 时预测改 10，x=1 时只改 .01。如果模型同时有这两种尺度，学习率可能被数字最大的一维限制住。把 SAT 压到 0–1 后，各维更容易用同一个步长。"
+  ],
+  "23-s-q2b": [
+    "用一个超界预测说明",
+    "若直线给某位顾客预测 −.2，就无法说他有负 20% 的回应机会。直接截到 0 虽然合法，但训练阶段仍在为可能超过范围的直线分数优化平方误差。逻辑回归从公式上就把输出限制在 0 与 1 之间。"
+  ],
+  "23-s-q2c": [
+    "画曲线时先点三个点",
+    "横轴 p 取 .1、.5、.9。真实 y=1 的损失约 2.303、.693、.105。真实 y=0 则对称成 .105、.693、2.303。找到哪条上升、哪条下降，再把线往两端延伸。"
+  ],
+  "23-s-q2d": [
+    "怎么从分数看出过拟合",
+    "假设加特征后训练正确率从 85% 上到 99%，验证正确率从 82% 掉到 70%。这表示额外自由度更适合已经见过的样本，却在新样本上失效。题目要解释这种风险，不必断言加任何特征都会变差。"
+  ],
+  "23-s-q2e": [
+    "代数式如何同时覆盖两类",
+    "试 p=.8。如果 y=1，括号里只剩 ln(.8)，取负得 .223。如果 y=0，只剩 ln(.2)，取负得 1.609。正则化举例：只看 θ₁=3 时惩罚是 9λ/(2m)，权重翻倍会让这项变成四倍。"
+  ],
+  "23-s-q3e": [
+    "具体看什么叫有放回",
+    "原始编号 1、2、3、4，第一棵可能拿 [1,1,3,4]，第二棵可能拿 [2,2,3,4]。两棵看到的信息不同，再让许多棵给同个新输入投票，就能少依赖某一份训练样本的偶然性。"
+  ],
+  "23-s-q3f": [
+    "把行和列分清",
+    "有放回抽样时改变样本行，例如换一批病人。每个节点抽特征时改变输入列，例如这个节点只能看伤势，另一个才看感染。两种随机方法作用不同。"
+  ],
+  "23-s-q4i": [
+    "用三个输入先数一遍",
+    "如果只有 x₁、x₂、x₃，异下标无序乘积是 x₁x₂、x₁x₃、x₂x₃ 共 3 种。先按顺序选会得到 6 项，其中每对算了两次。若保留平方，再额外加 x₁²、x₂²、x₃²，共 6 种。大图只把 3 换成 120000。"
+  ],
+  "23-s-q6a": [
+    "主成分像一条斜着的新坐标轴",
+    "例如横轴是营收、纵轴是支出。若公司规模使两者一起变大，点云可能挤在一条斜带上。第一主成分沿斜带记录大致规模，保留这条坐标后，原来两列的信息可用一列近似表示。"
+  ],
+  "23-s-q6b": [
+    "每一步究竟改变什么",
+    "若 X 有 n 家公司和 50 个指标，中心化后仍是 n×50。协方差矩阵是 50×50，用来比较哪些指标一起变。留 5 个方向形成 50×5 的投影矩阵，XW 变成 n×5，每家公司现在只有五个数。"
+  ],
+  "23-s-q6c": [
+    "怎样看碎石图",
+    "把各成分的特征值从大到小画出来。如果前几个降得很快，之后像一直放平，可从转折处试起。也可选方差比例首次达到例如 90% 的 k。若关心最后分类准确率，则再验证几个 k，不一定选方差比例最高的。"
+  ],
+  "23-s-q7a": [
+    "把一轮交互写在同一行",
+    "例如「当前在有灰尘的东侧格」是状态。「吸尘」是动作。「灰尘被清掉、得到 +2」是环境给出的结果。下一步机器人用新的状态再决定。状态、动作、奖励和下一状态有时间先后。"
+  ],
+  "23-s-q7b": [
+    "带一个小数例方便区分 Q 和即时奖",
+    "在 s 先选右，眼下赚 1，之后按策略走并再赚 4，γ=.5，这条轨迹从 (s,右) 的回报是 3。Q 要在该动作条件下对所有可能轨迹求平均，不能把这一笔 1 直接当成 Q。"
+  ],
+  "23-s-q7c": [
+    "为何 Q-learning 用后继最高分",
+    "训练时也许为探索会在下一格故意去试较差的动作。Q-learning 的目标问的是「下一格如果选最好能有多少」，所以继续用后继行最大 Q。若拿实际探索到的低分动作作目标，更新规则就不同。"
+  ],
+  "20-1-a.2.1": [
+    "强烈一票为什么能反转结果",
+    "A 觉得 −1 只稍占优（.52），C 也只稍占优（.51），B 对 +1 却给到 .97。硬投票三人的音量一样大。软投票把置信程度加回来，所以这道题的结果反转。"
+  ],
+  "20-1-a.2.2": [
+    "用训练和验证判断是否真的欠拟合",
+    "如果训练 F1 和验证 F1 都低，限制太严的模型可能没学懂，可试增加 50→100 个弱学习器再比较。若训练很高、验证很低，增加复杂度未必是合适方向。不要根据一次测试集结果决定。"
+  ],
+  "20-1-b.1": [
+    "列表拆开以后应该长什么样",
+    "例如读一行 spam 后面跟制表符和整条短信。先拆一次，保留后面的所有文字。texts 里放完整短信，labels 里放 spam 或 ham，两列表长度一致。分层保持比例，防止随机切分刚好漏掉少数类。"
+  ],
+  "20-1-b.2": [
+    "词的稀有程度也进入权重",
+    "若 win 在一条短信里多次出现而在其他短信很少出现，它更能代表这条短信。the 在几乎每条都有，区分力较小，IDF 会压低它的权重。这两项统计都要在训练折得到。"
+  ],
+  "20-1-b.3": [
+    "F1 如何体现精确率和召回率",
+    "如果模型只报出 2 条垃圾邮件而且都对，10 条真垃圾里却只抓 2 条，P=1、R=.2，F1=2×1×.2/(1+.2)≈.333。两项一个很低就会拖低 F1，所以用它比较对少数类 spam 的识别效果。"
+  ],
+  "20-1-b.4": [
+    "组合时每个模型仍要自行预处理",
+    "传给投票模型的每个候选都应是“接收原始短信、自己完成 TF-IDF 与分类”的 Pipeline。这样调用 ensemble.fit(texts,labels) 时每个分类器都知道如何处理相同输入。"
+  ],
+  "20-1-b.5": [
+    "做完实验时读数的顺序",
+    "先用同一组测试短信得到四组预测，再对每组与真标签计算 TP、FP、FN。例：TP=12、FP=3、FN=4，F1=24/(24+3+4)≈.774。这个数只是演示读表，正式结果从你的预测计算。"
+  ],
+  "23-s-q2a": [
+    "不用计算器也能先判断类别",
+    "sigmoid 在原始分 z=0 时正好输出 .5，而且 z 越大，输出越大。此题 z=−5.1 在 0 左边，所以一定是小于 .5 的负类。再用计算器求具体概率 .0061，约是 0.61%，与方向检查相符。"
+  ]
+};
+const answerWorksheets = {
+  "24-2-q2-i": [
+    [
+      "逐次取出的完整路径。括号里的数是新路径的优先级。",
+      [
+        "次数",
+        "取出路径",
+        "边数",
+        "这一步新增路径或处理方式"
+      ],
+      [
+        [
+          1,
+          "S",
+          0,
+          "SA、SB、SF"
+        ],
+        [
+          2,
+          "S → A",
+          1,
+          "SAC、SAD"
+        ],
+        [
+          3,
+          "S → B",
+          1,
+          "SBC、SBF"
+        ],
+        [
+          4,
+          "S → F",
+          1,
+          "SFG"
+        ],
+        [
+          5,
+          "S → A → C",
+          2,
+          "SACD、SACE"
+        ],
+        [
+          6,
+          "S → A → D",
+          2,
+          "SADE"
+        ],
+        [
+          7,
+          "S → B → C",
+          2,
+          "末节点已展开，跳过"
+        ],
+        [
+          8,
+          "S → B → F",
+          2,
+          "末节点已展开，跳过"
+        ],
+        [
+          9,
+          "S → F → G",
+          2,
+          "到达目标，返回该路径"
+        ]
+      ]
+    ]
+  ],
+  "24-2-q2-ii": [
+    [
+      "逐次取出的完整路径。括号里的数是新路径的优先级。",
+      [
+        "次数",
+        "取出路径",
+        "边数",
+        "这一步新增路径或处理方式"
+      ],
+      [
+        [
+          1,
+          "S",
+          0,
+          "SA、SB、SF"
+        ],
+        [
+          2,
+          "S → F",
+          1,
+          "SFB、SFG"
+        ],
+        [
+          3,
+          "S → F → G",
+          2,
+          "到达目标，返回该路径"
+        ]
+      ]
+    ]
+  ],
+  "24-2-q2-iii": [
+    [
+      "逐次取出的完整路径。括号里的数是新路径的优先级。",
+      [
+        "次数",
+        "取出路径",
+        "累计成本 g",
+        "这一步新增路径或处理方式"
+      ],
+      [
+        [
+          1,
+          "S",
+          0,
+          "SA (1)、SB (2)、SF (4)"
+        ],
+        [
+          2,
+          "S → A",
+          1,
+          "SAC (2)、SAD (2)、SAS (2)"
+        ],
+        [
+          3,
+          "S → A → C",
+          2,
+          "SACA (3)、SACB (3)、SACD (3)、SACE (5)"
+        ],
+        [
+          4,
+          "S → A → D",
+          2,
+          "SADA (3)、SADC (3)、SADE (4)"
+        ],
+        [
+          5,
+          "S → A → S",
+          2,
+          "SASA (3)、SASB (4)、SASF (6)"
+        ],
+        [
+          6,
+          "S → B",
+          2,
+          "SBC (3)、SBF (4)、SBS (4)"
+        ],
+        [
+          7,
+          "S → A → C → A",
+          3,
+          "SACAC (4)、SACAD (4)、SACAS (4)"
+        ],
+        [
+          8,
+          "S → A → C → B",
+          3,
+          "SACBC (4)、SACBF (5)、SACBS (5)"
+        ],
+        [
+          9,
+          "S → A → C → D",
+          3,
+          "SACDA (4)、SACDC (4)、SACDE (5)"
+        ],
+        [
+          10,
+          "S → A → D → A",
+          3,
+          "SADAC (4)、SADAD (4)、SADAS (4)"
+        ],
+        [
+          11,
+          "S → A → D → C",
+          3,
+          "SADCA (4)、SADCB (4)、SADCD (4)、SADCE (6)"
+        ],
+        [
+          12,
+          "S → A → S → A",
+          3,
+          "SASAC (4)、SASAD (4)、SASAS (4)"
+        ],
+        [
+          13,
+          "S → B → C",
+          3,
+          "SBCA (4)、SBCB (4)、SBCD (4)、SBCE (6)"
+        ],
+        [
+          14,
+          "S → A → C → A → C",
+          4,
+          "SACACA (5)、SACACB (5)、SACACD (5)、SACACE (7)"
+        ],
+        [
+          15,
+          "S → A → C → A → D",
+          4,
+          "SACADA (5)、SACADC (5)、SACADE (6)"
+        ],
+        [
+          16,
+          "S → A → C → A → S",
+          4,
+          "SACASA (5)、SACASB (6)、SACASF (8)"
+        ],
+        [
+          17,
+          "S → A → C → B → C",
+          4,
+          "SACBCA (5)、SACBCB (5)、SACBCD (5)、SACBCE (7)"
+        ],
+        [
+          18,
+          "S → A → C → D → A",
+          4,
+          "SACDAC (5)、SACDAD (5)、SACDAS (5)"
+        ],
+        [
+          19,
+          "S → A → C → D → C",
+          4,
+          "SACDCA (5)、SACDCB (5)、SACDCD (5)、SACDCE (7)"
+        ],
+        [
+          20,
+          "S → A → D → A → C",
+          4,
+          "SADACA (5)、SADACB (5)、SADACD (5)、SADACE (7)"
+        ],
+        [
+          21,
+          "S → A → D → A → D",
+          4,
+          "SADADA (5)、SADADC (5)、SADADE (6)"
+        ],
+        [
+          22,
+          "S → A → D → A → S",
+          4,
+          "SADASA (5)、SADASB (6)、SADASF (8)"
+        ],
+        [
+          23,
+          "S → A → D → C → A",
+          4,
+          "SADCAC (5)、SADCAD (5)、SADCAS (5)"
+        ],
+        [
+          24,
+          "S → A → D → C → B",
+          4,
+          "SADCBC (5)、SADCBF (6)、SADCBS (6)"
+        ],
+        [
+          25,
+          "S → A → D → C → D",
+          4,
+          "SADCDA (5)、SADCDC (5)、SADCDE (6)"
+        ],
+        [
+          26,
+          "S → A → D → E",
+          4,
+          "到达目标，返回该路径"
+        ]
+      ]
+    ]
+  ],
+  "24-2-q2-iv": [
+    [
+      "逐次取出的完整路径。括号里的数是新路径的优先级。",
+      [
+        "次数",
+        "取出路径",
+        "g+h",
+        "这一步新增路径或处理方式"
+      ],
+      [
+        [
+          1,
+          "S",
+          "0+4=4",
+          "SA (4)、SB (4)、SF (5)"
+        ],
+        [
+          2,
+          "S → A",
+          "1+3=4",
+          "SAC (4)、SAD (4)、SAS (6)"
+        ],
+        [
+          3,
+          "S → A → C",
+          "2+2=4",
+          "SACA (6)、SACB (5)、SACD (5)、SACE (5)"
+        ],
+        [
+          4,
+          "S → A → D",
+          "2+2=4",
+          "SADA (6)、SADC (5)、SADE (4)"
+        ],
+        [
+          5,
+          "S → A → D → E",
+          "4+0=4",
+          "到达目标，返回该路径"
+        ]
+      ]
+    ]
+  ],
+  "23-1-q2.2-i": [
+    [
+      "逐次取出的完整路径。括号里的数是新路径的优先级。",
+      [
+        "次数",
+        "取出路径",
+        "边数",
+        "这一步新增路径或处理方式"
+      ],
+      [
+        [
+          1,
+          "S",
+          0,
+          "SA、SB、SC、SD、SI"
+        ],
+        [
+          2,
+          "S → A",
+          1,
+          "SAB、SAG"
+        ],
+        [
+          3,
+          "S → B",
+          1,
+          "没有新路径"
+        ],
+        [
+          4,
+          "S → C",
+          1,
+          "SCI"
+        ],
+        [
+          5,
+          "S → D",
+          1,
+          "SDH、SDI"
+        ],
+        [
+          6,
+          "S → I",
+          1,
+          "到达目标，返回该路径"
+        ]
+      ]
+    ]
+  ],
+  "23-1-q2.2-ii": [
+    [
+      "逐次取出的完整路径。括号里的数是新路径的优先级。",
+      [
+        "次数",
+        "取出路径",
+        "边数",
+        "这一步新增路径或处理方式"
+      ],
+      [
+        [
+          1,
+          "S",
+          0,
+          "SA、SB、SC、SD、SI"
+        ],
+        [
+          2,
+          "S → I",
+          1,
+          "到达目标，返回该路径"
+        ]
+      ]
+    ]
+  ],
+  "23-1-q2.2-iii": [
+    [
+      "逐次取出的完整路径。括号里的数是新路径的优先级。",
+      [
+        "次数",
+        "取出路径",
+        "累计成本 g",
+        "这一步新增路径或处理方式"
+      ],
+      [
+        [
+          1,
+          "S",
+          0,
+          "SA (2)、SB (2)、SC (3)、SD (2)、SI (4)"
+        ],
+        [
+          2,
+          "S → A",
+          2,
+          "SAB (3)、SAG (9)、SAS (4)"
+        ],
+        [
+          3,
+          "S → B",
+          2,
+          "SBA (3)、SBS (4)"
+        ],
+        [
+          4,
+          "S → D",
+          2,
+          "SDH (4)、SDI (5)、SDS (4)"
+        ],
+        [
+          5,
+          "S → A → B",
+          3,
+          "SABA (4)、SABS (5)"
+        ],
+        [
+          6,
+          "S → B → A",
+          3,
+          "SBAB (4)、SBAG (10)、SBAS (5)"
+        ],
+        [
+          7,
+          "S → C",
+          3,
+          "SCI (5)、SCS (6)"
+        ],
+        [
+          8,
+          "S → A → B → A",
+          4,
+          "SABAB (5)、SABAG (11)、SABAS (6)"
+        ],
+        [
+          9,
+          "S → A → S",
+          4,
+          "SASA (6)、SASB (6)、SASC (7)、SASD (6)、SASI (8)"
+        ],
+        [
+          10,
+          "S → B → A → B",
+          4,
+          "SBABA (5)、SBABS (6)"
+        ],
+        [
+          11,
+          "S → B → S",
+          4,
+          "SBSA (6)、SBSB (6)、SBSC (7)、SBSD (6)、SBSI (8)"
+        ],
+        [
+          12,
+          "S → D → H",
+          4,
+          "到达目标，返回该路径"
+        ]
+      ]
+    ]
+  ],
+  "23-1-q2.2-iv": [
+    [
+      "逐次取出的完整路径。括号里的数是新路径的优先级。",
+      [
+        "次数",
+        "取出路径",
+        "g+h",
+        "这一步新增路径或处理方式"
+      ],
+      [
+        [
+          1,
+          "S",
+          "0+3=3",
+          "SA (4)、SB (4)、SC (5)、SD (4)、SI (4)"
+        ],
+        [
+          2,
+          "S → A",
+          "2+2=4",
+          "SAB (5)、SAG (9)"
+        ],
+        [
+          3,
+          "S → B",
+          "2+2=4",
+          "没有新路径"
+        ],
+        [
+          4,
+          "S → D",
+          "2+2=4",
+          "SDH (4)、SDI (5)"
+        ],
+        [
+          5,
+          "S → D → H",
+          "4+0=4",
+          "到达目标，返回该路径"
+        ]
+      ]
+    ]
+  ],
+  "24-1-q2.2": [
+    [
+      "逐次取出的完整路径。括号里的数是新路径的优先级。",
+      [
+        "次数",
+        "取出路径",
+        "g+h",
+        "这一步新增路径或处理方式"
+      ],
+      [
+        [
+          1,
+          "S",
+          "0+7=7",
+          "SG (10)、Sa (7)、Sd (7)"
+        ],
+        [
+          2,
+          "S → a",
+          "3+4=7",
+          "Sab (12)"
+        ],
+        [
+          3,
+          "S → d",
+          "2+5=7",
+          "Sdb (7)、Sde (9)"
+        ],
+        [
+          4,
+          "S → d → b",
+          "3+4=7",
+          "Sdbc (7)、Sdbe (11)"
+        ],
+        [
+          5,
+          "S → d → b → c",
+          "5+2=7",
+          "SdbcG (9)"
+        ],
+        [
+          6,
+          "S → d → b → c → G",
+          "9+0=9",
+          "到达目标，返回该路径"
+        ]
+      ]
+    ]
+  ],
+  "23-1-q2.1-a": [
+    [
+      "用原卷的所有边逐条检查",
+      [
+        "边",
+        "两端 h 的差的绝对值",
+        "实际边权",
+        "差 ≤ 边权？"
+      ],
+      [
+        [
+          "A ↔ B",
+          "│2 − 2│ = 0",
+          1,
+          "通过"
+        ],
+        [
+          "A ↔ G",
+          "│2 − 0│ = 2",
+          7,
+          "通过"
+        ],
+        [
+          "A ↔ S",
+          "│2 − 3│ = 1",
+          2,
+          "通过"
+        ],
+        [
+          "B ↔ S",
+          "│2 − 3│ = 1",
+          2,
+          "通过"
+        ],
+        [
+          "S ↔ C",
+          "│3 − 2│ = 1",
+          3,
+          "通过"
+        ],
+        [
+          "C ↔ I",
+          "│2 − 0│ = 2",
+          2,
+          "通过"
+        ],
+        [
+          "S ↔ I",
+          "│3 − 0│ = 3",
+          4,
+          "通过"
+        ],
+        [
+          "S ↔ D",
+          "│3 − 2│ = 1",
+          2,
+          "通过"
+        ],
+        [
+          "D ↔ I",
+          "│2 − 0│ = 2",
+          3,
+          "通过"
+        ],
+        [
+          "D ↔ H",
+          "│2 − 0│ = 2",
+          2,
+          "通过"
+        ],
+        [
+          "I ↔ E",
+          "│0 − 1│ = 1",
+          1,
+          "通过"
+        ],
+        [
+          "E ↔ H",
+          "│1 − 0│ = 1",
+          2,
+          "通过"
+        ]
+      ]
+    ]
+  ],
+  "23-1-q2.1-b": [
+    [
+      "用原卷的所有边逐条检查",
+      [
+        "边",
+        "两端 h 的差的绝对值",
+        "实际边权",
+        "差 ≤ 边权？"
+      ],
+      [
+        [
+          "A ↔ B",
+          "│2 − 2│ = 0",
+          1,
+          "通过"
+        ],
+        [
+          "A ↔ G",
+          "│2 − 0│ = 2",
+          7,
+          "通过"
+        ],
+        [
+          "A ↔ S",
+          "│2 − 3│ = 1",
+          2,
+          "通过"
+        ],
+        [
+          "B ↔ S",
+          "│2 − 3│ = 1",
+          2,
+          "通过"
+        ],
+        [
+          "S ↔ C",
+          "│3 − 2│ = 1",
+          3,
+          "通过"
+        ],
+        [
+          "C ↔ I",
+          "│2 − 0│ = 2",
+          2,
+          "通过"
+        ],
+        [
+          "S ↔ I",
+          "│3 − 0│ = 3",
+          4,
+          "通过"
+        ],
+        [
+          "S ↔ D",
+          "│3 − 2│ = 1",
+          2,
+          "通过"
+        ],
+        [
+          "D ↔ I",
+          "│2 − 0│ = 2",
+          3,
+          "通过"
+        ],
+        [
+          "D ↔ H",
+          "│2 − 0│ = 2",
+          2,
+          "通过"
+        ],
+        [
+          "I ↔ E",
+          "│0 − 1│ = 1",
+          1,
+          "通过"
+        ],
+        [
+          "E ↔ H",
+          "│1 − 0│ = 1",
+          2,
+          "通过"
+        ]
+      ]
+    ]
+  ],
+  "25-1-q3": [
+    [
+      "记录每次取出后队列变成什么",
+      [
+        "取出的项目",
+        "这次新增或说明",
+        "队列（左边先取）"
+      ],
+      [
+        [
+          "A",
+          "d[B] = d[A]+1 = 1、d[C] = d[A]+1 = 1",
+          "B、C"
+        ],
+        [
+          "B",
+          "d[D] = d[B]+1 = 2",
+          "C、D"
+        ],
+        [
+          "C",
+          "没有新增",
+          "D"
+        ],
+        [
+          "D",
+          "没有新增",
+          "空"
+        ]
+      ]
+    ]
+  ],
+  "25-2-q3": [
+    [
+      "记录每次取出后队列变成什么",
+      [
+        "取出的项目",
+        "这次新增或说明",
+        "队列（左边先取）"
+      ],
+      [
+        [
+          "S",
+          "SA、SB",
+          "SA、SB"
+        ],
+        [
+          "SA",
+          "SAS、SAC",
+          "SB、SAS、SAC"
+        ],
+        [
+          "SB",
+          "SBG",
+          "SAS、SAC、SBG"
+        ],
+        [
+          "SAS",
+          "已展开过 S，跳过",
+          "SAC、SBG"
+        ],
+        [
+          "SAC",
+          "SACG",
+          "SBG、SACG"
+        ],
+        [
+          "SBG",
+          "已找到 G，返回 SBG",
+          "SACG"
+        ]
+      ]
+    ]
+  ],
+  "25-1-q5.1": [
+    [
+      "用一行记录一次经历。从左往右读，每算完一行立即更新 Q 表。",
+      [
+        "实际经历",
+        "要改格子的旧值",
+        "眼前奖励 r",
+        "下一状态最大 Q",
+        "目标",
+        "改完后的值"
+      ],
+      [
+        [
+          "S0 做 A0 → S1",
+          "0",
+          3,
+          "0",
+          "3 + 0.8×0 = 3",
+          "0 + 0.5×(3−0) = 1.5"
+        ],
+        [
+          "S1 做 A0 → S3",
+          "0",
+          10,
+          "0",
+          "10 + 0.8×0 = 10",
+          "0 + 0.5×(10−0) = 5"
+        ]
+      ]
+    ],
+    [
+      "这一小题结束后的整张非终点 Q 表",
+      [
+        "状态",
+        "A0",
+        "A1"
+      ],
+      [
+        [
+          "S0",
+          "1.5",
+          "0"
+        ],
+        [
+          "S1",
+          "5",
+          "0"
+        ],
+        [
+          "S2",
+          "0",
+          "0"
+        ]
+      ]
+    ]
+  ],
+  "25-1-q5.2": [
+    [
+      "用一行记录一次经历。从左往右读，每算完一行立即更新 Q 表。",
+      [
+        "实际经历",
+        "要改格子的旧值",
+        "眼前奖励 r",
+        "下一状态最大 Q",
+        "目标",
+        "改完后的值"
+      ],
+      [
+        [
+          "S0 做 A1 → S2",
+          "0",
+          5,
+          "0",
+          "5 + 0.8×0 = 5",
+          "0 + 0.5×(5−0) = 2.5"
+        ],
+        [
+          "S2 做 A0 → S1",
+          "0",
+          1,
+          "5",
+          "1 + 0.8×5 = 5",
+          "0 + 0.5×(5−0) = 2.5"
+        ],
+        [
+          "S1 做 A1 → S3",
+          "0",
+          4,
+          "0",
+          "4 + 0.8×0 = 4",
+          "0 + 0.5×(4−0) = 2"
+        ]
+      ]
+    ],
+    [
+      "这一小题结束后的整张非终点 Q 表",
+      [
+        "状态",
+        "A0",
+        "A1"
+      ],
+      [
+        [
+          "S0",
+          "1.5",
+          "2.5"
+        ],
+        [
+          "S1",
+          "5",
+          "2"
+        ],
+        [
+          "S2",
+          "2.5",
+          "0"
+        ]
+      ]
+    ]
+  ],
+  "24-1-q4.1": [
+    [
+      "用一行记录一次经历。从左往右读，每算完一行立即更新 Q 表。",
+      [
+        "实际经历",
+        "要改格子的旧值",
+        "眼前奖励 r",
+        "下一状态最大 Q",
+        "目标",
+        "改完后的值"
+      ],
+      [
+        [
+          "S0 做 A0 → S1",
+          "1",
+          4,
+          "1",
+          "4 + 0.9×1 = 4.9",
+          "1 + 0.5×(4.9−1) = 2.95"
+        ],
+        [
+          "S1 做 A0 → S3",
+          "1",
+          8,
+          "0",
+          "8 + 0.9×0 = 8",
+          "1 + 0.5×(8−1) = 4.5"
+        ]
+      ]
+    ],
+    [
+      "这一小题结束后的整张非终点 Q 表",
+      [
+        "状态",
+        "A0",
+        "A1"
+      ],
+      [
+        [
+          "S0",
+          "2.95",
+          "1"
+        ],
+        [
+          "S1",
+          "4.5",
+          "1"
+        ],
+        [
+          "S2",
+          "1",
+          "1"
+        ]
+      ]
+    ]
+  ],
+  "24-1-q4.2": [
+    [
+      "用一行记录一次经历。从左往右读，每算完一行立即更新 Q 表。",
+      [
+        "实际经历",
+        "要改格子的旧值",
+        "眼前奖励 r",
+        "下一状态最大 Q",
+        "目标",
+        "改完后的值"
+      ],
+      [
+        [
+          "S0 做 A1 → S2",
+          "1",
+          2,
+          "1",
+          "2 + 0.9×1 = 2.9",
+          "1 + 0.5×(2.9−1) = 1.95"
+        ],
+        [
+          "S2 做 A1 → S3",
+          "1",
+          7,
+          "0",
+          "7 + 0.9×0 = 7",
+          "1 + 0.5×(7−1) = 4"
+        ]
+      ]
+    ],
+    [
+      "这一小题结束后的整张非终点 Q 表",
+      [
+        "状态",
+        "A0",
+        "A1"
+      ],
+      [
+        [
+          "S0",
+          "2.95",
+          "1.95"
+        ],
+        [
+          "S1",
+          "4.5",
+          "1"
+        ],
+        [
+          "S2",
+          "1",
+          "4"
+        ]
+      ]
+    ]
+  ],
+  "25-1-q5.3": [
+    [
+      "逐行比较两个动作。每行单独选一个。",
+      [
+        "状态",
+        "A0 的 Q",
+        "A1 的 Q",
+        "动作"
+      ],
+      [
+        [
+          "S0",
+          "1.5",
+          "2.5",
+          "A1"
+        ],
+        [
+          "S1",
+          "5",
+          "2",
+          "A0"
+        ],
+        [
+          "S2",
+          "2.5",
+          "0",
+          "A0"
+        ]
+      ]
+    ]
+  ],
+  "24-1-q4.3": [
+    [
+      "逐行比较两个动作。每行单独选一个。",
+      [
+        "状态",
+        "A0 的 Q",
+        "A1 的 Q",
+        "动作"
+      ],
+      [
+        [
+          "S0",
+          "2.95",
+          "1.95",
+          "A0"
+        ],
+        [
+          "S1",
+          "4.5",
+          "1",
+          "A0"
+        ],
+        [
+          "S2",
+          "1",
+          "4",
+          "A1"
+        ]
+      ]
+    ]
+  ],
+  "23-1-q4.1": [
+    [
+      "回合 1 结束时 Q 表。α 是题目未指定的学习率。",
+      [
+        "状态",
+        "A0",
+        "A1"
+      ],
+      [
+        [
+          "S0",
+          "5α",
+          0
+        ],
+        [
+          "S1",
+          "10α",
+          0
+        ]
+      ]
+    ]
+  ],
+  "23-1-q4.2": [
+    [
+      "回合 2 结束时 Q 表。A0 列没有再更新。",
+      [
+        "状态",
+        "A0",
+        "A1"
+      ],
+      [
+        [
+          "S0",
+          "5α",
+          "α(3+9α)"
+        ],
+        [
+          "S1",
+          "10α",
+          "α"
+        ]
+      ]
+    ]
+  ],
+  "23-1-q4.3": [
+    [
+      "回合 2 结束时 Q 表。A0 列没有再更新。",
+      [
+        "状态",
+        "A0",
+        "A1"
+      ],
+      [
+        [
+          "S0",
+          "5α",
+          "α(3+9α)"
+        ],
+        [
+          "S1",
+          "10α",
+          "α"
+        ]
+      ]
+    ]
+  ],
+  "25-2-q5": [
+    [
+      "把按 A 可能出现的两条路线分别算完，再加最后一列。",
+      [
+        "去向",
+        "概率",
+        "立即奖励",
+        "旧价值",
+        "分支分",
+        "加权后"
+      ],
+      [
+        [
+          "S1",
+          ".8",
+          "−1",
+          8,
+          "−1+.9×8=6.2",
+          ".8×6.2=4.96"
+        ],
+        [
+          "S0",
+          ".2",
+          "−1",
+          5,
+          "−1+.9×5=3.5",
+          ".2×3.5=.70"
+        ],
+        [
+          "合计",
+          1,
+          "—",
+          "—",
+          "—",
+          "5.66"
+        ]
+      ]
+    ]
+  ],
+  "24-2-q4": [
+    [
+      "每个方向实际上发生什么",
+      [
+        "实际方向与去向",
+        "概率",
+        "立即奖励",
+        "后继旧值",
+        "分支分",
+        "贡献"
+      ],
+      [
+        [
+          "东 → C",
+          ".8",
+          10,
+          0,
+          "10+.9×0=10",
+          "8.00"
+        ],
+        [
+          "北 → B（撞墙）",
+          ".1",
+          -1,
+          10,
+          "−1+.9×10=8",
+          ".80"
+        ],
+        [
+          "南 → E",
+          ".1",
+          "−.1",
+          10,
+          "−.1+.9×10=8.9",
+          ".89"
+        ]
+      ]
+    ]
+  ],
+  "25-2-q6": [
+    [
+      "欧氏距离展开。两列坐标各做减法，平方后相加，最后开根号。",
+      [
+        "样本",
+        "类别",
+        "第一维差",
+        "第二维差",
+        "平方距离",
+        "直线距离"
+      ],
+      [
+        [
+          "P1",
+          "A",
+          "2−4=-2",
+          "3−3=0",
+          "4+0=4",
+          "2.00"
+        ],
+        [
+          "P2",
+          "A",
+          "4−4=0",
+          "5−3=2",
+          "0+4=4",
+          "2.00"
+        ],
+        [
+          "P3",
+          "B",
+          "1−4=-3",
+          "6−3=3",
+          "9+9=18",
+          "4.24"
+        ],
+        [
+          "P4",
+          "B",
+          "5−4=1",
+          "2−3=-1",
+          "1+1=2",
+          "1.41"
+        ],
+        [
+          "P5",
+          "A",
+          "3−4=-1",
+          "4−3=1",
+          "1+1=2",
+          "1.41"
+        ],
+        [
+          "P6",
+          "B",
+          "6−4=2",
+          "4−3=1",
+          "4+1=5",
+          "2.24"
+        ]
+      ]
+    ]
+  ],
+  "24-1-q7.1": [
+    [
+      "欧氏距离展开。两列坐标各做减法，平方后相加，最后开根号。",
+      [
+        "样本",
+        "类别",
+        "第一维差",
+        "第二维差",
+        "平方距离",
+        "直线距离"
+      ],
+      [
+        [
+          "P1",
+          "No",
+          "25−37=-12",
+          "55−75=-20",
+          "144+400=544",
+          "23.32"
+        ],
+        [
+          "P2",
+          "No",
+          "30−37=-7",
+          "60−75=-15",
+          "49+225=274",
+          "16.55"
+        ],
+        [
+          "P3",
+          "Yes",
+          "35−37=-2",
+          "70−75=-5",
+          "4+25=29",
+          "5.39"
+        ],
+        [
+          "P4",
+          "Yes",
+          "40−37=3",
+          "80−75=5",
+          "9+25=34",
+          "5.83"
+        ],
+        [
+          "P5",
+          "No",
+          "45−37=8",
+          "90−75=15",
+          "64+225=289",
+          "17.00"
+        ],
+        [
+          "P6",
+          "Yes",
+          "50−37=13",
+          "90−75=15",
+          "169+225=394",
+          "19.85"
+        ]
+      ]
+    ]
+  ],
+  "24-1-q7.2": [
+    [
+      "欧氏距离展开。两列坐标各做减法，平方后相加，最后开根号。",
+      [
+        "样本",
+        "类别",
+        "第一维差",
+        "第二维差",
+        "平方距离",
+        "直线距离"
+      ],
+      [
+        [
+          "P1",
+          "No",
+          "25−37=-12",
+          "55−75=-20",
+          "144+400=544",
+          "23.32"
+        ],
+        [
+          "P2",
+          "No",
+          "30−37=-7",
+          "60−75=-15",
+          "49+225=274",
+          "16.55"
+        ],
+        [
+          "P3",
+          "Yes",
+          "35−37=-2",
+          "70−75=-5",
+          "4+25=29",
+          "5.39"
+        ],
+        [
+          "P4",
+          "Yes",
+          "40−37=3",
+          "80−75=5",
+          "9+25=34",
+          "5.83"
+        ],
+        [
+          "P5",
+          "No",
+          "45−37=8",
+          "90−75=15",
+          "64+225=289",
+          "17.00"
+        ],
+        [
+          "P6",
+          "Yes",
+          "50−37=13",
+          "90−75=15",
+          "169+225=394",
+          "19.85"
+        ]
+      ]
+    ]
+  ],
+  "23-s-q1a": [
+    [
+      "七组样本逐行带入。每列先做预测减实际，再平方和加总。",
+      [
+        "样本",
+        "x",
+        "y",
+        "斜率 0",
+        "斜率 1",
+        "斜率 1.5",
+        "斜率 2"
+      ],
+      [
+        [
+          1,
+          6,
+          7,
+          "(0−7)²=49",
+          "(6−7)²=1",
+          "(9−7)²=4",
+          "(12−7)²=25"
+        ],
+        [
+          2,
+          4,
+          5,
+          "(0−5)²=25",
+          "(4−5)²=1",
+          "(6−5)²=1",
+          "(8−5)²=9"
+        ],
+        [
+          3,
+          5,
+          6,
+          "(0−6)²=36",
+          "(5−6)²=1",
+          "(7.5−6)²=2.25",
+          "(10−6)²=16"
+        ],
+        [
+          4,
+          6,
+          6,
+          "(0−6)²=36",
+          "(6−6)²=0",
+          "(9−6)²=9",
+          "(12−6)²=36"
+        ],
+        [
+          5,
+          8,
+          9,
+          "(0−9)²=81",
+          "(8−9)²=1",
+          "(12−9)²=9",
+          "(16−9)²=49"
+        ],
+        [
+          6,
+          10,
+          8,
+          "(0−8)²=64",
+          "(10−8)²=4",
+          "(15−8)²=49",
+          "(20−8)²=144"
+        ],
+        [
+          7,
+          8,
+          9,
+          "(0−9)²=81",
+          "(8−9)²=1",
+          "(12−9)²=9",
+          "(16−9)²=49"
+        ],
+        [
+          "误差平方和",
+          "—",
+          "—",
+          372,
+          9,
+          83.25,
+          328
+        ],
+        [
+          "代价（除以 14）",
+          "—",
+          "—",
+          "26.5714",
+          "0.6429",
+          "5.9464",
+          "23.4286"
+        ]
+      ]
+    ]
+  ],
+  "23-s-q3a": [
+    [
+      "根节点。从题表中数出病例号。",
+      [
+        "分组",
+        "急诊病例号",
+        "非急诊病例号",
+        "组权重",
+        "组熵",
+        "组权重×组熵"
+      ],
+      [
+        [
+          "全部病例",
+          "1、3、6",
+          "2、4、5、7",
+          "7/7",
+          "0.9852",
+          "0.9852"
+        ]
+      ]
+    ]
+  ],
+  "23-s-q3b": [
+    [
+      "按受伤程度分组。从题表中数出病例号。",
+      [
+        "分组",
+        "急诊病例号",
+        "非急诊病例号",
+        "组权重",
+        "组熵",
+        "组权重×组熵"
+      ],
+      [
+        [
+          "Serious",
+          "1",
+          "7",
+          "2/7",
+          "1",
+          "0.2857"
+        ],
+        [
+          "Moderate",
+          "6",
+          "4",
+          "2/7",
+          "1",
+          "0.2857"
+        ],
+        [
+          "Light",
+          "3",
+          "2、5",
+          "3/7",
+          "0.9183",
+          "0.3936"
+        ]
+      ]
+    ]
+  ],
+  "23-s-q3d": [
+    [
+      "按受伤程度分组。从题表中数出病例号。",
+      [
+        "分组",
+        "急诊病例号",
+        "非急诊病例号",
+        "组权重",
+        "组熵",
+        "组权重×组熵"
+      ],
+      [
+        [
+          "Serious",
+          "1",
+          "7",
+          "2/7",
+          "1",
+          "0.2857"
+        ],
+        [
+          "Moderate",
+          "6",
+          "4",
+          "2/7",
+          "1",
+          "0.2857"
+        ],
+        [
+          "Light",
+          "3",
+          "2、5",
+          "3/7",
+          "0.9183",
+          "0.3936"
+        ]
+      ]
+    ],
+    [
+      "按病毒感染分组。从题表中数出病例号。",
+      [
+        "分组",
+        "急诊病例号",
+        "非急诊病例号",
+        "组权重",
+        "组熵",
+        "组权重×组熵"
+      ],
+      [
+        [
+          "No",
+          "1",
+          "2、4、5",
+          "4/7",
+          "0.8113",
+          "0.4636"
+        ],
+        [
+          "Yes",
+          "3、6",
+          "7",
+          "3/7",
+          "0.9183",
+          "0.3936"
+        ]
+      ]
+    ]
+  ],
+  "23-s-q3c": [
+    [
+      "按病毒感染分组。从题表中数出病例号。",
+      [
+        "分组",
+        "急诊病例号",
+        "非急诊病例号",
+        "组权重",
+        "组熵",
+        "组权重×组熵"
+      ],
+      [
+        [
+          "No",
+          "1",
+          "2、4、5",
+          "4/7",
+          "0.8113",
+          "0.4636"
+        ],
+        [
+          "Yes",
+          "3、6",
+          "7",
+          "3/7",
+          "0.9183",
+          "0.3936"
+        ]
+      ]
+    ]
+  ],
+  "23-s-q5a": [
+    [
+      "放大到 8500 个地区，可以用整数频数数一遍。",
+      [
+        "是否真有火",
+        "地区数",
+        "发警报",
+        "没发警报"
+      ],
+      [
+        [
+          "有火",
+          100,
+          94,
+          6
+        ],
+        [
+          "无火",
+          8400,
+          756,
+          7644
+        ],
+        [
+          "合计",
+          8500,
+          850,
+          7650
+        ]
+      ]
+    ]
+  ],
+  "23-s-q5b": [
+    [
+      "放大到 8500 个地区，可以用整数频数数一遍。",
+      [
+        "是否真有火",
+        "地区数",
+        "发警报",
+        "没发警报"
+      ],
+      [
+        [
+          "有火",
+          100,
+          94,
+          6
+        ],
+        [
+          "无火",
+          8400,
+          756,
+          7644
+        ],
+        [
+          "合计",
+          8500,
+          850,
+          7650
+        ]
+      ]
+    ]
+  ],
+  "23-s-q5c": [
+    [
+      "先按是否有野火分组，再分别到各组里数三个条件。",
+      [
+        "类别",
+        "先验",
+        "严重风暴的实例",
+        "无闪电的实例",
+        "人数过多的实例"
+      ],
+      [
+        [
+          "Yes",
+          "3/7",
+          "1、3（2/3）",
+          "1（1/3）",
+          "5（1/3）"
+        ],
+        [
+          "No",
+          "4/7",
+          "4（1/4）",
+          "4、6（2/4）",
+          "6（1/4）"
+        ]
+      ]
+    ]
+  ],
+  "25-1-q4": [
+    [
+      "另造一张小表，演示读错行会发生什么。这个例子只为解释代码。",
+      [
+        "角色",
+        "具体数值",
+        "本步用途"
+      ],
+      [
+        [
+          "出发状态 state=1",
+          "Q[1,:]=[2,1]",
+          "刚执行右移，旧值取右列的 1。"
+        ],
+        [
+          "后继状态 next_state=2",
+          "Q[2,:]=[3,6]",
+          "这步真正到达状态 2，后续应读该行最大 6。"
+        ],
+        [
+          "正确目标",
+          "r=1，γ=.9",
+          "1+.9×6=6.4，向这个数修正旧格。"
+        ],
+        [
+          "误读出发状态的目标",
+          "用错最大值 2",
+          "1+.9×2=2.8，学习信号变小。"
+        ],
+        [
+          "写回",
+          "只更新 Q[1,右]",
+          "若 α=.1，正确写成 1+.1×(6.4−1)=1.54。"
+        ]
+      ]
+    ]
+  ],
+  "25-2-q4": [
+    [
+      "另造一张小表，演示读错行会发生什么。这个例子只为解释代码。",
+      [
+        "角色",
+        "具体数值",
+        "本步用途"
+      ],
+      [
+        [
+          "出发状态 state=1",
+          "Q[1,:]=[2,1]",
+          "刚执行右移，旧值取右列的 1。"
+        ],
+        [
+          "后继状态 next_state=2",
+          "Q[2,:]=[3,6]",
+          "这步真正到达状态 2，后续应读该行最大 6。"
+        ],
+        [
+          "正确目标",
+          "r=1，γ=.9",
+          "1+.9×6=6.4，向这个数修正旧格。"
+        ],
+        [
+          "误读出发状态的目标",
+          "用错最大值 2",
+          "1+.9×2=2.8，学习信号变小。"
+        ],
+        [
+          "写回",
+          "只更新 Q[1,右]",
+          "若 α=.1，正确写成 1+.1×(6.4−1)=1.54。"
+        ]
+      ]
+    ]
+  ],
+  "24-2-q5": [
+    [
+      "抄表时注意：本次只改左侧的出发格。",
+      [
+        "步",
+        "旧 V(出发)",
+        "即时奖",
+        "所用后继值",
+        "目标",
+        "出发格新值"
+      ],
+      [
+        [
+          "0→1",
+          0,
+          -1,
+          0,
+          "−1+.9×0=−1",
+          "−.70"
+        ],
+        [
+          "1→2",
+          0,
+          -1,
+          0,
+          "−1+.9×0=−1",
+          "−.70"
+        ],
+        [
+          "2→3（保留题给 V(3)）",
+          0,
+          10,
+          10,
+          "10+.9×10=19",
+          "13.30"
+        ],
+        [
+          "2→3（若终点续值设 0）",
+          0,
+          10,
+          0,
+          "10+.9×0=10",
+          "7.00"
+        ]
+      ]
+    ]
+  ],
+  "24-1-q6.1.2": [
+    [
+      "同一个样本、同一个原始分，两种训练算法在哪一步分开？",
+      [
+        "计算",
+        "感知机",
+        "Adaline"
+      ],
+      [
+        [
+          "原始分 z",
+          ".5×2+(−.5)×(−1)=1.5",
+          ".5×2+(−.5)×(−1)=1.5"
+        ],
+        [
+          "前向分类",
+          "+1",
+          "+1"
+        ],
+        [
+          "用于训练的误差",
+          "1−1=0",
+          "1−1.5=−.5"
+        ],
+        [
+          "Δw₁",
+          "0",
+          ".1×(−.5)×2=−.10"
+        ],
+        [
+          "Δw₂",
+          "0",
+          ".1×(−.5)×(−1)=+.05"
+        ],
+        [
+          "Δb",
+          "0",
+          ".1×(−.5)=−.05"
+        ],
+        [
+          "最后 w、b",
+          "(.5,−.5)，0",
+          "(.4,−.45)，−.05"
+        ]
+      ]
+    ]
+  ],
+  "24-1-q6.2.1": [
+    [
+      "同一个样本、同一个原始分，两种训练算法在哪一步分开？",
+      [
+        "计算",
+        "感知机",
+        "Adaline"
+      ],
+      [
+        [
+          "原始分 z",
+          ".5×2+(−.5)×(−1)=1.5",
+          ".5×2+(−.5)×(−1)=1.5"
+        ],
+        [
+          "前向分类",
+          "+1",
+          "+1"
+        ],
+        [
+          "用于训练的误差",
+          "1−1=0",
+          "1−1.5=−.5"
+        ],
+        [
+          "Δw₁",
+          "0",
+          ".1×(−.5)×2=−.10"
+        ],
+        [
+          "Δw₂",
+          "0",
+          ".1×(−.5)×(−1)=+.05"
+        ],
+        [
+          "Δb",
+          "0",
+          ".1×(−.5)=−.05"
+        ],
+        [
+          "最后 w、b",
+          "(.5,−.5)，0",
+          "(.4,−.45)，−.05"
+        ]
+      ]
+    ]
+  ],
+  "24-1-q6.2.2": [
+    [
+      "同一个样本、同一个原始分，两种训练算法在哪一步分开？",
+      [
+        "计算",
+        "感知机",
+        "Adaline"
+      ],
+      [
+        [
+          "原始分 z",
+          ".5×2+(−.5)×(−1)=1.5",
+          ".5×2+(−.5)×(−1)=1.5"
+        ],
+        [
+          "前向分类",
+          "+1",
+          "+1"
+        ],
+        [
+          "用于训练的误差",
+          "1−1=0",
+          "1−1.5=−.5"
+        ],
+        [
+          "Δw₁",
+          "0",
+          ".1×(−.5)×2=−.10"
+        ],
+        [
+          "Δw₂",
+          "0",
+          ".1×(−.5)×(−1)=+.05"
+        ],
+        [
+          "Δb",
+          "0",
+          ".1×(−.5)=−.05"
+        ],
+        [
+          "最后 w、b",
+          "(.5,−.5)，0",
+          "(.4,−.45)，−.05"
+        ]
+      ]
+    ]
+  ],
+  "24-2-q6.1.2": [
+    [
+      "用标签乘分数后，正类和负类可使用同一个判定尺度。",
+      [
+        "真实 y",
+        "模型分 f",
+        "y×f",
+        "最小 ξ",
+        "位置"
+      ],
+      [
+        [
+          1,
+          1.3,
+          1.3,
+          0,
+          "正确侧、在间隔外"
+        ],
+        [
+          -1,
+          -0.6,
+          0.6,
+          0.4,
+          "正确侧、但进了间隔"
+        ],
+        [
+          1,
+          0,
+          0,
+          1,
+          "正好在决策边界"
+        ],
+        [
+          1,
+          -0.2,
+          -0.2,
+          1.2,
+          "落在错误一侧"
+        ]
+      ]
+    ]
+  ],
+  "23-s-q4a": [
+    [
+      "下一层每行与这四个位置一一相乘。",
+      [
+        "输入向量的位置",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      [
+        [
+          "数值",
+          1,
+          45,
+          36,
+          57
+        ],
+        [
+          "来源",
+          "常数偏置",
+          "特征 1",
+          "特征 2",
+          "特征 3"
+        ]
+      ]
+    ]
+  ],
+  "23-s-q4b": [
+    [
+      "权重乘输入。每行的四项加起来才得到该神经元的一个 z。",
+      [
+        "神经元",
+        "偏置",
+        "乘 45",
+        "乘 36",
+        "乘 57",
+        "加总"
+      ],
+      [
+        [
+          1,
+          6,
+          "−2×45=−90",
+          "−16×36=−576",
+          "12×57=684",
+          24
+        ],
+        [
+          2,
+          -5,
+          "3×45=135",
+          "10×36=360",
+          "−7×57=−399",
+          91
+        ]
+      ]
+    ]
+  ],
+  "23-s-q4c": [
+    [
+      "区分净输入 z、激活值以及下一层看到的数。",
+      [
+        "位置",
+        "原始分 z",
+        "做的事",
+        "下一层用的数"
+      ],
+      [
+        [
+          "偏置位置",
+          "—",
+          "固定填 1",
+          1
+        ],
+        [
+          "神经元 1",
+          24,
+          "σ(24)=1/(1+e⁻²⁴)",
+          "≈1"
+        ],
+        [
+          "神经元 2",
+          91,
+          "σ(91)=1/(1+e⁻⁹¹)",
+          "≈1"
+        ]
+      ]
+    ]
+  ],
+  "23-s-q4d": [
+    [
+      "第二层的输入是上一层激活值，包括偏置常数 1。",
+      [
+        "单元",
+        "偏置贡献",
+        "来自第一单元",
+        "来自第二单元",
+        "净输入"
+      ],
+      [
+        [
+          1,
+          -31,
+          "14×σ(24)≈14",
+          "21×σ(91)≈21",
+          "−31+14+21≈4"
+        ],
+        [
+          2,
+          -9,
+          "4×σ(24)≈4",
+          "8×σ(91)≈8",
+          "−9+4+8≈3"
+        ]
+      ]
+    ]
+  ],
+  "23-s-q4e": [
+    [
+      "激活以后，再补 1 才能交给输出层。",
+      [
+        "下标位置",
+        "从哪里来",
+        "代入得到"
+      ],
+      [
+        [
+          1,
+          "常数偏置",
+          1
+        ],
+        [
+          2,
+          "σ(4)",
+          "1/(1+.018316)≈.982014"
+        ],
+        [
+          3,
+          "σ(3)",
+          "1/(1+.049787)≈.952574"
+        ]
+      ]
+    ]
+  ],
+  "23-s-q4f": [
+    [
+      "输出层只有一行，三项贡献按正负号加起来。",
+      [
+        "来源",
+        "活化值",
+        "权重",
+        "贡献"
+      ],
+      [
+        [
+          "偏置",
+          1,
+          3,
+          3
+        ],
+        [
+          "隐藏单元 1",
+          ".982014",
+          -6,
+          "≈−5.892084"
+        ],
+        [
+          "隐藏单元 2",
+          ".952574",
+          5,
+          "≈4.762870"
+        ],
+        [
+          "求和",
+          "—",
+          "—",
+          "≈1.870786"
+        ]
+      ]
+    ]
+  ],
+  "23-s-q4g": [
+    [
+      "把原始分转成概率的四个小步骤。",
+      [
+        "量",
+        "数值"
+      ],
+      [
+        [
+          "原始分 z",
+          "≈1.8708"
+        ],
+        [
+          "e⁻ᶻ",
+          "≈.1540"
+        ],
+        [
+          "1+e⁻ᶻ",
+          "≈1.1540"
+        ],
+        [
+          "1/(1+e⁻ᶻ)",
+          "≈.8665"
+        ]
+      ]
+    ]
+  ],
+  "23-s-q4h": [
+    [
+      "前向计算里的三个结果各有用途。",
+      [
+        "结果",
+        "数值",
+        "回答什么"
+      ],
+      [
+        [
+          "原始分 z",
+          "≈1.8708",
+          "加权求和得到多少"
+        ],
+        [
+          "输出概率",
+          "≈.8665",
+          "模型估计有人有多可能"
+        ],
+        [
+          "最后分类",
+          "1",
+          "概率超过 .5，预测有人"
+        ]
+      ]
+    ]
+  ],
+  "20-1-a.1.2": [
+    [
+      "把 400 篇文档按「是否相关」和「是否返回」放进四格。",
+      [
+        "实际情况",
+        "已返回",
+        "未返回",
+        "合计"
+      ],
+      [
+        [
+          "相关（正）",
+          6,
+          38,
+          44
+        ],
+        [
+          "不相关（负）",
+          4,
+          352,
+          356
+        ],
+        [
+          "合计",
+          10,
+          390,
+          400
+        ]
+      ]
+    ]
+  ]
+};
 const writtenExplanations = {
   "25-1-q3": [
     "把图想成房间和门。BFS 一圈一圈向外找，每穿过一扇门算一步。frontier 是排队等着处理的房间，distances 记第一次找到它用了几步。",
@@ -2483,17 +5511,49 @@ const writtenCode={
   '20-1-b.4':['from sklearn.ensemble import VotingClassifier','','ensemble = VotingClassifier(','    estimators=[("tree", tree), ("lr", logistic), ("knn", knn)],','    voting="hard",',')'],
   '20-1-b.5':['from sklearn.metrics import f1_score','','for name, estimator in models.items():','    estimator.fit(X_train, y_train)','    predicted = estimator.predict(X_test)','    print(name, f1_score(y_test, predicted, pos_label="spam"))'],
 };
+function answerList(steps){
+  return '<ol>'+steps.map(step=>'<li>'+bankEscape(step)+'</li>').join('')+'</ol>';
+}
+function answerTables(id){
+  return (answerWorksheets[id]||[]).map(([caption,headers,rows])=>
+    '<div class="answer-table-scroll" tabindex="0" role="region" aria-label="'+bankEscape(caption)+'"><table class="demo-table answer-table"><caption>'+
+    bankEscape(caption)+'</caption><thead><tr>'+headers.map(header=>'<th scope="col">'+bankEscape(header)+'</th>').join('')+
+    '</tr></thead><tbody>'+rows.map(([first,...rest])=>'<tr><th scope="row">'+bankEscape(first)+'</th>'+
+      rest.map(value=>'<td>'+bankEscape(value)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+  ).join('');
+}
+function answerTerms(topics){
+  const items=topics.map(id=>{
+    const [meaning,example]=answerFoundations[id];
+    return '<div><h5>'+bankEscape(topicLabel(id))+'</h5><p>'+bankEscape(meaning)+'</p><p><strong>用小例子想</strong> '+bankEscape(example)+'</p></div>';
+  }).join('');
+  return items?'<details class="answer-foundations"><summary>看不懂术语？先补这几个概念</summary>'+items+'</details>':'';
+}
 function examAnswer(q){
   const detail=writtenExplanations[q.id];
-  const result='<ol>'+q.steps.map(step=>'<li>'+bankEscape(step)+'</li>').join('')+'</ol>';
-  if(!detail)return '<details class="paper-answer"><summary>查看参考答案与解析</summary>'+result+'</details>';
+  const result=answerList(q.steps);
+  const open='<details class="paper-answer"><summary>查看参考答案与解析</summary><div class="worked-answer">';
+  if(!detail){
+    return open+'<h4>参考答案与理由</h4>'+result+answerTerms(q.topics)+'</div></details>';
+  }
   const [idea,steps,tip]=detail;
   const code=writtenCode[q.id];
-  return '<details class="paper-answer"><summary>查看参考答案与解析</summary><div class="worked-answer">'+
-    '<h4>先把题读懂</h4><p>'+bankEscape(idea)+'</p><h4>一步步做</h4><ol>'+
-    steps.map(step=>'<li>'+bankEscape(step)+'</li>').join('')+'</ol>'+
+  const note=answerWhy[q.id];
+  return open+'<h4>先把题读懂</h4><p>'+bankEscape(idea)+'</p>'+
+    answerTerms(q.topics)+'<h4>一步步做</h4>'+answerList(steps)+
+    answerTables(q.id)+
     (code?pythonBlock(code.join('\n'),'Python · 答案代码'):'')+
-    '<h4>考场写法</h4>'+result+'<p class="answer-tip"><strong>容易丢分的地方</strong> '+bankEscape(tip)+'</p></div></details>';
+    (note?'<h4>'+bankEscape(note[0])+'</h4><p>'+bankEscape(note[1])+'</p>':'')+
+    '<p class="answer-tip"><strong>容易丢分的地方</strong> '+bankEscape(tip)+'</p>'+
+    '<h4>考场速写</h4>'+result+
+    '<details class="answer-english"><summary>查看英文参考作答</summary><p lang="en">'+bankEscape(answerEnglish[q.id])+'</p></details></div></details>';
+}
+function originalAnswer(card,q){
+  return '<details class="paper-answer"><summary>查看参考答案与解析</summary><div class="worked-answer">'+
+    '<h4>先理解考点</h4><p>'+bankEscape(answerFoundations[card.id][0])+'</p>'+
+    '<h4>这道题的解法</h4>'+answerList(answerPractice[q.id])+
+    '<h4>最后写什么</h4><p>'+bankEscape(q.answer)+'</p><p>'+
+    pageLink('lab/'+routeToken(card.id),'看这个知识点的逐步演示','study-link')+'</p></div></details>';
 }
 function questionContext(q){
   const data=questionConditions[q.condition];
