@@ -844,7 +844,7 @@ function bankDirectory() {
   const query=bankSearch.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
   const cards=bankCards.filter(card=>{
     const topic=topics[topicIndex(card.id)];
-    const text=[card.id,card.name,bankChapters[card.chapter-1],...topic.slice(3,6),...card.questions.flatMap(q=>[q.zh,q.en])].join(' ').toLocaleLowerCase();
+    const text=[card.id,card.name,bankChapters[card.chapter-1],...topic.slice(3,6),lessons[card.id][2],...card.questions.flatMap(q=>[q.zh,q.en])].join(' ').toLocaleLowerCase();
     return (!chapterScope||card.chapter===chapterScope) && query.every(word=>text.includes(word));
   });
   $('bank-directory').innerHTML=cards.length?bankChapters.map((chapter,i)=>{
