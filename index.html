@@ -251,6 +251,23 @@ h2{font-size:1.3rem}
 .bank-topic-row .question-count strong{font-size:.98rem}
 @media(max-width:1050px){.chapter-overview,#bank-directory{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.chapter-overview,#bank-directory{grid-template-columns:1fr}}
+
+/* Columns pack cards of different heights without shared row gaps. */
+.chapter-overview,#bank-directory{display:block;column-count:3;column-gap:.85rem}
+.chapter-overview>.overview-card,#bank-directory>.bank-chapter{
+  display:inline-block;width:100%;vertical-align:top;break-inside:avoid;margin:0 0 .85rem
+}
+#bank-directory .written-entry{padding:.85rem .95rem}
+.written-entry .overview-heading{align-items:center}
+.written-entry .overview-description{margin:.45rem 0 .65rem}
+#bank-directory>.panel[role=status]{column-span:all}
+.written-filters{display:flex;align-items:end;gap:.6rem 1rem;flex-wrap:wrap}
+.written-filters>label:first-child{flex:1;min-width:min(15rem,100%)}
+.written-filters>label{display:grid;gap:.2rem}
+.written-filters .check{display:inline-flex;margin-block:.45rem}
+.written-section .bank-row{margin-top:.45rem}
+@media(max-width:1050px){.chapter-overview,#bank-directory{column-count:2}}
+@media(max-width:680px){.chapter-overview,#bank-directory{column-count:1}}
 </style>
 </head>
 <body>
@@ -904,6 +921,10 @@ function openBank(topic='') {
   navigation(4);
 }
 function bank() {
+  if(bankTopic==='written'){
+    const ref=writtenQuestions.find(({q})=>q.id===bankRealId);
+    return ref?renderBankReal(ref.paper,ref.q,'written'):renderWrittenBank();
+  }
   const card=bankCards.find(item=>item.id===bankTopic);
   if(card && bankRealId){
     const ref=realQuestionsFor(card.id).find(({q})=>q.id===bankRealId);
@@ -945,6 +966,7 @@ function bankDirectory() {
     const text=[card.id,card.name,bankChapters[card.chapter-1],...topic.slice(3,6),lessons[card.id][2],...card.questions.flatMap(q=>[q.zh,q.en]),...realQuestionsFor(card.id).flatMap(({q})=>[q.en,q.zh,q.label])].join(' ').toLocaleLowerCase();
     return (!chapterScope||card.chapter===chapterScope) && query.every(word=>text.includes(word));
   });
+  const writtenCard=!chapterScope&&!query.length?writtenEntryCard():'';
   $('bank-directory').innerHTML=cards.length?bankChapters.map((chapter,i)=>{
     const entries=cards.filter(card=>card.chapter===i+1);
     return entries.length?'<details class="panel bank-chapter" open><summary><span class="bank-chapter-copy"><strong>'+chapter+
@@ -957,7 +979,7 @@ function bankDirectory() {
           questionCountBadge(real+original)+'</button>';
       }).join('')+
       '</div></details>':'';
-  }).join(''):'<p class="panel" role="status">没有找到相关知识点。试试算法英文缩写或更短的关键词。</p>';
+  }).join('')+writtenCard:'<p class="panel" role="status">没有找到相关知识点。试试算法英文缩写或更短的关键词。</p>';
 }
 function bankFiltered(card) {
   return bankFilter==='todo'?card.questions.filter(q=>bankPrefs.checked[q.id]!==true):card.questions;
@@ -1041,7 +1063,8 @@ const individualQuestions = {"25-1": [{"id": "25-1-q1.1", "label": "Q1.1", "grou
 const questionConditions = {"bfs1": {"zh": "", "en": "", "code": "import collections\ndef bfs_distances(graph, start_node):\n    frontier = collections.deque([start_node])\n    explored_set = {start_node}\n    distances = {start_node: 0}\n    while frontier:\n        current = # --- BLANK 1 ---\n        for neighbor in graph.get(current, []):\n            if neighbor not in explored_set:\n                explored_set.add(neighbor)\n                distances[neighbor] = # --- BLANK 2 ---\n                # --- BLANK 3 ---\n    return distances\n\nexample_graph = {'A':['B','C'], 'B':['A','D'], 'C':['A','D'], 'D':[]}\n# Expected: {'A':0, 'B':1, 'C':1, 'D':2}"}, "bfs2": {"zh": "", "en": "", "code": "import collections\ndef bfs_graph_search(graph, start_node, goal_node):\n    frontier = collections.deque([start_node])\n    explored_set = set()\n    while frontier:\n        current_path = # --- BLANK 1 ---\n        current_node = current_path[-1]\n        if current_node == goal_node:\n            return current_path\n        if current_node not in explored_set:\n            # --- BLANK 2 ---\n            if current_node in graph:\n                for neighbor in graph[current_node]:\n                    new_path = current_path + neighbor\n                    # --- BLANK 3 ---\n    return None\n\nexample_graph = {'S':['A','B'], 'A':['S','C'], 'B':['G'], 'C':['G'], 'G':[]}\n# Start: S, goal: G; expected path: SBG"}, "qcode1": {"zh": "状态 0–4，起点 0，终点 4，惩罚点 2。动作 0 向左、1 向右。到终点得 +10，到惩罚点得 −5，其他步 −1。α=.1，γ=.9，ε=.1。", "en": "States 0–4; start 0, goal 4, pit 2. Actions are left (0) and right (1). Entering the goal earns +10, entering the pit −5, other steps −1. α=.1, γ=.9, ε=.1.", "code": "def step(state, action):\n    if state in TERMINAL_STATES:\n        return state, 0\n    next_state = max(0, state - 1) if action == 0 else min(4, state + 1)\n    reward = 10 if next_state == 4 else -5 if next_state == 2 else -1\n    return next_state, reward\n\nnext_state, reward = step(state, action)\nmax_next_q = np.max(q_table[state, :])\ntd_target = reward + DISCOUNT_FACTOR * max_next_q\ntd_error = td_target - q_table[state, action]\nq_table[state, action] += LEARNING_RATE * td_error\nstate = next_state\nif state in TERMINAL_STATES:\n    done = True"}, "qcode2": {"zh": "状态 0–3，起点 0，终点 3，惩罚点 2。到达终点奖 +10，到达 2 奖 −5，其余 −1。α=.1，γ=.9，ε=.1。", "en": "States 0–3; start 0, terminal 3, penalty 2. Reward on entry is +10 at 3, −5 at 2, and −1 otherwise. α=.1, γ=.9, ε=.1.", "code": "def get_next_state_reward(state, action):\n    if state == 3:\n        return state, 0\n    if state == 0:\n        next_state = 2 if action == 0 else 1\n    elif state == 1:\n        next_state = 0 if action == 0 else 3\n    elif state == 2:\n        next_state = 1 if action == 0 else 3\n    else:\n        next_state = state\n    reward = 10 if next_state == 3 else -5 if next_state == 2 else -1\n    return next_state, reward\n\nnext_state, reward = get_next_state_reward(state, action)\nmax_next_q = np.max(q_table[next_state, :])\ntd_target = reward + DISCOUNT_FACTOR * max_next_q\ntd_error = td_target - q_table[state, action]\nq_table[state, action] = q_table[state, action] + LEARNING_RATE * td_error\nstate = next_state\nif state in TERMINAL_STATES:\n    is_done = True"}, "q25": {"zh": "γ=.8、α=.5，初始 Q=0，S3 终止且 Q 保持 0。各转移见表。", "en": "γ=.8, α=.5. All Q-values start at zero, and terminal S3 remains zero.", "table": {"headers": ["s", "a", "s′", "r"], "rows": [["S0", "A0", "S1", 3], ["S0", "A1", "S2", 5], ["S1", "A0", "S3", 10], ["S1", "A1", "S3", 4], ["S2", "A0", "S1", 1], ["S2", "A1", "S3", 4]]}}, "bell25": {"zh": "γ=.9；旧 Vₖ(S0)=5、Vₖ(S1)=8、Vₖ(S2)=0。S2 终止。π(S0)=A、π(S1)=B。", "en": "γ=.9; previous values Vₖ(S0)=5, Vₖ(S1)=8, Vₖ(S2)=0. S2 is terminal; π(S0)=A and π(S1)=B.", "table": {"headers": ["s", "a", "s′", "P", "r"], "rows": [["S0", "A", "S1", 0.8, -1], ["S0", "A", "S0", 0.2, -1], ["S0", "B", "S2", 0.7, 10], ["S0", "B", "S1", 0.3, -1], ["S1", "A", "S0", 0.6, -1], ["S1", "A", "S1", 0.4, -1], ["S1", "B", "S2", 0.9, 10], ["S1", "B", "S0", 0.1, -1]]}}, "knn25": {"zh": "", "en": "", "table": {"headers": ["样本 / Point", "x₁", "x₂", "类别 / Class"], "rows": [["P1", 2, 3, "A"], ["P2", 4, 5, "A"], ["P3", 1, 6, "B"], ["P4", 5, 2, "B"], ["P5", 3, 4, "A"], ["P6", 6, 4, "B"]]}}, "astarcode": {"zh": "", "en": "", "code": "def aStarTsa(stateSpaceGraph, h, startState, goalState):\n    frontier = []\n    heappush(frontier, (h[startState], startState))\n    while frontier:\n        node = heappop(frontier)\n        if node[1].endswith(goalState):\n            return node\n        print('Exploring:', node[1][-1], 'at cost', node[0])\n        # YOUR CODE HERE"}, "astar24": {"zh": "", "en": "", "code": "graph = {'S': [(3,'a'),(2,'d'),(10,'G')], 'a': [(5,'b')],\n         'd': [(1,'b'),(3,'e')], 'G': [], 'b': [(4,'e'),(2,'c')],\n         'e': [(3,'G')], 'c': [(4,'G')]}\nh = {'S':7, 'a':4, 'b':4, 'c':2, 'd':5, 'e':4, 'G':0}"}, "knn24": {"zh": "查询 P7：37 岁、收入 75K。", "en": "Query P7: age 37; income 75K.", "table": {"headers": ["样本 / Person", "年龄 / Age", "收入 / Income (K)", "购买 / Purchase"], "rows": [["P1", 25, 55, "No"], ["P2", 30, 60, "No"], ["P3", 35, 70, "Yes"], ["P4", 40, 80, "Yes"], ["P5", 45, 90, "No"], ["P6", 50, 90, "Yes"]]}}, "q24": {"zh": "α=.5、γ=.9，非终点初始 Q=1，S3 为终点。", "en": "α=.5, γ=.9, initial Q=1; S3 is terminal.", "table": {"headers": ["s", "a", "s′", "P", "r"], "rows": [["S0", "A0", "S1", 1, 4], ["S0", "A1", "S2", 1, 2], ["S1", "A0", "S3", 0.7, 8], ["S1", "A0", "S0", 0.3, 1], ["S1", "A1", "S3", 1, 5], ["S2", "A0", "S3", 1, 6], ["S2", "A1", "S1", 0.5, 3], ["S2", "A1", "S3", 0.5, 7]]}}, "q23": {"zh": "γ=.9，初始 Q=0，题面未给 α。S2 终止。", "en": "γ=.9, initial Q=0, S2 terminal. The paper does not specify α.", "table": {"headers": ["s", "a", "s′", "P", "r"], "rows": [["S0", "A0", "S1", 1, 5], ["S0", "A1", "S1", 1, 3], ["S1", "A0", "S0", 0.8, 2], ["S1", "A0", "S2", 0.2, 10], ["S1", "A1", "S2", 1, 1]]}}, "search23": {"zh": "起点 S，目标 G、H、I，目标为 G, H, I。所有边均可双向通行。", "en": "Start S; goals G, H, I. Each edge can be traversed in either direction.", "table": {"headers": ["边 / Edge", "成本 / Cost", "h(左 / left)", "h(右 / right)"], "rows": [["A ↔ B", 1, 2, 2], ["A ↔ G", 7, 2, 0], ["A ↔ S", 2, 2, 3], ["B ↔ S", 2, 2, 3], ["S ↔ C", 3, 3, 2], ["C ↔ I", 2, 2, 0], ["S ↔ I", 4, 3, 0], ["S ↔ D", 2, 3, 2], ["D ↔ I", 3, 2, 0], ["D ↔ H", 2, 2, 0], ["I ↔ E", 1, 0, 1], ["E ↔ H", 2, 1, 0]]}}, "search24": {"zh": "起点 S，目标 E、G，目标为 E, G。所有边均可双向通行。", "en": "Start S; goals E, G. Each edge can be traversed in either direction.", "table": {"headers": ["边 / Edge", "成本 / Cost", "h(左 / left)", "h(右 / right)"], "rows": [["D ↔ A", 1, 2, 3], ["D ↔ E", 2, 2, 0], ["D ↔ C", 1, 2, 2], ["A ↔ C", 1, 3, 2], ["A ↔ S", 1, 3, 4], ["E ↔ C", 3, 0, 2], ["C ↔ B", 1, 2, 2], ["S ↔ B", 2, 4, 2], ["S ↔ F", 4, 4, 1], ["F ↔ G", 1, 1, 0], ["B ↔ F", 2, 2, 1]]}}, "ac23": {"zh": "", "en": "", "code": "from collections import deque\ndef solve(prob):\n    queue = deque((fr,to) for fr in prob['v'] for to in prob['v'] if fr != to)\n    while queue:\n        fr,to = queue.popleft()\n        if helper(prob, fr, to):\n            if not prob['d'][fr]:\n                return False\n            for x in prob['v']:\n                if x != fr and x != to:\n                    queue.append((x,fr))\n    return True\n\ndef helper(prob, fr, to):\n    removed = [x for x in prob['d'][fr]\n               if not any(prob['c'](fr,x,to,y) for y in prob['d'][to])]\n    for x in removed:\n        prob['d'][fr].remove(x)\n    return bool(removed)\n\nprob = {'v':['A','B','C'], 'd':{'A':[3],'B':[1,2,3,4,5],'C':[2]},\n        'c': lambda X,x,Y,y: x != y}\nprint(prob['d'])\nsolve(prob)\nprint(prob['d'])"}, "grid24": {"zh": "原计划方向概率 .8，左、右偏各 .1。撞墙留原地且 r=−1，普通移动 r=−.1；到 C/F/I 分别 +10/+5/−10。非终点初值 10，终点 0，γ=.9。", "en": "Intended move .8, veer left/right .1 each. A blocked move stays put and earns −1; ordinary moves earn −.1; entering C, F, I earns +10,+5,−10 respectively. Initial values: 10 except terminal 0; γ=.9.", "table": {"headers": ["网格 / Grid", " ", "  "], "rows": [["A", "B", "C"], ["D", "E", "F"], ["G", "H", "I"]]}}, "td24": {"zh": "S=0，G=3。普通移动奖 −1，到终点奖 10；V(0..2)=0，V(3)=10；γ=.9，α=.7，ε=.1。题给实际轨迹为 0→1→2→3。", "en": "S=0, G=3. Ordinary moves earn −1; reaching G earns 10. V(0..2)=0, V(3)=10. γ=.9, α=.7, ε=.1. Observed route: 0→1→2→3."}, "svm24": {"zh": "最小化 ½‖w‖² + CΣξᵢ", "en": "minimize ½‖w‖² + CΣξᵢ"}, "dfs23": {"zh": "", "en": "", "code": "def visit(graph, node, visited):\n    if node not in visited:\n        print(node, end=' ')\n        visited.add(node)\n        for neighbor in graph.get(node, []):\n            visit(graph, neighbor, visited)\n\nedges = [(0,1), (0,2), (1,2), (2,0), (2,4), (2,3), (2,1), (3,3), (4,3)]\n# start_node = 2"}, "svc23": {"zh": "", "en": "", "code": "iris = datasets.load_iris()\nX_train, X_test, y_train, y_test = train_test_split(\n    iris.data, iris.target, test_size=.2, random_state=42)\nsc = StandardScaler()\nX_train = sc.fit_transform(X_train)\nX_test = sc.transform(X_test)\nclf = svm.SVC(kernel='linear', C=1.0, random_state=42)\nclf.fit(X_train, y_train)\ny_pred = clf.predict(X_test)\nprint(\"Accuracy:\", accuracy_score(y_test, y_pred))"}, "lin23": {"zh": "", "en": "", "table": {"headers": ["工人 / Worker", "练习分数 / x", "装配速度 / y"], "rows": [[1, 6, 7], [2, 4, 5], [3, 5, 6], [4, 6, 6], [5, 8, 9], [6, 10, 8], [7, 8, 9]]}}, "log23": {"zh": "z=−25+1.2x₁+0.5x₂，p=σ(z)。p≥0.5 判为购买（y=1）。", "en": "z=−25+1.2x₁+0.5x₂, p=σ(z). Predict purchase when p≥0.5."}, "id323": {"zh": "", "en": "", "table": {"headers": ["病例 / Patient", "Injury Level", "Virus Infection", "Emergency Level"], "rows": [[1, "Serious", "No", "Urgent"], [2, "Light", "No", "Non-urgent"], [3, "Light", "Yes", "Urgent"], [4, "Moderate", "No", "Non-urgent"], [5, "Light", "No", "Non-urgent"], [6, "Moderate", "Yes", "Urgent"], [7, "Serious", "Yes", "Non-urgent"]]}}, "ann23": {"zh": "输入 (45,36,57)，偏置节点取 1，每层激活用 sigmoid，输出 ≥.5 判 1。", "en": "Input (45,36,57), bias units equal 1, sigmoid activation, output ≥.5 predicts class 1.", "code": "# Each matrix row represents one neuron. Column 1 is the bias weight.\nΘ¹ = [[  6, -2, -16, 12],\n      [ -5,  3,  10, -7]]\nΘ² = [[-31, 14, 21],\n      [ -9,  4,  8]]\nΘ³ = [[  3, -6,  5]]"}, "fire23": {"zh": "85 区中通常有 1 区发生野火；真阳性率 .94，真阴性率 .91。", "en": "A fire occurs in 1 of 85 regions; sensitivity .94, specificity .91."}, "nb23": {"zh": "", "en": "", "table": {"headers": ["实例 / Instance", "Storm", "Lightning", "Camping Groups", "Wildfire"], "rows": [[1, "Severe", "No", "Normal", "Yes"], [2, "Moderate", "Yes", "Normal", "No"], [3, "Severe", "Yes", "None", "Yes"], [4, "Severe", "No", "None", "No"], [5, "Moderate", "Yes", "Excessive", "Yes"], [6, "Light", "No", "Excessive", "No"], [7, "Light", "Yes", "None", "No"]]}}, "vote20": {"zh": "", "en": "", "table": {"headers": ["模型 / Model", "P(+1)", "P(−1)"], "rows": [["A", 0.48, 0.52], ["B", 0.97, 0.03], ["C", 0.49, 0.51]]}}, "sms20": {"zh": "数据集含超过 5,000 条标注短信，每行首列为 ham 或 spam，其余为原始文本。", "en": "Over 5,000 labelled messages; the first field is ham or spam, followed by raw text."}};
 
 const pastPapers=paperFiles.map(([id,name,pages,note])=>({id,name,pages,note,questions:individualQuestions[id]}));
-const realQuestionsFor=topic=>pastPapers.flatMap(paper=>paper.questions.filter(q=>q.topics.includes(topic)).map(q=>({paper,q})));
+const writtenQuestions=pastPapers.flatMap(paper=>paper.questions.filter(q=>q.kind==='作答题').map(q=>({paper,q})));
+const realQuestionsFor=topic=>topic==='written'?writtenQuestions:pastPapers.flatMap(paper=>paper.questions.filter(q=>q.topics.includes(topic)).map(q=>({paper,q})));
 const realCount= pastPapers.reduce((sum,paper)=>sum+paper.questions.length,0);
 let selectedPaper='',selectedRealQuestion='', returnToTopic='';
 function openPaper(id='',question='',topic='') {
@@ -1224,6 +1247,7 @@ let chapterScope=0, sheetChapter=0, labSelection='', activeRoute='', paperSelect
 try{const saved=localStorage.getItem('7404-last-paper'); if(pastPapers.some(p=>p.id===saved))paperSelection=saved;}catch{}
 function routeFor(next) {
   if(next===1)return 'lecture/'+routeToken(topics[current][0]);
+  if(next===4&&bankTopic==='written')return 'bank/written'+(bankRealId?'/'+routeToken(bankRealId):'');
   if(next===4)return 'bank'+(bankTopic?'/topic/'+routeToken(bankTopic)+(bankQuestion?'/'+routeToken(bankQuestion):''):chapterScope?'/chapter/'+chapterScope:'');
   if(next===5)return 'papers'+(selectedPaper?'/'+selectedPaper+(selectedRealQuestion?'/'+selectedRealQuestion+(returnToTopic?'/'+routeToken(returnToTopic):''):''):'');
   if(next===7)return 'lab'+(labSelection?'/'+routeToken(labSelection):'');
@@ -1252,7 +1276,7 @@ function readRoute(){
   }
   if(route==='bank'){
     view=4;
-    const next=arg==='topic'&&topicIndex(key)>=0?key:'';
+    const next=arg==='written'?'written':arg==='topic'&&topicIndex(key)>=0?key:'';
     const filter=bankTopic===next?bankFilter:'all';
     const nextScope=arg==='chapter'&&chapters[+key-1]?+key:0;
     if(nextScope&&nextScope!==chapterScope)bankSearch='';
@@ -1261,7 +1285,8 @@ function readRoute(){
     bankFilter=filter;
     const card=bankCards.find(item=>item.id===next);
     bankQuestion=card?.questions.some(q=>q.id===extra)?extra:'';
-    bankRealId=card&&realQuestionsFor(card.id).some(({q})=>q.id===extra)?extra:'';
+    const realId=arg==='written'?key:extra;
+    bankRealId=next&&realQuestionsFor(next).some(({q})=>q.id===realId)?realId:'';
     bankQueue=bankQuestion?card.questions:[];
   }
   if(route==='papers'){
@@ -1280,7 +1305,7 @@ function readRoute(){
     labSelection=Object.hasOwn(paperDemos,arg)||topicIndex(arg)>=0?arg:'';
     workshopQuestion=key==='question'?extra:'';
     const sourceTopic=key==='question'?origin:key==='from'?extra:'';
-    returnToTopic=topicIndex(sourceTopic)>=0?sourceTopic:'';
+    returnToTopic=sourceTopic==='written'||topicIndex(sourceTopic)>=0?sourceTopic:'';
 
   }
   render();
@@ -1306,11 +1331,12 @@ function overview(){
         '<p class="overview-description">'+data.description+'</p><div class="overview-links">'+pageLink('lecture/'+routeToken(data.starter),'课程稿','study-link')+
         pageLink('bank/chapter/'+chapter,'本章题库','study-link')+pageLink('sheet/'+chapter,'速查表','study-link')+
         data.demos.map(id=>pageLink('lab/'+id,paperDemos[id].name,'study-link experiment-link')).join('')+'</div></article>';
-    }).join('')+'</div>';
+    }).join('')+writtenEntryCard()+'</div>';
 }
 function chapterTabs(page,selected=0) {
   return '<div class="actions chapter-tabs" aria-label="按 PPT 章节切换">'+pageLink(page,'全部章节','study-link',!selected)+
-    bankChapters.map((label,i)=>pageLink(page+(page==='bank'?'/chapter/':'/')+(i+1),label,'study-link',selected===i+1)).join('')+'</div>';
+    bankChapters.map((label,i)=>pageLink(page+(page==='bank'?'/chapter/':'/')+(i+1),label,'study-link',selected===i+1)).join('')+
+    (page==='bank'?pageLink('bank/written','大题专练','study-link',selected==='written'):'')+'</div>';
 }
 function labIndex(){
   if(Object.hasOwn(paperDemos,labSelection)){
@@ -1373,7 +1399,9 @@ function examTopicText(q){
   if(q.group==='Q6')return 'PCA 主成分分析';
   return '往年扩展考点';
 }
-function bankRealPath(topic,q){return 'bank/topic/'+routeToken(topic)+'/'+routeToken(q.id);}
+function bankRealPath(topic,q){
+  return (topic==='written'?'bank/written':'bank/topic/'+routeToken(topic))+'/'+routeToken(q.id);
+}
 function paperPath(paper,q){return 'papers/'+paper.id+(q?'/'+routeToken(q.id):'');}
 function realTitle(q){return q.zh;}
 function paperQuestionButton(paper,q,topic=''){
@@ -1436,14 +1464,17 @@ function questionPaperBody(paper,q,mode){
     (q.demo?pageLink(demoRoute,'运行本题实验','study-link'):'')+'</div></article>';
 }
 function renderBankReal(paper,q,topic){
-  const entries=realQuestionsFor(topic);
+  const practice=topic==='written';
+  const filtered=practice?filteredWrittenQuestions():[];
+  const entries=filtered.some(item=>item.q===q)?filtered:realQuestionsFor(topic);
   const index=entries.findIndex(item=>item.q===q);
   function adjacent(offset,label){
     const item=entries[index+offset];
     return item?pageLink(bankRealPath(topic,item.q),label,'study-link'):'';
   }
   $('screen').innerHTML='<div class="exam-detail"><div class="actions exam-breadcrumb">'+
-    pageLink('bank/chapter/'+lessons[topic][0],'本章题库','study-link')+pageLink('bank/topic/'+routeToken(topic),'返回 '+topicLabel(topic),'study-link')+
+    (practice?pageLink('bank/written','返回大题专练','study-link'):
+      pageLink('bank/chapter/'+lessons[topic][0],'本章题库','study-link')+pageLink('bank/topic/'+routeToken(topic),'返回 '+topicLabel(topic),'study-link'))+
     '<span class="muted">'+(index+1)+' / '+entries.length+' 道真题</span></div>'+
     questionPaperBody(paper,q,'bank')+'<div class="actions">'+adjacent(-1,'上一题')+adjacent(1,'下一题')+'</div></div>';
   bindPaperReader(paper);
@@ -1524,6 +1555,46 @@ function bankTopicList(card) {
     bank();
     $('screen').querySelector('[data-bank-filter="'+bankFilter+'"]')?.focus();
   });
+}
+
+let writtenSearch='', writtenPaper='', writtenUnfinished=false;
+function writtenEntryCard(){
+  return '<article class="overview-card panel bank-chapter written-entry"><div class="overview-heading"><div><h2>大题专练</h2>'+
+    '<p>历年计算、代码与综合作答题</p></div>'+questionCountBadge(writtenQuestions.length)+'</div>'+
+    '<div class="overview-links workshop-links">'+pageLink('bank/written','进入大题专练','study-link')+'</div></article>';
+}
+function filteredWrittenQuestions(){
+  const query=writtenSearch.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+  return writtenQuestions.filter(({paper,q})=>{
+    if(writtenPaper&&paper.id!==writtenPaper)return false;
+    if(writtenUnfinished&&bankPrefs.checked[q.id])return false;
+    const text=[q.label,q.zh,q.en,examTopicText(q),paper.name].join(' ').toLocaleLowerCase();
+    return query.every(word=>text.includes(word));
+  });
+}
+function showWrittenQuestions(){
+  const entries=filteredWrittenQuestions();
+  const done=entries.filter(({q})=>bankPrefs.checked[q.id]).length;
+  $('written-count').textContent=entries.length+' 题 · 已完成 '+done;
+  $('written-list').innerHTML=entries.length?pastPapers.map(paper=>{
+    const questions=entries.filter(item=>item.paper===paper);
+    return questions.length?'<section class="panel written-section"><div class="overview-heading"><h2>'+paper.name+'</h2>'+
+      questionCountBadge(questions.length)+'</div>'+questions.map(({q})=>paperQuestionButton(paper,q,'written')).join('')+'</section>':'';
+  }).join(''):'<p class="panel" role="status">没有符合筛选条件的大题。</p>';
+}
+function renderWrittenBank(){
+  $('screen').innerHTML='<section class="view-head"><div>'+title('大题专练')+
+    '<p>从历年原卷集中练计算题、代码题和综合作答题。</p></div>'+pageLink('papers','查看历年原卷','study-link')+'</section>'+
+    chapterTabs('bank','written')+'<section class="panel"><div class="written-filters">'+
+    '<label for="written-search">搜索题干或考点<input id="written-search" class="bank-input" type="search" placeholder="例如 BFS、KNN、Q5.2" value="'+bankEscape(writtenSearch)+'"></label>'+
+    '<label for="written-paper">按试卷<select id="written-paper"><option value="">全部试卷</option>'+
+    pastPapers.map(p=>'<option value="'+p.id+'" '+(writtenPaper===p.id?'selected':'')+'>'+p.name+'</option>').join('')+'</select></label>'+
+    '<label class="check"><input id="written-unfinished" type="checkbox" '+(writtenUnfinished?'checked':'')+'> 只看未完成</label></div>'+
+    '<p id="written-count" class="muted" role="status"></p></section><div id="written-list"></div>';
+  $('written-search').oninput=e=>{writtenSearch=e.target.value;showWrittenQuestions();};
+  $('written-paper').onchange=e=>{writtenPaper=e.target.value;showWrittenQuestions();};
+  $('written-unfinished').onchange=e=>{writtenUnfinished=e.target.checked;showWrittenQuestions();};
+  showWrittenQuestions();
 }
 
 window.addEventListener('hashchange',readRoute);
