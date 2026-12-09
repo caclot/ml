@@ -311,6 +311,16 @@ h2{font-size:1.3rem}
 .answer-table tbody th{font-weight:650}
 .answer-table tbody tr:nth-child(even){background:#f7fafd}
 @media(max-width:680px){.answer-table th,.answer-table td{min-width:4rem}.answer-table-scroll{margin:.75rem 0}}
+.chapter-tag{display:inline-block;background:#e7effb;color:#234e80;border-radius:6px;padding:.08rem .4rem;font-size:.8rem;font-weight:700;white-space:nowrap}
+.chapter-tag.is-extension{background:#edf0f3;color:#455869}
+.question-chapters{display:inline-flex;flex-wrap:wrap;gap:.28rem;margin-inline-end:.12rem;vertical-align:baseline}
+.paper-answer .standard-answer{margin:.3rem 0 1.1rem;padding:.8rem 1rem;background:#f4f8ff;border:1px solid #c4d8ed;border-inline-start:4px solid #2c6398;border-radius:10px}
+.paper-answer .standard-answer h4{margin:0 0 .35rem;color:#234e80;font-size:.86rem;letter-spacing:.04em}
+.standard-answer p{color:#173650;font-weight:700;font-size:1.02rem;line-height:1.65;overflow-wrap:anywhere}
+.standard-answer p:last-child,.standard-answer .code-block:last-child{margin-bottom:0}
+.worked-answer .answer-analysis-title{font-size:1.13rem;line-height:1.4;margin:0 0 .45rem}
+.answer-analysis-title+h4{margin-top:.45rem}
+@media(max-width:680px){.paper-answer .standard-answer{padding:.65rem .75rem}}
 </style>
 </head>
 <body>
@@ -929,6 +939,17 @@ const bankVariants = {
 };
 
 const bankChapters = ['搜索与博弈','马尔可夫决策过程','强化学习','感知机与 Adaline','分类算法','AI 哲学'];
+const chapterNumber = chapter => '第'+chapter+'章';
+const chapterTitle = chapter => chapterNumber(chapter)+' '+bankChapters[chapter-1];
+function questionChapters(q){
+  return [...new Set(q.topics.map(id=>lessons[id][0]))].sort((a,b)=>a-b);
+}
+function questionChapterBadges(q){
+  const chapters=questionChapters(q);
+  return '<span class="question-chapters">'+(chapters.length
+    ?chapters.map(chapter=>'<span class="chapter-tag" title="'+bankEscape(chapterTitle(chapter))+'">'+chapterNumber(chapter)+'</span>').join('')
+    :'<span class="chapter-tag is-extension">往年扩展</span>')+'</span>';
+}
 const bankCards = topics.map(topic => {
   const [id,name] = topic;
   const [chapter,pages,,,prompt,answer] = lessons[id];
@@ -985,7 +1006,7 @@ function bank() {
   const original=entries.flatMap(card=>card.questions);
   const total=original.length, finished=bankDone(original);
   const relevant=chapterScope?new Set(entries.flatMap(card=>realQuestionsFor(card.id).map(({q})=>q.id))).size:realCount;
-  $('screen').innerHTML='<section class="view-head"><div><p class="eyebrow">COMP7404 · EXAM PRACTICE</p>'+title(chapterScope?bankChapters[chapterScope-1]+' · 本章题库':'知识点题库')+
+  $('screen').innerHTML='<section class="view-head"><div><p class="eyebrow">COMP7404 · EXAM PRACTICE</p>'+title(chapterScope?chapterTitle(chapterScope)+' · 本章题库':'知识点题库')+
     '<p>按 PPT 章节查找考点和练习。</p></div>'+pageLink('papers','查看历年原卷','primary-link')+'</section>'+chapterTabs('bank',chapterScope)+'<section class="panel">'+
     '<div class="bank-stats"><span><strong>'+total+'</strong> 道练习</span><span><strong>'+entries.length+'</strong> 个知识点</span><span><strong>'+finished+' / '+total+'</strong> 原创题已完成</span><span><strong>'+relevant+'</strong> 道真题</span></div>'+
     '<label class="bank-field" for="bank-search">搜索知识点或题干</label><input class="bank-input" id="bank-search" type="search" placeholder="例如 AC-3、Bellman、交叉熵" value="'+bankEscape(bankSearch)+'"></section>'+
@@ -1012,13 +1033,13 @@ function bankDirectory() {
   const query=bankSearch.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
   const cards=bankCards.filter(card=>{
     const topic=topics[topicIndex(card.id)];
-    const text=[card.id,card.name,bankChapters[card.chapter-1],...topic.slice(3,6),lessons[card.id][2],...card.questions.flatMap(q=>[q.zh,q.en]),...realQuestionsFor(card.id).flatMap(({q})=>[q.en,q.zh,q.label])].join(' ').toLocaleLowerCase();
+    const text=[card.id,card.name,chapterTitle(card.chapter),...topic.slice(3,6),lessons[card.id][2],...card.questions.flatMap(q=>[q.zh,q.en]),...realQuestionsFor(card.id).flatMap(({q})=>[q.en,q.zh,q.label])].join(' ').toLocaleLowerCase();
     return (!chapterScope||card.chapter===chapterScope) && query.every(word=>text.includes(word));
   });
   $('bank-feature').innerHTML=!chapterScope&&!query.length?writtenEntryCard():'';
-  $('bank-directory').innerHTML=cards.length?bankChapters.map((chapter,i)=>{
+  $('bank-directory').innerHTML=cards.length?bankChapters.map((_,i)=>{
     const entries=cards.filter(card=>card.chapter===i+1);
-    return entries.length?'<details class="panel bank-chapter" open><summary><span class="bank-chapter-copy"><strong>'+chapter+
+    return entries.length?'<details class="panel bank-chapter" open><summary><span class="bank-chapter-copy"><strong>'+chapterTitle(i+1)+
       '</strong><small>'+entries.length+' 个知识点</small></span>'+questionCountBadge(chapterQuestionCount(entries))+'</summary><div class="bank-grid">'+
       entries.map(card=>{
         const original=card.questions.length, real=realQuestionsFor(card.id).length;
@@ -1074,7 +1095,7 @@ function setBankLanguage(language) {
 function bankDetail(card) {
   const i=bankQueue.findIndex(item=>item.id===bankQuestion), q=bankQueue[i];
   $('screen').innerHTML='<section class="panel bank-detail"><div class="actions bank-actions"><button type="button" onclick="bankBack()">返回题目列表</button><span class="muted">'+(i+1)+' / '+bankQueue.length+' 题</span></div>'+
-    '<p class="eyebrow">'+bankChapters[card.chapter-1]+' · '+q.type+'</p>'+title(card.name)+
+    '<p class="eyebrow">'+chapterTitle(card.chapter)+' · '+q.type+'</p>'+title(card.name)+
     '<div class="actions" id="bank-language" role="group" aria-label="题干语言">'+bankLanguages.map(([id,label])=>'<button type="button" data-language="'+id+'" aria-pressed="'+(bankPrefs.language===id)+'" onclick="setBankLanguage(this.dataset.language)">'+label+'</button>').join('')+'</div>'+
     '<div id="bank-prompt" class="bank-prompt">'+bankPrompt(q)+'</div><p class="muted">学习位置 · '+sourceLink(card.chapter,'课件')+' · '+card.pages+'</p>'+
     '<label class="bank-field" for="bank-draft">作答草稿</label><textarea class="bank-input" id="bank-draft" rows="6" placeholder="写下你的步骤，或在纸上完成。草稿保存在此浏览器。">'+
@@ -4128,6 +4149,310 @@ const answerWorksheets = {
     ]
   ]
 };
+const writtenAnswerKeys = {
+  "25-1-q3": [
+    "依次补 frontier.popleft()、distances[current] + 1、frontier.append(neighbor)。",
+    "示例返回 A=0、B=1、C=1、D=2。"
+  ],
+  "25-1-q4": [
+    "用后继状态 next_state 计算最大 Q，终点的后续值取 0。更新的格子仍是 q_table[state, action]。"
+  ],
+  "25-1-q5.1": [
+    "Q(S0,A0)=1.5，Q(S1,A0)=5。",
+    "按 A0、A1 排列，S0=(1.5,0)，S1=(5,0)，S2=(0,0)。"
+  ],
+  "25-1-q5.2": [
+    "按 A0、A1 排列，最终 Q 表为 S0=(1.5,2.5)，S1=(5,2)，S2=(2.5,0)。"
+  ],
+  "25-1-q5.3": [
+    "ε=0 时，S0 选 A1，S1 选 A0，S2 选 A0。"
+  ],
+  "25-2-q3": [
+    "依次补 frontier.popleft()、explored_set.add(current_node)、frontier.append(new_path)。",
+    "示例返回 S→B→G。"
+  ],
+  "25-2-q4": [
+    "题给代码已经从后继状态取最大 Q。建议显式处理终点。若终点行始终为零，这项修改与原式等价，题面不足以断定该行存在逻辑错误。"
+  ],
+  "25-2-q5": [
+    "Vₖ₊₁(S0)=5.66。固定策略在 S0 选 A。"
+  ],
+  "25-2-q6": [
+    "预测为 A，投票为 A 2 票、B 1 票。"
+  ],
+  "24-1-q2.1": [
+    "先算 g=f−h[current]，再把每个后继的 (g+edge_cost+h[child], path+child) 放入堆。"
+  ],
+  "24-1-q2.2": [
+    "程序打印 S、a、d、b、c。",
+    "返回 S→d→b→c→G，成本 9。G 被弹出后直接返回。"
+  ],
+  "24-1-q4.1": [
+    "按 A0、A1 排列，S0=(2.95,1)，S1=(4.5,1)，S2=(1,1)。"
+  ],
+  "24-1-q4.2": [
+    "按 A0、A1 排列，S0=(2.95,1.95)，S1=(4.5,1)，S2=(1,4)。"
+  ],
+  "24-1-q4.3": [
+    "S0 选 A0，S1 选 A0，S2 选 A1。"
+  ],
+  "24-1-q5.1": [
+    "探索是尝试动作以改善估计。利用是选当前估计最好的动作以取得奖励。ε-greedy 用概率 ε 随机尝试，其余时候按当前最大 Q 行动。"
+  ],
+  "24-1-q5.2": [
+    "有限表格式 MDP、奖励有界、γ\u003c1。每个状态动作对被无限次访问，并且各自的学习率满足 Σα=∞、Σα²\u003c∞。"
+  ],
+  "24-1-q6.1.1": [
+    "令 ŷ=sign(wᵀx+b)。更新 w←w+η(y−ŷ)x，b←b+η(y−ŷ)。η 为学习率。"
+  ],
+  "24-1-q6.1.2": [
+    "z=1.5，预测 +1，分类正确。w=(.5,−.5)、b=0 保持原值。"
+  ],
+  "24-1-q6.2.1": [
+    "感知机用分类误差 y−ŷ，线性可分时保证收敛。Adaline 用连续误差 y−z 下降平方损失，合理步长下可优化不可分数据的最小二乘解。"
+  ],
+  "24-1-q6.2.2": [
+    "z=1.5，残差 −.5。更新后 w=(.4,−.45)，b=−.05。"
+  ],
+  "24-1-q7.1": [
+    "P1–P6 的欧氏距离依次约为 23.32、16.55、5.39、5.83、17.00、19.85。"
+  ],
+  "24-1-q7.2": [
+    "三位最近邻是 P3、P4、P2，标签 Yes、Yes、No，预测 Yes。"
+  ],
+  "24-1-q7.3": [
+    "高维会让距离区分度变差，可用特征筛选或 PCA。类别失衡会让多数类支配投票，可重采样或给少数类加权。"
+  ],
+  "24-2-q2-i": [
+    "展开 S、A、B、F、C、D，随后弹出目标 G。",
+    "返回 S→F→G，成本 5。"
+  ],
+  "24-2-q2-ii": [
+    "展开 S、F，随后弹出目标 G。",
+    "返回 S→F→G，成本 5。"
+  ],
+  "24-2-q2-iii": [
+    "展开 S、A、C、D、S、B、A、B、D、A、C、A、C、C、D、S、C、A、C、C、D、S、A、B、D。",
+    "随后弹出目标 E，返回 S→A→D→E，成本 4。"
+  ],
+  "24-2-q2-iv": [
+    "展开 S、A、C、D，随后弹出目标 E。",
+    "返回 S→A→D→E，成本 4。"
+  ],
+  "24-2-q3.1": [
+    "算法是 AC-3。它按有向弧逐个修订变量的取值域。"
+  ],
+  "24-2-q3.2": [
+    "初始 A=[3]、B=[1,2,3,4,5]、C=[2]。",
+    "最终 A=[3]、B=[1,4,5]、C=[2]。"
+  ],
+  "24-2-q4": [
+    "Q(B,向东)=9.69。"
+  ],
+  "24-2-q5": [
+    "按题给 V(3)=10 代入，最终 V(0…3)=(−.70,−.70,13.30,10)。",
+    "若入终点奖 10 且终点续值设 0，V(2)=7.00。"
+  ],
+  "24-2-q6.1.1": [
+    "软间隔支持向量机（soft-margin SVM）。"
+  ],
+  "24-2-q6.1.2": [
+    "松弛变量 ξᵢ 衡量样本违反间隔的程度。图上画分数为 0、+1、−1 的三条线。",
+    "ξ=0 表示位于正确侧且遵守间隔，0\u003cξ\u003c1 表示在正确侧但进入间隔，ξ>1 表示分类错误。"
+  ],
+  "23-1-q2.1-a": [
+    "可采纳。所有目标的 h 为 0，沿最短路径累加一致性不等式可得 h≤h*。"
+  ],
+  "23-1-q2.1-b": [
+    "一致。对每条双向边，两个端点的 h 之差的绝对值都不超过该边权重。"
+  ],
+  "23-1-q2.2-i": [
+    "展开 S、A、B、C、D，随后弹出 I。",
+    "返回 S→I，成本 4。"
+  ],
+  "23-1-q2.2-ii": [
+    "只展开 S，然后弹出目标 I。",
+    "返回 S→I，成本 4。"
+  ],
+  "23-1-q2.2-iii": [
+    "展开 S、A、B、D、B、A、C、A、S、B、S。",
+    "随后弹出 H，返回 S→D→H，成本 4。平分按完整路径字符串排序。"
+  ],
+  "23-1-q2.2-iv": [
+    "展开 S、A、B、D，随后弹出 H。",
+    "返回 S→D→H，成本 4。"
+  ],
+  "23-1-q3.1": [
+    "递归深度优先图遍历（DFS）。"
+  ],
+  "23-1-q3.2": [
+    "输出顺序为 2、0、1、4、3。",
+    "出边表为 0→{1,2}，1→{2}，2→{0,4,3,1}，3→{3}，4→{3}。"
+  ],
+  "23-1-q4.1": [
+    "按 A0、A1 排列，S0=(5α,0)，S1=(10α,0)。题面未指定学习率 α。"
+  ],
+  "23-1-q4.2": [
+    "按 A0、A1 排列，S0=(5α,α(3+9α))，S1=(10α,α)。"
+  ],
+  "23-1-q4.3": [
+    "对 α>0，S1 总选 A0。S0 在 α>2/9 时选 A1，在 α\u003c2/9 时选 A0，等于时并列。"
+  ],
+  "23-1-q5.1": [
+    "感知机的收敛保证要求数据线性可分。若不可分，可能持续更新并且找不到一个完全分对训练数据的超平面。"
+  ],
+  "23-1-q5.2": [
+    "可以用验证集提前停止，恢复验证表现最好的一轮参数。"
+  ],
+  "23-1-q6.1": [
+    "线性核支持向量分类器（linear SVC），C=1。"
+  ],
+  "23-1-q6.2": [
+    "用训练集的均值和标准差逐列标准化特征，使尺度可比。测试集沿用相同的转换参数。"
+  ],
+  "23-1-q6.2-p10": [
+    "将标准化和线性 SVC 放在同一 Pipeline，用训练集交叉验证搜索 svc__C。C 越大，对间隔违例的惩罚越强。"
+  ],
+  "23-1-q6.3": [
+    "用 RobustScaler 按训练数据的中位数和四分位距缩放。将缩放器和线性 SVC 放入同一 Pipeline。"
+  ],
+  "23-1-q7.1": [
+    "n_estimators、max_depth、max_features、min_samples_leaf。"
+  ],
+  "23-1-q7.2": [
+    "网格搜索遍历固定候选的全部组合，组合多时成本高。随机搜索能限制试验次数并从分布采样，但可能漏掉好区域。"
+  ],
+  "23-1-q7.3": [
+    "用分层交叉验证调基模型及集成权重，在训练折内预处理。按 F1 或 PR-AUC 选配置，最后在独立测试集评估。"
+  ],
+  "23-s-q1a": [
+    "斜率 0、1、1.5、2 的代价依次为 26.5714、0.6429、5.9464、23.4286。",
+    "候选中 θ₁=1 最好。"
+  ],
+  "23-s-q1b": [
+    "横轴 θ₁，纵轴 J。标记 (0,26.5714)、(1,.6429)、(1.5,5.9464)、(2,23.4286)，画开口向上的平滑曲线。"
+  ],
+  "23-s-q1c": [
+    "设 eᵢ=θ₀+θ₁xᵢ−yᵢ。分别计算 Σeᵢ/m 和 Σ(eᵢxᵢ)/m，然后同时从 θ₀、θ₁ 减去对应梯度乘学习率。"
+  ],
+  "23-s-q1d": [
+    "可将 SAT 变为 x′=(x−400)/1200，映射到 [0,1]。训练和预测使用同一换算。"
+  ],
+  "23-s-q2a": [
+    "原始分 z=−5.1，正类概率约 .0061。按 .5 阈值预测 y=0。"
+  ],
+  "23-s-q2b": [
+    "普通线性回归的输出可能超出 [0,1]，平方误差也与二元标签的概率模型不匹配。"
+  ],
+  "23-s-q2c": [
+    "y=1 时损失 −ln p 从左端 ∞ 降到右端 0。y=0 时损失 −ln(1−p) 从左端 0 升到右端 ∞。",
+    "两曲线在 (0.5, ln 2) 相交。"
+  ],
+  "23-s-q2d": [
+    "加许多特征会提高过拟合风险。训练表现可能变好，但验证和测试表现反而变差。"
+  ],
+  "23-s-q2e": [
+    "J=−Σ[yᵢ ln pᵢ+(1−yᵢ)ln(1−pᵢ)]/m+(λ/2m)Σⱼ≥₁θⱼ²。通常不惩罚截距 θ₀。"
+  ],
+  "23-s-q3a": [
+    "根节点熵约 0.9852 bit。"
+  ],
+  "23-s-q3b": [
+    "按 Injury Level 分组后，加权子熵约 0.9650。信息增益约 0.0202 bit。"
+  ],
+  "23-s-q3c": [
+    "按 Virus Infection 分组后，加权子熵约 0.8571。信息增益约 0.1281 bit。"
+  ],
+  "23-s-q3d": [
+    "选 Virus Infection。其信息增益 .1281 高于 Injury Level 的 .0202。"
+  ],
+  "23-s-q3e": [
+    "Bagging 对训练样本有放回抽样，分别训练多棵树，再投票或平均，主要降低预测方差。"
+  ],
+  "23-s-q3f": [
+    "随机森林在 Bagging 基础上，每个节点还随机抽一部分特征供分裂选择，降低树间相关性。"
+  ],
+  "23-s-q4a": [
+    "a⁽⁰⁾=(1,45,36,57)ᵀ。首项 1 是偏置输入。"
+  ],
+  "23-s-q4b": [
+    "第一隐藏层净输入 z⁽¹⁾=(24,91)ᵀ。"
+  ],
+  "23-s-q4c": [
+    "a⁽¹⁾=(1,σ(24),σ(91))ᵀ≈(1,1,1)ᵀ。"
+  ],
+  "23-s-q4d": [
+    "第二隐藏层净输入 z⁽²⁾≈(4,3)ᵀ。"
+  ],
+  "23-s-q4e": [
+    "a⁽²⁾≈(1,.9820,.9526)ᵀ。"
+  ],
+  "23-s-q4f": [
+    "输出层净输入 z⁽³⁾≈1.8708。"
+  ],
+  "23-s-q4g": [
+    "输出概率 σ(1.8708)≈.8665。"
+  ],
+  "23-s-q4h": [
+    "预测 y=1，表示图像中有人。"
+  ],
+  "23-s-q4i": [
+    "不同且无序的两个通道相乘，共 7,199,940,000 项。",
+    "如果还计入平方项，共 7,200,060,000 项。"
+  ],
+  "23-s-q5a": [
+    "P(真有野火│预测为正)≈0.1106，即约 11.06%。"
+  ],
+  "23-s-q5b": [
+    "正警报使野火概率从约 1.18% 提高到 11.06%。约 88.94% 的正警报仍是误报。"
+  ],
+  "23-s-q5c": [
+    "预测 Yes，未平滑评分为 Yes=2/63、No=1/56，归一化后 P(Yes│x)=.64。",
+    "朴素贝叶斯假设给定类别后各特征条件独立。"
+  ],
+  "23-s-q6a": [
+    "PCA 将约 50 个原始特征投影到较少的正交主成分，尽量保留总体方差。"
+  ],
+  "23-s-q6b": [
+    "对训练数据中心化，必要时标准化。求协方差矩阵后按特征值从大到小保留前 k 个特征向量，投影到 XWₖ。"
+  ],
+  "23-s-q6c": [
+    "可选达到预设累计解释方差比例的最小 k，也可看碎石图拐点。若为预测服务，再用验证表现选 k。"
+  ],
+  "23-s-q7a": [
+    "机器人循环执行观察状态、选动作、获得奖励并进入新状态。目标是最大化期望累计折扣奖励。"
+  ],
+  "23-s-q7b": [
+    "Qπ(s,a) 是从 s 先做 a、之后按 π 行动时的期望累计折扣回报。"
+  ],
+  "23-s-q7c": [
+    "初始化 Q 表，用 ε-greedy 收集经验。每步用 r+γmaxₐ′Q(s′,a′) 更新本次的 Q(s,a)，终点后续项取 0。"
+  ],
+  "20-1-a.1.2": [
+    "精确率 6/10=60%，召回率 6/44≈13.64%。"
+  ],
+  "20-1-a.2.1": [
+    "硬投票预测 −1。软投票预测 +1，其正类平均概率约 .6467。"
+  ],
+  "20-1-a.2.2": [
+    "优先尝试增加 n_estimators，让 AdaBoost 有更多弱学习器继续纠正难例，用训练集内验证比较效果。"
+  ],
+  "20-1-b.1": [
+    "读取短信正文与标签，按标签分层划出训练集和独立测试集，例如 80% / 20%。"
+  ],
+  "20-1-b.2": [
+    "选 TF-IDF，将向量化放进 Pipeline，词表和 IDF 仅在训练数据或训练折拟合。"
+  ],
+  "20-1-b.3": [
+    "分别训练决策树、逻辑回归和 KNN，用分层交叉验证及以 spam 为正类的 F1 选择超参数。"
+  ],
+  "20-1-b.4": [
+    "用 VotingClassifier 集成前三个模型。硬投票取多数标签，软投票对类别概率取平均。"
+  ],
+  "20-1-b.5": [
+    "用全部训练数据拟合选好的四个模型，在同一独立测试集上报告 spam 的 F1。数值须由实验得出。"
+  ]
+};
 const writtenExplanations = {
   "25-1-q3": [
     "把图想成房间和门。BFS 一圈一圈向外找，每穿过一扇门算一步。frontier 是排队等着处理的房间，distances 记第一次找到它用了几步。",
@@ -5399,7 +5724,7 @@ function overview(){
 function chapterTabs(page,selected=0) {
   return '<div class="actions chapter-tabs" aria-label="按 PPT 章节切换">'+pageLink(page,'全部章节','study-link',!selected)+
     (page==='bank'?pageLink('bank/written','大题专练','study-link',selected==='written'):'')+
-    bankChapters.map((label,i)=>pageLink(page+(page==='bank'?'/chapter/':'/')+(i+1),label,'study-link',selected===i+1)).join('')+'</div>';
+    bankChapters.map((label,i)=>pageLink(page+(page==='bank'?'/chapter/':'/')+(i+1),page==='bank'?chapterTitle(i+1):label,'study-link',selected===i+1)).join('')+'</div>';
 }
 function labIndex(){
   if(Object.hasOwn(paperDemos,labSelection)){
@@ -5471,7 +5796,7 @@ function paperQuestionButton(paper,q,topic=''){
   const url=topic?bankRealPath(topic,q):paperPath(paper,q);
   return '<a class="bank-row question-list-link" href="#'+url+'"><small>'+paper.name+' · '+q.label+' · '+examMark(q)+' · '+q.kind+
     ' · '+(bankPrefs.checked[q.id]===true?'已完成':'未完成')+'</small><strong>'+bankEscape(bankPrefs.language==='en'?q.en:realTitle(q))+
-    '</strong><small>'+bankEscape(examTopicText(q))+' · 原卷第 '+q.page+' 页</small></a>';
+    '</strong><small>'+questionChapterBadges(q)+bankEscape(examTopicText(q))+' · 原卷第 '+q.page+' 页</small></a>';
 }
 function paperLanguageControls(){
   return '<div class="actions paper-language" role="group" aria-label="题干显示">'+
@@ -5529,20 +5854,49 @@ function answerTerms(topics){
   }).join('');
   return items?'<details class="answer-foundations"><summary>看不懂术语？先补这几个概念</summary>'+items+'</details>':'';
 }
+const objectiveAnswerOverrides={
+  '24-1-q3.1':['选 A、B、D','数独、地图着色、无冲突调度。'],
+  '24-1-q3.2':['选 A、B、D','包含变量、域与约束。回溯是常用方法，约束传播可缩小搜索空间。'],
+  '24-1-q3.3':['选 A、B、D','前向检查、启发式变量排序、约束传播。'],
+  '24-1-q3.4':['选 A、C、D','能提早发现不一致、迭代强制有向弧一致、空域表明无解。'],
+  '24-2-q6.2':['选 D','累加各树中该特征带来的加权不纯度下降。'],
+  '24-2-q6.3':['选 C','max_depth'],
+  '20-1-a.1.1':['按题目通常采用的筛查目标，选 A、D。'],
+  '20-1-a.2.3':['B 通常成立。按课件的经验性描述也可选 C。A 不成立。'],
+  '20-1-a.2.4':['按题目通常的表述选 A、B。A 要求基学习器支持样本加权或等效重采样，B 指估计概率。C 中的等权多数投票不成立。'],
+  '20-1-a.3.1':['正确（True）'],
+  '20-1-a.3.2':['错误（False）'],
+  '20-1-a.3.3':['按课程常规的非负步成本假设，正确（True）。'],
+  '20-1-a.3.4':['错误（False）'],
+};
+function standardAnswer(lines,code){
+  return '<section class="standard-answer"><h4>标准答案</h4>'+
+    lines.map(line=>'<p>'+bankEscape(line)+'</p>').join('')+
+    (code?pythonBlock(code.join('\n'),'Python · 答案代码'):'')+'</section>';
+}
+function objectiveAnswer(q){
+  const override=objectiveAnswerOverrides[q.id];
+  if(override)return override;
+  const key=q.steps[0];
+  const selected=/^选 ([A-D])$/.exec(key);
+  if(!selected)return [key];
+  const index=selected[1].charCodeAt(0)-65;
+  return [key, q.optionsZh[index]];
+}
 function examAnswer(q){
   const detail=writtenExplanations[q.id];
   const result=answerList(q.steps);
   const open='<details class="paper-answer"><summary>查看参考答案与解析</summary><div class="worked-answer">';
   if(!detail){
-    return open+'<h4>参考答案与理由</h4>'+result+answerTerms(q.topics)+'</div></details>';
+    const why=objectiveAnswerOverrides[q.id]?result:answerList(q.steps.slice(1));
+    return open+standardAnswer(objectiveAnswer(q))+
+      '<h4 class="answer-analysis-title">解析</h4>'+why+answerTerms(q.topics)+'</div></details>';
   }
   const [idea,steps,tip]=detail;
-  const code=writtenCode[q.id];
   const note=answerWhy[q.id];
-  return open+'<h4>先把题读懂</h4><p>'+bankEscape(idea)+'</p>'+
-    answerTerms(q.topics)+'<h4>一步步做</h4>'+answerList(steps)+
-    answerTables(q.id)+
-    (code?pythonBlock(code.join('\n'),'Python · 答案代码'):'')+
+  return open+standardAnswer(writtenAnswerKeys[q.id],writtenCode[q.id])+
+    '<h4 class="answer-analysis-title">解析</h4><h4>先把题读懂</h4><p>'+bankEscape(idea)+'</p>'+
+    answerTerms(q.topics)+'<h4>一步步做</h4>'+answerList(steps)+answerTables(q.id)+
     (note?'<h4>'+bankEscape(note[0])+'</h4><p>'+bankEscape(note[1])+'</p>':'')+
     '<p class="answer-tip"><strong>容易丢分的地方</strong> '+bankEscape(tip)+'</p>'+
     '<h4>考场速写</h4>'+result+
@@ -5550,9 +5904,9 @@ function examAnswer(q){
 }
 function originalAnswer(card,q){
   return '<details class="paper-answer"><summary>查看参考答案与解析</summary><div class="worked-answer">'+
+    standardAnswer([q.answer])+'<h4 class="answer-analysis-title">解析</h4>'+
     '<h4>先理解考点</h4><p>'+bankEscape(answerFoundations[card.id][0])+'</p>'+
-    '<h4>这道题的解法</h4>'+answerList(answerPractice[q.id])+
-    '<h4>最后写什么</h4><p>'+bankEscape(q.answer)+'</p><p>'+
+    '<h4>这道题的解法</h4>'+answerList(answerPractice[q.id])+'<p>'+
     pageLink('lab/'+routeToken(card.id),'看这个知识点的逐步演示','study-link')+'</p></div></details>';
 }
 function questionContext(q){
@@ -5587,7 +5941,7 @@ function questionPaperBody(paper,q,mode){
     '<textarea class="bank-input" id="draft-'+q.id+'" data-exam-draft="'+q.id+'" rows="'+(standalone?7:4)+'" placeholder="先独立作答，再打开解析。">'+bankEscape(draft||'')+'</textarea>';
   const demoRoute=q.demo?'lab/'+q.demo+'/question/'+routeToken(q.id)+(standalone?'/'+routeToken(bankTopic):''):'';
   return '<article id="exam-'+q.id+'" class="panel paper-question '+(standalone?'exam-standalone':'')+'">'+
-    '<div class="exam-meta"><span class="exam-label">真题</span><strong>'+q.label+'</strong><strong>'+examMark(q)+'</strong><span>'+q.kind+'</span><span>'+bankEscape(examTopicText(q))+'</span></div>'+
+    '<div class="exam-meta"><span class="exam-label">真题</span><strong>'+q.label+'</strong><strong>'+examMark(q)+'</strong><span>'+q.kind+'</span>'+questionChapterBadges(q)+'<span>'+bankEscape(examTopicText(q))+'</span></div>'+
     (standalone?paperLanguageControls():'')+heading+
     (q.optionsEn?'<div class="paper-en" lang="en">'+optionsMarkup(q,'en')+'</div>':'')+
     '<div class="paper-zh"><p class="exam-translation">'+bankEscape(q.zh)+'</p>'+optionsMarkup(q,'zh')+'</div>'+
@@ -5677,14 +6031,14 @@ function bankTopicList(card) {
   const real=realQuestionsFor(card.id);
   const filteredReal=bankFilter==='todo'?real.filter(({q})=>!bankPrefs.checked[q.id]):real;
   const showOriginal=bankFilter!=='real',showReal=bankFilter!=='original';
-  $('screen').innerHTML='<section class="view-head"><div><p class="eyebrow">'+bankChapters[card.chapter-1]+'</p>'+title(card.name)+
+  $('screen').innerHTML='<section class="view-head"><div><p class="eyebrow">'+chapterTitle(card.chapter)+'</p>'+title(card.name)+
     '<p>'+sourceLink(card.chapter,'课件')+' · '+card.pages+' · '+real.length+' 道真题 · '+card.questions.length+' 道原创</p></div><div class="actions">'+
     pageLink('bank/chapter/'+card.chapter,'本章知识点','study-link')+pageLink('lecture/'+routeToken(card.id),'课程稿','study-link')+pageLink('lab/'+routeToken(card.id),'互动实验','study-link')+'</div></section>'+
     '<div class="bank-toolbar"><div class="actions" role="group" aria-label="筛选题目">'+[['all','全部题目'],['real','历年真题'],['original','原创练习'],['todo','未完成']].map(([id,label])=>
     '<button type="button" data-bank-filter="'+id+'" aria-pressed="'+(bankFilter===id)+'">'+label+'</button>').join('')+'</div>'+
     (showOriginal&&qs.length?'<button type="button" class="primary" onclick="startBank()">开始原创专练</button>':'')+'</div>'+
     (showReal?'<section class="panel question-list"><h2>历年真题</h2>'+(filteredReal.length?filteredReal.map(({paper,q})=>paperQuestionButton(paper,q,card.id)).join(''):'<p>没有符合当前筛选条件的真题。</p>')+'</section>':'')+
-    (showOriginal?'<section class="panel question-list"><h2>原创练习</h2>'+(qs.length?qs.map(q=>'<button type="button" class="bank-row" data-question="'+bankEscape(q.id)+'" onclick="showBankQuestion(this.dataset.question)"><small>'+q.type+' · '+
+    (showOriginal?'<section class="panel question-list"><h2>原创练习</h2>'+(qs.length?qs.map(q=>'<button type="button" class="bank-row" data-question="'+bankEscape(q.id)+'" onclick="showBankQuestion(this.dataset.question)"><small>'+chapterNumber(card.chapter)+' · '+q.type+' · '+
     (bankPrefs.checked[q.id]===true?'已完成':'未完成')+'</small><strong>'+bankEscape(bankPrefs.language==='en'?q.en:q.zh)+'</strong></button>').join(''):'<p>这个知识点的原创题已经完成。</p>')+'</section>':'');
   $('screen').querySelectorAll('[data-bank-filter]').forEach(button=>button.onclick=()=>{
     bankFilter=button.dataset.bankFilter;
@@ -5704,7 +6058,7 @@ function filteredWrittenQuestions(){
   return writtenQuestions.filter(({paper,q})=>{
     if(writtenPaper&&paper.id!==writtenPaper)return false;
     if(writtenUnfinished&&bankPrefs.checked[q.id])return false;
-    const text=[q.label,q.zh,q.en,examTopicText(q),paper.name].join(' ').toLocaleLowerCase();
+    const text=[q.label,q.zh,q.en,examTopicText(q),...questionChapters(q).map(chapterTitle),paper.name].join(' ').toLocaleLowerCase();
     return query.every(word=>text.includes(word));
   });
 }
