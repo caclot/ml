@@ -337,6 +337,10 @@ h2{font-size:1.3rem}
 .lesson-vocabulary dt{font-weight:700}
 .lesson-vocabulary dd{margin:0;color:#36536b}
 .lesson-example-title{margin:.5rem 0}
+.lesson-problem{margin:.85rem 0 1.15rem;padding:.65rem .85rem;background:#f4f8ff;border:1px solid #cbddef;border-radius:9px}
+.lesson-problem h4,.lesson-walkthrough-title{margin:0 0 .4rem;font-size:1rem;color:#234f7a}
+.lesson-problem p{margin:.35rem 0}
+.lesson-problem p:last-child{margin-bottom:0}
 .lesson-steps{padding-inline-start:1.55rem;margin:.4rem 0 1rem}
 .lesson-steps li{margin:.55rem 0;padding-inline-start:.2rem}
 .lesson-steps li::marker{color:#275b8d;font-weight:700}
@@ -920,12 +924,12 @@ const beginnerLessons = {
         "h 从不高估 h*。一致性：沿任一边 u→v，h(u)≤c(u,v)+h(v)。"
       ]
     ],
-    "example": "比较两条通往同一节点 A 的路线",
+    "example": "用 A* 找从 S 到 G 成本最低的路线",
     "steps": [
-      "图中 S→A=3、S→B=1、B→A=1、A→G=4、B→G=9。启发值取 h(S)=5、h(B)=5、h(A)=4、h(G)=0。起点 g=0。",
-      "展开 S。A 的 f=3+4=7，B 的 f=1+5=6，先取 B。注意 B 虽然剩余估价较高，总估价仍较低。",
-      "B→A 得新 g=1+1=2、新 f=2+4=6，比旧的 A(7) 好。B→G 得 g=10。接着取更新后的 A。",
-      "A→G 得 g=2+4=6、f=6，刷新 G(10)。弹出 G，返回 S→B→A→G，实际成本 6。"
+      "一开始只知道站在 S，还没走过路，所以 g(S)=0。候选表里只有 S，它的总估价是 0+5=5。取出 S，查看从它可以走到哪儿。",
+      "从 S 直接到 A 要花 3，估计后面还要花 4，所以 f=3+4=7。从 S 到 B 只花 1，估计后面还要花 5，所以 f=1+5=6。比较 7 和 6，先取 B。",
+      "从 B 再花 1 就到 A。沿 S→B→A 到 A 一共只花 1+1=2，比原来的直达路线少花 1。把 A 的记录更新为这条路线，f=2+4=6。从 B 也可以直接到 G，但这条路共花 1+9=10。候选里 A 的 f=6 小于 G 的 f=10，接着取 A。",
+      "从更新后的 A 再花 4 到 G，新总费用是 2+4=6。到终点后剩余估价是 0，所以用 f=6 的路线更新原来 f=10 的 G。取出 G 后终止。取出顺序是 S、B、A、G，返回路线 S→B→A→G，成本 6。"
     ],
     "table": [
       "g、h 与 f 分三列核算",
@@ -937,25 +941,37 @@ const beginnerLessons = {
       ],
       [
         [
-          "刚走 S→A",
+          "起点 S",
+          "0",
+          "5",
+          "5"
+        ],
+        [
+          "S→A",
           "3",
           "4",
           "7"
         ],
         [
-          "刚走 S→B",
+          "S→B",
           "1",
           "5",
           "6"
         ],
         [
-          "换成 S→B→A",
+          "S→B→A",
           "2",
           "4",
           "6"
         ],
         [
-          "经 A 到 G",
+          "S→B→G",
+          "10",
+          "0",
+          "10"
+        ],
+        [
+          "S→B→A→G",
           "6",
           "0",
           "6"
@@ -963,7 +979,12 @@ const beginnerLessons = {
       ]
     ],
     "rule": "A* 按最小 f 取候选。h≡0 时与同规则下的 UCS 一致。常规图搜索在一致启发式和标准成本条件下可采用关闭集合。只有可采纳、但不一致时，要允许更优路径重新打开状态以保持常见最优性保证。",
-    "pit": "检查一致性时逐边比较，别把 h(u)≤h(v) 当成条件。计算子节点 f 时用新 g 加子节点的 h，不能拿父 f 再直接加子 h。"
+    "pit": "检查一致性时逐边比较，别把 h(u)≤h(v) 当成条件。计算子节点 f 时用新 g 加子节点的 h，不能拿父 f 再直接加子 h。",
+    "problem": [
+      "你从起点 S 出发，要到终点 G。道路只能沿箭头走。各段的费用为 S→A 花 3，S→B 花 1，B→A 花 1，A→G 花 4，B→G 花 9。",
+      "地图给出的剩余费用估计为 h(S)=5、h(A)=4、h(B)=5、h(G)=0。",
+      "用 A* 逐次挑选总估价 f=g+h 最小的候选。写出每次取出的节点、最后走的路线和总费用。遇到通往同一节点的更便宜路线，就更新该节点的记录。"
+    ]
   },
   "Local": {
     "scene": "在雾里往山谷走",
@@ -1983,13 +2004,17 @@ function studyTable([caption,headers,rows]){
     rest.map(cell=>'<td>'+bankEscape(cell)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 }
 function lessonStory(id){
-  const {scene,intro,terms,example,steps,table,rule,pit}=beginnerLessons[id];
+  const {scene,intro,terms,example,problem,steps,table,rule,pit}=beginnerLessons[id];
   return '<section class="panel lesson-content" aria-labelledby="lesson-intuition"><h2 id="lesson-intuition">先从一个场景开始</h2>'+
     '<div class="lesson-scene"><h3>'+bankEscape(scene)+'</h3><p>'+bankEscape(intro)+'</p></div>'+
     '<h3>这节课会用到的词</h3><dl class="lesson-vocabulary">'+terms.map(([name,meaning])=>'<div><dt>'+
       bankEscape(name)+'</dt><dd>'+bankEscape(meaning)+'</dd></div>').join('')+'</dl></section>'+
     '<section class="panel lesson-content" aria-labelledby="lesson-worked"><h2 id="lesson-worked">跟着做一道题</h2>'+
-    '<h3 class="lesson-example-title">'+bankEscape(example)+'</h3><ol class="lesson-steps">'+
+    '<h3 class="lesson-example-title">'+bankEscape(example)+'</h3>'+
+    (problem?'<div class="lesson-problem"><h4>题目</h4>'+
+      problem.map(paragraph=>'<p>'+bankEscape(paragraph)+'</p>').join('')+'</div>'+
+      '<h4 class="lesson-walkthrough-title">解题步骤</h4>':'')+
+    '<ol class="lesson-steps">'+
       steps.map(step=>'<li>'+bankEscape(step)+'</li>').join('')+'</ol>'+
     (table?studyTable(table):'')+
     '<div class="formula lesson-rule"><h3>考场怎么写</h3><p>'+bankEscape(rule)+'</p></div>'+
